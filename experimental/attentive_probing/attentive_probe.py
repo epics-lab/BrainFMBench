@@ -1,10 +1,15 @@
 """Attentive probing on frozen encoder tokens, with the exact BrainFMBench splits (pilot).
 
 Probe: AttentiveClassifier from Brain2Vec (CBICA/Brain2Vec, attentive_probing branch), the
-V-JEPA style attentive pooler. Training follows its defaults: AdamW lr 0.01, weight decay
-0.05, betas (0.9, 0.95), cosine schedule, batch 8, depth 1, 8 heads; BCE with logits for
-binary tasks, L1 loss for regression. Trained for a fixed number of epochs; the held-out
-test set is never used for model selection.
+V-JEPA style attentive pooler. Two training presets:
+  brain2vec  (default): AdamW lr 0.01, weight decay 0.05 on all parameters, betas (0.9, 0.95),
+                        cosine schedule, batch 8, depth 1, 8 heads
+  neurojepa:  Neuro-JEPA configs/finetune/finetune_neurojepa.yaml: depth 3, 16 heads, AdamW
+              lr 3e-5 with 2 warmup epochs from 3e-9 then cosine to 3e-9, weight decay 1e-5
+              (not on biases and norms), betas (0.9, 0.999), 15 epochs, batch 16
+Any flag given explicitly overrides the preset. BCE with logits for binary tasks, L1 loss for
+regression. Trained for a fixed number of epochs; the held-out test set is never used for
+model selection.
 
 Splits copy eval/scorer.py: subjects aligned and sorted like load_aligned, then for each
 seed in SEEDS a 10% held-out test (stratified for classification), 5-fold CV on the rest
@@ -31,8 +36,10 @@ from Brain2Vec.models.utils import AttentiveClassifier  # noqa: E402
 
 
 def load(tokens_dir, dataset, task):
+    print(f"[attentive] loading {dataset} tokens ...", flush=True)
     ids = open(os.path.join(tokens_dir, f"{dataset}_ids.txt")).read().split()
-    tokens = np.load(os.path.join(tokens_dir, f"{dataset}_tokens.npy"), mmap_mode="r")
+    # one sequential read; random access on a memmap is very slow on Lustre
+    tokens = np.load(os.path.join(tokens_dir, f"{dataset}_tokens.npy"))
     labels = pd.read_csv(f"labels/{dataset}.csv").set_index("subject_id")
     pos = {s: i for i, s in enumerate(ids)}
     # sort the labels' own subject_id values, as load_aligned does, so numeric IDs (PNC)
@@ -44,11 +51,33 @@ def load(tokens_dir, dataset, task):
     return tokens, np.asarray(rows), y[keep]
 
 
+PRESETS = {
+    "brain2vec": dict(epochs=30, lr=0.01, batch=8, heads=8, depth=1, wd=0.05, betas=[0.9, 0.95],
+                      warmup=0, min_lr=0.0, wd_exclude_bias_norm=False),
+    "neurojepa": dict(epochs=15, lr=3e-5, batch=16, heads=16, depth=3, wd=1e-5, betas=[0.9, 0.999],
+                      warmup=2, min_lr=3e-9, wd_exclude_bias_norm=True),
+}
+
+
 def fit_predict(X, y_train, train_idx, pred_idx, kind, args, seed, device):
     torch.manual_seed(seed)
     model = AttentiveClassifier(num_classes=1, dim=X.shape[-1], num_heads=args.heads, depth=args.depth).to(device)
-    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.05, betas=(0.9, 0.95))
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs)
+    if args.wd_exclude_bias_norm:
+        decay = [p for n, p in model.named_parameters() if "bias" not in n and p.dim() > 1]
+        no_decay = [p for n, p in model.named_parameters() if "bias" in n or p.dim() <= 1]
+        groups = [{"params": decay, "weight_decay": args.wd}, {"params": no_decay, "weight_decay": 0.0}]
+    else:
+        groups = [{"params": list(model.parameters()), "weight_decay": args.wd}]
+    opt = torch.optim.AdamW(groups, lr=args.lr, betas=tuple(args.betas))
+    steps_per_epoch = (len(train_idx) + args.batch - 1) // args.batch
+    total, warm = args.epochs * steps_per_epoch, args.warmup * steps_per_epoch
+
+    def lr_at(step):  # linear warmup from min_lr, then cosine down to min_lr
+        if step < warm:
+            return args.min_lr + (args.lr - args.min_lr) * step / max(warm, 1)
+        t = (step - warm) / max(total - warm, 1)
+        return args.min_lr + 0.5 * (args.lr - args.min_lr) * (1 + np.cos(np.pi * t))
+    step = 0
     loss_fn = torch.nn.BCEWithLogitsLoss() if kind == "classification" else torch.nn.L1Loss()
     yt = torch.as_tensor(y_train, dtype=torch.float32, device=device)
     g = torch.Generator().manual_seed(seed)
@@ -56,6 +85,9 @@ def fit_predict(X, y_train, train_idx, pred_idx, kind, args, seed, device):
         model.train()
         order = torch.randperm(len(train_idx), generator=g)
         for b in range(0, len(order), args.batch):
+            for gr in opt.param_groups:
+                gr["lr"] = lr_at(step)
+            step += 1
             sel = order[b:b + args.batch]
             xb = X[train_idx[sel]].float()
             with torch.autocast(device_type=device, enabled=(device == "cuda")):
@@ -64,7 +96,6 @@ def fit_predict(X, y_train, train_idx, pred_idx, kind, args, seed, device):
             opt.zero_grad()
             loss.backward()
             opt.step()
-        sched.step()
     model.eval()
     preds = []
     with torch.no_grad():
@@ -72,18 +103,23 @@ def fit_predict(X, y_train, train_idx, pred_idx, kind, args, seed, device):
             with torch.autocast(device_type=device, enabled=(device == "cuda")):
                 preds.append(model(X[pred_idx[b:b + 64]].float()).squeeze(-1).float().cpu())
     out = torch.cat(preds).numpy()
-    return 1 / (1 + np.exp(-out)) if kind == "classification" else out
+    return torch.sigmoid(torch.from_numpy(out)).numpy() if kind == "classification" else out
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("tokens_dir"); p.add_argument("dataset"); p.add_argument("task"); p.add_argument("out_json")
-    p.add_argument("--epochs", type=int, default=30)
-    p.add_argument("--lr", type=float, default=0.01)
-    p.add_argument("--batch", type=int, default=8)
-    p.add_argument("--heads", type=int, default=8)
-    p.add_argument("--depth", type=int, default=1)
+    p.add_argument("--preset", choices=list(PRESETS), default="brain2vec")
+    for k in ("epochs", "batch", "heads", "depth", "warmup"):
+        p.add_argument(f"--{k}", type=int)
+    for k in ("lr", "wd", "min_lr"):
+        p.add_argument(f"--{k.replace('_', '-')}", dest=k, type=float)
+    p.add_argument("--betas", type=float, nargs=2)
     args = p.parse_args()
+    for k, v in PRESETS[args.preset].items():
+        if getattr(args, k, None) is None:
+            setattr(args, k, v)
+    print(f"[attentive] preset {args.preset}: " + ", ".join(f"{k}={getattr(args, k)}" for k in PRESETS[args.preset]), flush=True)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     kind = TASK_TYPE[args.task]
@@ -103,6 +139,7 @@ def main():
                  if kind == "classification" else KFold(5, shuffle=True, random_state=seed).split(cv_idx))
         for tr_rel, va_rel in list(split) + [(None, None)]:
             tr, va = (cv_idx[tr_rel], cv_idx[va_rel]) if tr_rel is not None else (cv_idx, test_idx)
+            print(f"[attentive]   seed {seed} fit on {len(tr)} subjects", flush=True)
             pred = fit_predict(X, y[tr], torch.as_tensor(tr), torch.as_tensor(va), kind, args, seed, device)
             if kind == "classification":
                 m1, m2 = balanced_accuracy_score(y[va], (pred > 0.5).astype(int)), roc_auc_score(y[va], pred)
@@ -113,7 +150,8 @@ def main():
         print(f"[attentive] seed {seed}: test {te_m1[-1]:.3f} / {te_m2[-1]:.3f}", flush=True)
 
     a, b = ("acc", "auc") if kind == "classification" else ("mae", "r2")
-    res = {"dataset": args.dataset, "task": args.task, "probe": "attentive", "epochs": args.epochs, "lr": args.lr,
+    res = {"dataset": args.dataset, "task": args.task, "probe": "attentive", "preset": args.preset,
+           "epochs": args.epochs, "lr": args.lr, "wd": args.wd, "depth": args.depth, "heads": args.heads, "batch": args.batch,
            f"test_{a}_mean": float(np.mean(te_m1)), f"test_{a}_std": float(np.std(te_m1)),
            f"test_{b}_mean": float(np.mean(te_m2)), f"test_{b}_std": float(np.std(te_m2)),
            f"test_{a}_seeds": te_m1, f"test_{b}_seeds": te_m2,
