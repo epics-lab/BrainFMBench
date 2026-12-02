@@ -1,0 +1,128 @@
+"""Attentive probing on frozen encoder tokens, with the exact BrainFMBench splits (pilot).
+
+Probe: AttentiveClassifier from Brain2Vec (CBICA/Brain2Vec, attentive_probing branch), the
+V-JEPA style attentive pooler. Training follows its defaults: AdamW lr 0.01, weight decay
+0.05, betas (0.9, 0.95), cosine schedule, batch 8, depth 1, 8 heads; BCE with logits for
+binary tasks, L1 loss for regression. Trained for a fixed number of epochs; the held-out
+test set is never used for model selection.
+
+Splits copy eval/scorer.py: subjects aligned and sorted like load_aligned, then for each
+seed in SEEDS a 10% held-out test (stratified for classification), 5-fold CV on the rest
+(25 values) and a refit on all non-test subjects for the test score (5 values).
+
+Usage:
+  python attentive_probe.py <tokens_dir> <DATASET> <task> <out_json> [--epochs 30]
+Run from the BrainFMBench repo root so labels/ and eval/ are found.
+"""
+import argparse
+import json
+import os
+import sys
+
+import numpy as np
+import pandas as pd
+import torch
+from sklearn.metrics import balanced_accuracy_score, mean_absolute_error, r2_score, roc_auc_score
+from sklearn.model_selection import KFold, StratifiedKFold, train_test_split
+
+sys.path.insert(0, "eval")
+from scorer import SEEDS, TASK_TYPE  # noqa: E402
+from Brain2Vec.models.utils import AttentiveClassifier  # noqa: E402
+
+
+def load(tokens_dir, dataset, task):
+    ids = open(os.path.join(tokens_dir, f"{dataset}_ids.txt")).read().split()
+    tokens = np.load(os.path.join(tokens_dir, f"{dataset}_tokens.npy"), mmap_mode="r")
+    labels = pd.read_csv(f"labels/{dataset}.csv").set_index("subject_id")
+    pos = {s: i for i, s in enumerate(ids)}
+    # sort the labels' own subject_id values, as load_aligned does, so numeric IDs (PNC)
+    # get the same numeric order and therefore the same splits as the leaderboard
+    common = sorted(v for v in labels.index if str(v) in pos)
+    y = labels.loc[common, task].to_numpy()
+    keep = ~pd.isna(y)
+    rows = [pos[str(s)] for s, k in zip(common, keep) if k]
+    return tokens, np.asarray(rows), y[keep]
+
+
+def fit_predict(X, y_train, train_idx, pred_idx, kind, args, seed, device):
+    torch.manual_seed(seed)
+    model = AttentiveClassifier(num_classes=1, dim=X.shape[-1], num_heads=args.heads, depth=args.depth).to(device)
+    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.05, betas=(0.9, 0.95))
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs)
+    loss_fn = torch.nn.BCEWithLogitsLoss() if kind == "classification" else torch.nn.L1Loss()
+    yt = torch.as_tensor(y_train, dtype=torch.float32, device=device)
+    g = torch.Generator().manual_seed(seed)
+    for _ in range(args.epochs):
+        model.train()
+        order = torch.randperm(len(train_idx), generator=g)
+        for b in range(0, len(order), args.batch):
+            sel = order[b:b + args.batch]
+            xb = X[train_idx[sel]].float()
+            with torch.autocast(device_type=device, enabled=(device == "cuda")):
+                out = model(xb).squeeze(-1)
+            loss = loss_fn(out.float(), yt[sel])
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+        sched.step()
+    model.eval()
+    preds = []
+    with torch.no_grad():
+        for b in range(0, len(pred_idx), 64):
+            with torch.autocast(device_type=device, enabled=(device == "cuda")):
+                preds.append(model(X[pred_idx[b:b + 64]].float()).squeeze(-1).float().cpu())
+    out = torch.cat(preds).numpy()
+    return 1 / (1 + np.exp(-out)) if kind == "classification" else out
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("tokens_dir"); p.add_argument("dataset"); p.add_argument("task"); p.add_argument("out_json")
+    p.add_argument("--epochs", type=int, default=30)
+    p.add_argument("--lr", type=float, default=0.01)
+    p.add_argument("--batch", type=int, default=8)
+    p.add_argument("--heads", type=int, default=8)
+    p.add_argument("--depth", type=int, default=1)
+    args = p.parse_args()
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    kind = TASK_TYPE[args.task]
+    if kind == "classification" and args.task not in ("sex", "p_factor_nonzero", "handedness"):
+        raise SystemExit(f"unsupported task {args.task}")
+    tokens, rows, y = load(args.tokens_dir, args.dataset, args.task)
+    y = y.astype(int) if kind == "classification" else y.astype(float)
+    X = torch.as_tensor(np.asarray(tokens[rows]), device=device)  # float16, whole dataset on device
+    print(f"[attentive] {args.dataset}/{args.task}: {len(y)} subjects, tokens {tuple(X.shape[1:])}, {device}", flush=True)
+
+    cv_m1, cv_m2, te_m1, te_m2 = [], [], [], []
+    n = np.arange(len(y))
+    for seed in SEEDS:
+        cv_idx, test_idx = train_test_split(n, test_size=int(0.1 * len(y)),
+                                            stratify=y if kind == "classification" else None, random_state=seed)
+        split = (StratifiedKFold(5, shuffle=True, random_state=seed).split(cv_idx, y[cv_idx])
+                 if kind == "classification" else KFold(5, shuffle=True, random_state=seed).split(cv_idx))
+        for tr_rel, va_rel in list(split) + [(None, None)]:
+            tr, va = (cv_idx[tr_rel], cv_idx[va_rel]) if tr_rel is not None else (cv_idx, test_idx)
+            pred = fit_predict(X, y[tr], torch.as_tensor(tr), torch.as_tensor(va), kind, args, seed, device)
+            if kind == "classification":
+                m1, m2 = balanced_accuracy_score(y[va], (pred > 0.5).astype(int)), roc_auc_score(y[va], pred)
+            else:
+                m1, m2 = mean_absolute_error(y[va], pred), r2_score(y[va], pred)
+            (cv_m1 if tr_rel is not None else te_m1).append(float(m1))
+            (cv_m2 if tr_rel is not None else te_m2).append(float(m2))
+        print(f"[attentive] seed {seed}: test {te_m1[-1]:.3f} / {te_m2[-1]:.3f}", flush=True)
+
+    a, b = ("acc", "auc") if kind == "classification" else ("mae", "r2")
+    res = {"dataset": args.dataset, "task": args.task, "probe": "attentive", "epochs": args.epochs, "lr": args.lr,
+           f"test_{a}_mean": float(np.mean(te_m1)), f"test_{a}_std": float(np.std(te_m1)),
+           f"test_{b}_mean": float(np.mean(te_m2)), f"test_{b}_std": float(np.std(te_m2)),
+           f"test_{a}_seeds": te_m1, f"test_{b}_seeds": te_m2,
+           f"cv_{a}_values": cv_m1, f"cv_{b}_values": cv_m2}
+    os.makedirs(os.path.dirname(args.out_json) or ".", exist_ok=True)
+    json.dump(res, open(args.out_json, "w"), indent=1)
+    print(f"[attentive] {args.dataset}/{args.task}: test {a} {np.mean(te_m1):.3f}+/-{np.std(te_m1):.3f}, "
+          f"{b} {np.mean(te_m2):.3f}+/-{np.std(te_m2):.3f}, cv {a} {np.mean(cv_m1):.3f}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
