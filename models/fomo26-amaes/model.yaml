@@ -1,0 +1,49 @@
+name: FOMO26 AMAES ResEnc-B
+authors:
+  - Cerri, S.
+  - Munk, A.
+  - Llambias, S. N.
+  - Ambsdorf, J.
+  - Machnio, J.
+  - Nersesjan, V.
+  - Krag, C. H.
+  - Liu, P.
+  - Rocamora García, P.
+  - Mehdipour Ghazi, M.
+  - Boesen, M.
+  - Benros, M. E.
+  - Iglesias, J. E.
+  - Nielsen, M.
+submitted_by: Arel Encin
+description: FOMO26 challenge baseline, a ResEnc UNet B pretrained with AMAES on FOMO300K; frozen encoder, global average pooled deepest feature map
+preprocessing: raw
+preprocessing_label: "Own pipeline: RAS reorientation at native spacing, volume z-score, pad and center crop to 160^3"
+embedding_dim: 320
+architecture: Residual encoder UNet B (asparagus resenc_unet_b_clsreg, late fusion); encoder skips[-1], adaptive average pooled to 320 dims
+pretraining_overlap:
+  - NKI
+  - HBN
+code: https://github.com/fomo26/fomo-lp
+weights: https://huggingface.co/FOMO-MRI/AMAES_resenc_b_fomo300k
+model_card: https://huggingface.co/FOMO-MRI/AMAES_resenc_b_fomo300k
+paper: https://arxiv.org/abs/2506.14432
+project: https://fomo26.github.io
+cluster_only: true
+gpus: 1
+cpus: 4
+walltime: "12:00:00"
+datasets:
+  - NKI
+  - HBN
+  - PNC
+  - BHRC
+  - CCNP
+tasks:
+  - sex
+  - age
+  - bmi
+  - p_factor_nonzero
+  - p_factor
+  - internalizing
+  - externalizing
+  - handedness

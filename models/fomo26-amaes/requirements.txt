@@ -1,0 +1,7 @@
+# asparagus pins torch 2.6; monai 1.5.2 keeps numpy 2 compatible with scipy and scikit-image
+asparagus @ git+https://github.com/Sllambias/asparagus@eec230f9d9e7e6cf3096a7fd9aab0022a4abe438
+gardening_tools==0.3.7
+torch==2.6.0
+torchvision==0.21.0
+monai==1.5.2
+nibabel==5.3.2
