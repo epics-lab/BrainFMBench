@@ -1,4 +1,4 @@
-name: nnFoundationCNN
+name: nnFoundationCNN (tuned)
 authors:
   - Ulrich Harsy, C., et al.
 submitted_by: Ulrich Harsy, Constantin
@@ -36,3 +36,5 @@ tasks:
   - internalizing
   - externalizing
   - handedness
+pretraining_overlap:
+  - NKI
