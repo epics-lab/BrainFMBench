@@ -54,6 +54,9 @@ _Bold: best per column within each probe._
 
 † **Neuro-JEPA-B:** Weights are gated on Hugging Face under CC BY-NC-ND 4.0 (non-commercial research use).
 † **Neuro-JEPA-L:** Weights are gated on Hugging Face under CC BY-NC-ND 4.0 (non-commercial research use).
+† **nnFoundationCNN (tuned):** Submitted by the model authors. Since MAE features are sensitive to where they are taken from, the encoder stages and pooling were chosen after comparing several options on a subset of the BrainFMBench tasks.
+† **nnFoundationViT:** Submitted by the model authors. Since MAE features are sensitive to where they are taken from, and the last layer is usually not the best, the features are taken from three quarters of the depth (block 30 of 40), chosen a priori without tuning on the benchmark.
+† **nnFoundationViT (tuned):** Submitted by the model authors. Since MAE features are sensitive to where they are taken from, the feature positions and pooling were chosen after comparing several options on a subset of the BrainFMBench tasks.
 † **un-CNN:** Maintainers' own model.
 
 ### Models
