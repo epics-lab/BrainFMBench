@@ -78,7 +78,20 @@ def fit_predict(X, y_train, train_idx, pred_idx, kind, args, seed, device):
         t = (step - warm) / max(total - warm, 1)
         return args.min_lr + 0.5 * (args.lr - args.min_lr) * (1 + np.cos(np.pi * t))
     step = 0
-    loss_fn = torch.nn.BCEWithLogitsLoss() if kind == "classification" else torch.nn.L1Loss()
+    if kind == "classification" and args.balanced:
+        pos = float(y_train.sum()); neg = float(len(y_train) - pos)
+        loss_fn = torch.nn.BCEWithLogitsLoss(pos_weight=torch.tensor(neg / max(pos, 1.0), device=device))
+    else:
+        loss_fn = torch.nn.BCEWithLogitsLoss() if kind == "classification" else torch.nn.L1Loss()
+    if args.normalize:  # per-channel z-score from the training subjects only, like the linear probe's scaler
+        s1 = torch.zeros(X.shape[-1], device=device, dtype=torch.float64); s2 = torch.zeros_like(s1); n = 0
+        for b in range(0, len(train_idx), 32):
+            xb = X[train_idx[b:b + 32]].double()
+            s1 += xb.sum(dim=(0, 1)); s2 += (xb * xb).sum(dim=(0, 1)); n += xb.shape[0] * xb.shape[1]
+        mu = (s1 / n).float(); sd = (s2 / n - (s1 / n) ** 2).clamp_min(1e-12).sqrt().float()
+        prep = lambda xb: (xb.float() - mu) / sd
+    else:
+        prep = lambda xb: xb.float()
     yt = torch.as_tensor(y_train, dtype=torch.float32, device=device)
     g = torch.Generator().manual_seed(seed)
     for _ in range(args.epochs):
@@ -89,7 +102,7 @@ def fit_predict(X, y_train, train_idx, pred_idx, kind, args, seed, device):
                 gr["lr"] = lr_at(step)
             step += 1
             sel = order[b:b + args.batch]
-            xb = X[train_idx[sel]].float()
+            xb = prep(X[train_idx[sel]])
             with torch.autocast(device_type=device, enabled=(device == "cuda")):
                 out = model(xb).squeeze(-1)
             loss = loss_fn(out.float(), yt[sel])
@@ -101,7 +114,7 @@ def fit_predict(X, y_train, train_idx, pred_idx, kind, args, seed, device):
     with torch.no_grad():
         for b in range(0, len(pred_idx), 64):
             with torch.autocast(device_type=device, enabled=(device == "cuda")):
-                preds.append(model(X[pred_idx[b:b + 64]].float()).squeeze(-1).float().cpu())
+                preds.append(model(prep(X[pred_idx[b:b + 64]])).squeeze(-1).float().cpu())
     out = torch.cat(preds).numpy()
     return torch.sigmoid(torch.from_numpy(out)).numpy() if kind == "classification" else out
 
@@ -115,11 +128,14 @@ def main():
     for k in ("lr", "wd", "min_lr"):
         p.add_argument(f"--{k.replace('_', '-')}", dest=k, type=float)
     p.add_argument("--betas", type=float, nargs=2)
+    p.add_argument("--normalize", action="store_true", help="per-channel z-score of tokens, fit on training subjects")
+    p.add_argument("--balanced", action="store_true", help="class-balanced BCE (pos_weight = n_neg / n_pos)")
     args = p.parse_args()
     for k, v in PRESETS[args.preset].items():
         if getattr(args, k, None) is None:
             setattr(args, k, v)
-    print(f"[attentive] preset {args.preset}: " + ", ".join(f"{k}={getattr(args, k)}" for k in PRESETS[args.preset]), flush=True)
+    print(f"[attentive] preset {args.preset}: " + ", ".join(f"{k}={getattr(args, k)}" for k in PRESETS[args.preset])
+          + f", normalize={args.normalize}, balanced={args.balanced}", flush=True)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     kind = TASK_TYPE[args.task]
@@ -151,7 +167,8 @@ def main():
 
     a, b = ("acc", "auc") if kind == "classification" else ("mae", "r2")
     res = {"dataset": args.dataset, "task": args.task, "probe": "attentive", "preset": args.preset,
-           "epochs": args.epochs, "lr": args.lr, "wd": args.wd, "depth": args.depth, "heads": args.heads, "batch": args.batch,
+           "epochs": args.epochs, "lr": args.lr, "wd": args.wd,
+           "normalize": args.normalize, "balanced": args.balanced, "depth": args.depth, "heads": args.heads, "batch": args.batch,
            f"test_{a}_mean": float(np.mean(te_m1)), f"test_{a}_std": float(np.std(te_m1)),
            f"test_{b}_mean": float(np.mean(te_m2)), f"test_{b}_std": float(np.std(te_m2)),
            f"test_{a}_seeds": te_m1, f"test_{b}_seeds": te_m2,
