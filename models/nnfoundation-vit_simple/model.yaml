@@ -1,0 +1,39 @@
+name: nnFoundationViT_simple
+authors:
+  - Ulrich Harsy, C., et al.
+submitted_by: Ulrich Harsy, Constantin
+description: MAE-pretrained 3D Primus ViT (nnFoundation); output of encoder block 30 of 40, averaged over brain tokens
+preprocessing: turboprep-affine
+preprocessing_label: "turboprep with affine registration to MNI 1 mm"
+embedding_dim: 1056
+architecture: Primus ViT, 40 encoder blocks, embedding dim 1056, 16 heads, 8^3 patches, 192^3 input
+citation: >-
+  Ulrich Harsy, C., et al. nnFoundation: 3D Foundation Models for Radiology.
+  arXiv:2609.26924 (2026).
+paper: https://arxiv.org/abs/2609.26924
+model_card: https://huggingface.co/MIC-DKFZ/nnFoundationViT
+code: https://github.com/MIC-DKFZ/nnssl
+weights: https://huggingface.co/MIC-DKFZ/nnFoundationViT
+cluster_only: true
+cpus: 4
+gpus: 1
+walltime: "12:00:00"
+note: >-
+  Submitted by the model authors. Since MAE features are sensitive to where they are taken from, and the last
+  layer is usually not the best, the features are taken from three quarters of the depth (block 30 of 40),
+  chosen a priori without tuning on the benchmark.
+datasets:
+  - NKI
+  - HBN
+  - PNC
+  - BHRC
+  - CCNP
+tasks:
+  - sex
+  - age
+  - bmi
+  - p_factor_nonzero
+  - p_factor
+  - internalizing
+  - externalizing
+  - handedness
