@@ -1,0 +1,1 @@
+https://huggingface.co/MIC-DKFZ/nnFoundationViT/resolve/main/checkpoint_final.pth

@@ -1,0 +1,4 @@
+torch
+timm==1.0.15
+nibabel
+numpy
