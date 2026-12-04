@@ -22,4 +22,4 @@ if [ ! -f $TOK/${D}_ids.txt ]; then
         $RUN/$D/preprocessed/brain2vec_aligned_scans $RUN/weights $TOK $D
 fi
 python experimental/attentive_probing/attentive_probe.py $TOK $D sex \
-    experimental/attentive_probing/results/brain2vec_${D}_sex.json --epochs 30
+    experimental/attentive_probing/results/brain2vec_${D}_sex.json --preset brain2vec --epochs 30

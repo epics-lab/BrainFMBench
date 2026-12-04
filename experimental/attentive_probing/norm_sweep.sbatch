@@ -15,4 +15,4 @@ i=$SLURM_ARRAY_TASK_ID
 source /home/arelbaha/links/scratch/openmribench_ci_runs/brain2vec/venv/bin/activate
 export PYTHONPATH=/home/arelbaha/links/scratch/brain2vec_ap
 python -u experimental/attentive_probing/attentive_probe.py /home/arelbaha/links/scratch/attentive_tokens/brain2vec ${DS[$i]} sex \
-    experimental/attentive_probing/results/brain2vec_${DS[$i]}_sex_lr1e-4_${NAME[$i]}.json --lr 1e-4 ${OPTS[$i]}
+    experimental/attentive_probing/results/brain2vec_${DS[$i]}_sex_lr1e-4_${NAME[$i]}.json --preset brain2vec --lr 1e-4 ${OPTS[$i]}

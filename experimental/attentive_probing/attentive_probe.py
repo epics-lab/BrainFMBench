@@ -1,9 +1,11 @@
 """Attentive probing on frozen encoder tokens, with the exact BrainFMBench splits (pilot).
 
 Probe: AttentiveClassifier from Brain2Vec (CBICA/Brain2Vec, attentive_probing branch), the
-V-JEPA style attentive pooler. Two training presets:
-  brain2vec  (default): AdamW lr 0.01, weight decay 0.05 on all parameters, betas (0.9, 0.95),
-                        cosine schedule, batch 8, depth 1, 8 heads
+V-JEPA style attentive pooler. Three training presets:
+  bfb        (default): the brain2vec preset with lr 1e-4, tokens standardized per channel (fit on
+                        training subjects only) and a class-balanced loss
+  brain2vec:  AdamW lr 0.01, weight decay 0.05 on all parameters, betas (0.9, 0.95),
+              cosine schedule, batch 8, depth 1, 8 heads
   neurojepa:  Neuro-JEPA configs/finetune/finetune_neurojepa.yaml: depth 3, 16 heads, AdamW
               lr 3e-5 with 2 warmup epochs from 3e-9 then cosine to 3e-9, weight decay 1e-5
               (not on biases and norms), betas (0.9, 0.999), 15 epochs, batch 16
@@ -53,10 +55,11 @@ def load(tokens_dir, dataset, task):
 
 PRESETS = {
     "brain2vec": dict(epochs=30, lr=0.01, batch=8, heads=8, depth=1, wd=0.05, betas=[0.9, 0.95],
-                      warmup=0, min_lr=0.0, wd_exclude_bias_norm=False),
+                      warmup=0, min_lr=0.0, wd_exclude_bias_norm=False, normalize=False, balanced=False),
     "neurojepa": dict(epochs=15, lr=3e-5, batch=16, heads=16, depth=3, wd=1e-5, betas=[0.9, 0.999],
-                      warmup=2, min_lr=3e-9, wd_exclude_bias_norm=True),
+                      warmup=2, min_lr=3e-9, wd_exclude_bias_norm=True, normalize=False, balanced=False),
 }
+PRESETS["bfb"] = dict(PRESETS["brain2vec"], lr=1e-4, normalize=True, balanced=True)
 
 
 def fit_predict(X, y_train, train_idx, pred_idx, kind, args, seed, device):
@@ -122,20 +125,22 @@ def fit_predict(X, y_train, train_idx, pred_idx, kind, args, seed, device):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("tokens_dir"); p.add_argument("dataset"); p.add_argument("task"); p.add_argument("out_json")
-    p.add_argument("--preset", choices=list(PRESETS), default="brain2vec")
+    p.add_argument("--preset", choices=list(PRESETS), default="bfb")
     for k in ("epochs", "batch", "heads", "depth", "warmup"):
         p.add_argument(f"--{k}", type=int)
     for k in ("lr", "wd", "min_lr"):
         p.add_argument(f"--{k.replace('_', '-')}", dest=k, type=float)
     p.add_argument("--betas", type=float, nargs=2)
-    p.add_argument("--normalize", action="store_true", help="per-channel z-score of tokens, fit on training subjects")
-    p.add_argument("--balanced", action="store_true", help="class-balanced BCE (pos_weight = n_neg / n_pos)")
+    p.add_argument("--normalize", action=argparse.BooleanOptionalAction,
+                   help="per-channel z-score of tokens, fit on training subjects")
+    p.add_argument("--balanced", action=argparse.BooleanOptionalAction,
+                   help="class-balanced BCE (pos_weight = n_neg / n_pos)")
     args = p.parse_args()
     for k, v in PRESETS[args.preset].items():
         if getattr(args, k, None) is None:
             setattr(args, k, v)
-    print(f"[attentive] preset {args.preset}: " + ", ".join(f"{k}={getattr(args, k)}" for k in PRESETS[args.preset])
-          + f", normalize={args.normalize}, balanced={args.balanced}", flush=True)
+    print(f"[attentive] preset {args.preset}: " + ", ".join(f"{k}={getattr(args, k)}" for k in PRESETS[args.preset]),
+          flush=True)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     kind = TASK_TYPE[args.task]
