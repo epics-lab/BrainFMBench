@@ -352,24 +352,15 @@ def page_model(name, e, native, allprep):
     return "\n".join(lines)
 
 
-MAP_COLORS = ["#2f6f58", "#e07a5f", "#3d6fb6", "#8ab03f", "#7b4fa8", "#17a2b8", "#b5446e", "#8c564b", "#f2c14e"]
 
 
 def map_section(models, root="../", models_dir=""):
     """World map of the institutions behind each model, from docs/institutions.yaml.
     root: path from the page to the docs root; models_dir: path from the page to the model pages"""
-    path = os.path.join(SRC, "institutions.yaml")
-    if not os.path.isfile(path):
-        return []
-    fams = []
-    for fam in yaml.safe_load(open(path)) or []:
-        names = [n for n in fam["models"] if n in models]
-        if not names:
-            continue
-        fams.append({"label": " / ".join(names), "color": MAP_COLORS[len(fams) % len(MAP_COLORS)],
-                     "models": [{"name": n, "url": f"{models_dir}{models[n]['slug']}/"} for n in names],
-                     "source": fam.get("source", ""), "note": fam.get("note", ""),
-                     "places": fam["institutions"]})
+    fams = [{"label": " / ".join(f["models"]), "color": f["color"],
+             "models": [{"name": n, "url": f"{models_dir}{models[n]['slug']}/"} for n in f["models"]],
+             "source": f.get("source", ""), "note": f.get("note", ""), "places": f["institutions"]}
+            for f in L.map_families(models)]
     if not fams:
         return []
     n_inst = len({p["name"] for f in fams for p in f["places"]})

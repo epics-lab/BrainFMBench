@@ -339,33 +339,67 @@ def _model_pages():
     return sorted(out, key=lambda x: (x[0].startswith("FS "), x[0].lower()))
 
 
-def _map_block():
-    """README map of the institutions behind each model, as a GeoJSON block that GitHub renders as an interactive map"""
+# pin colors per model family, in docs/institutions.yaml order; the docs map uses the same list
+MAP_COLORS = ["#2f6f58", "#e07a5f", "#3d6fb6", "#8ab03f", "#7b4fa8", "#17a2b8", "#b5446e", "#8c564b", "#f2c14e"]
+
+
+def map_families(names):
+    """docs/institutions.yaml families that have at least one model in names, each with its pin color"""
     import yaml
     path = os.path.join(REPO, "docs", "institutions.yaml")
     if not os.path.isfile(path):
-        return None
-    pages = dict(_model_pages())
-    places = {}
+        return []
+    fams = []
     for fam in yaml.safe_load(open(path)) or []:
-        names = [n for n in fam["models"] if n in pages]
-        for p in fam["institutions"] if names else []:
-            e = places.setdefault(p["name"], {"p": p, "models": [], "papers": []})
-            e["models"] += [n for n in names if n not in e["models"]]
-            if fam.get("source") and fam["source"] not in e["papers"]:
-                e["papers"].append(fam["source"])
-    feats = [{"type": "Feature",
-              "geometry": {"type": "Point", "coordinates": [e["p"]["lon"], e["p"]["lat"]]},
-              "properties": {"Institution": name, "City": e["p"]["city"], "Models": ", ".join(e["models"]),
-                             "Paper": " ".join(e["papers"])}}
-             for name, e in places.items()]
-    # one pin per line keeps the README source short and its diffs readable
-    gj = '{"type": "FeatureCollection", "features": [\n' + ",\n".join(json.dumps(f, ensure_ascii=False) for f in feats) + "\n]}"
-    return "\n".join(["<!-- MAP:START -->", "",
-                      f"{len(feats)} institutions behind the models on the leaderboard, from each model's paper. "
-                      f"Click a pin for its models; the [docs]({DOCS_URL}models/) have the same map with links to every model page.", "",
-                      "```geojson", gj, "```", "", "<!-- MAP:END -->"])
+        ms = [n for n in fam["models"] if n in names]
+        if ms:
+            fams.append(dict(fam, models=ms, color=MAP_COLORS[len(fams) % len(MAP_COLORS)]))
+    return fams
 
+
+def _map_block():
+    """README map: a static image in the docs map style, linking to the interactive map in the docs"""
+    fams = map_families(dict(_model_pages()))
+    if not fams:
+        return None
+    from matplotlib.patches import Polygon
+    from matplotlib.collections import PatchCollection
+    geo = json.load(open(os.path.join(REPO, "docs", "assets", "map", "countries.geo.json")))
+    x0, x1, y0, y1, k = -128, 116, 8, 68, 1.3   # lon/lat window; k stretches latitude like the docs map
+    mh, lh = 12 * (y1 - y0) * k / (x1 - x0), 0.75  # map and legend heights, inches
+    fig = plt.figure(figsize=(12, mh + lh), dpi=160)
+    ax = fig.add_axes([0, lh / (mh + lh), 1, mh / (mh + lh)])
+    fig.patch.set_facecolor("#ffffff")
+    ax.set_facecolor("#f1f6f9")
+    patches = []
+    for f in geo["features"]:
+        g = f["geometry"]
+        for poly in ([g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]):
+            patches.append(Polygon(poly[0], closed=True))
+    ax.add_collection(PatchCollection(patches, facecolor="#dde8e2", edgecolor="#ffffff", linewidth=0.5, zorder=1))
+    names = set()
+    for fam in fams:
+        for p in fam["institutions"]:
+            names.add(p["name"])
+            ax.scatter(p["lon"], p["lat"], s=70, color=fam["color"], edgecolor="#ffffff", linewidth=1.2, zorder=3)
+    ax.set_xlim(x0, x1)
+    ax.set_ylim(y0, y1)
+    ax.set_aspect(k)
+    ax.set_xticks([]); ax.set_yticks([])
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    handles = [Line2D([0], [0], marker="o", linestyle="", markersize=8, markerfacecolor=f["color"], markeredgecolor="#ffffff",
+                      label=" / ".join(f["models"])) for f in fams]
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=3, frameon=False, fontsize=9,
+               labelcolor="#1f3b4d", handletextpad=0.3, columnspacing=1.4)
+    fig.savefig(os.path.join(REPO, "models_map.png"), facecolor=fig.get_facecolor())
+    plt.close(fig)
+    countries = {p["city"].split(",")[-1].strip() for f in fams for p in f["institutions"]}
+    return "\n".join(["<!-- MAP:START -->", "",
+                      f"[![Map of the institutions behind the models](models_map.png?v={_file_v('models_map.png')})]({DOCS_URL})", "",
+                      f"{len(names)} institutions in {len(countries)} countries, from each model's paper. "
+                      f"**[Interactive map]({DOCS_URL})** with links to every model page.", "",
+                      "<!-- MAP:END -->"])
 
 SOCIAL_IMAGE = "https://www.epics-lab.ca/BrainFMBench/docs/assets/social.png"
 
