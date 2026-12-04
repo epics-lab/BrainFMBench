@@ -31,3 +31,6 @@ tasks:
   - internalizing
   - externalizing
   - handedness
+note: >-
+  Preprocessing follows the reference pipeline in the 3D-Neuro-SimCLR repository, confirmed with
+  the model authors (#68).
