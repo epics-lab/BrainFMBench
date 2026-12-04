@@ -4,6 +4,10 @@ BrainFMBench follows the release policy in [CONTRIBUTING.md](CONTRIBUTING.md#ver
 
 ## Unreleased
 
+- Models: nnFoundationViT, nnFoundationViT (tuned) and nnFoundationCNN (tuned), submitted by their authors. "(tuned)" marks readouts chosen after comparing options on BrainFMBench tasks; the plain nnFoundationViT uses a layer fixed in advance (#101)
+- Dinov3D-neuro uses the input normalization from its training code, which changes its numbers (#86)
+- Map of the institutions behind every model, from each model's paper, on the docs home page, the Models page and the README
+- Experimental: attentive probing on frozen encoder tokens in `experimental/attentive_probing`, not part of the leaderboard (#100)
 - 3D-Neuro-SimCLR, rigid and affine, now uses the reference preprocessing from the 3D-Neuro-SimCLR repo: fixed crop and standardization within the brain mask, confirmed with the 3D-Neuro-SimCLR authors. This changes both models' numbers (#68)
 - Docs site at /docs: a catalog page for every model and dataset, the protocol, a submission quickstart and the release notes. Each model page and the leaderboard page offer a ready to paste LaTeX comparison table for the linear and random forest probes
 - Citation: the MICCAI 2026 Lecture Notes in Computer Science chapter replaces the bioRxiv preprint

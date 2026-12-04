@@ -93,6 +93,19 @@ include whichever exist. If you are an author of the benchmark or the model was
 designed or tuned on one of the benchmark datasets, add a `note:` explaining it;
 it is shown as a footnote next to your results.
 
+## Map entry
+
+The docs and README show a map of the institutions behind each model. Add a block for your
+model to `docs/institutions.yaml`, listing every institution in your paper's author
+affiliations, with the paper link and campus coordinates:
+
+```yaml
+- models: [My Model]            # the name in your model.yaml
+  source: https://arxiv.org/abs/...
+  institutions:
+    - {name: My University, city: "City, Country", lat: 43.66, lon: -79.40}
+```
+
 ## `weights.txt`
 
 One direct-download URL per line. Supported hosts:

@@ -31,6 +31,7 @@ See CONTRIBUTING.md for the full guide.
 - [ ] Everything is under `models/<my-model>/`, where the folder name uses only lowercase letters, digits, `_` and `-`
 - [ ] `model.yaml` includes `name`, `authors`, `preprocessing`, `embedding_dim`, `datasets`, and `tasks`
 - [ ] `model.yaml` includes `paper`, `model_card` and `code` links where they exist
+- [ ] `docs/institutions.yaml` has a block for my model with the institutions from my paper (see CONTRIBUTING.md)
 - [ ] `preprocessing` is one of the supported options: `turboprep` (default), `turboprep-affine`, `cat12` or `raw`
 - [ ] `datasets` and `tasks` list only supported values (datasets: `NKI`, `HBN`, `PNC`, `BHRC`, `CCNP`; tasks: `sex`, `age`, `bmi`, `handedness`, `p_factor`, `p_factor_nonzero`, `internalizing`, `externalizing`)
 
