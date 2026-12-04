@@ -1,0 +1,71 @@
+# Where each model was built: every institution in the author affiliations of each model's paper,
+# one pin per institution. lat/lon are campus level. Used by scripts/build_docs.py for the map on the Models page.
+
+- models: [nnFoundationCNN (tuned), nnFoundationViT, nnFoundationViT (tuned)]
+  source: https://arxiv.org/abs/2609.26924
+  institutions:
+    - {name: German Cancer Research Center (DKFZ), city: "Heidelberg, Germany", lat: 49.4157, lon: 8.6719}
+    - {name: Heidelberg University and Heidelberg University Hospital, city: "Heidelberg, Germany", lat: 49.4178, lon: 8.6655}
+    - {name: University Hospital Bonn, city: "Bonn, Germany", lat: 50.6993, lon: 7.1000}
+    - {name: German Center for Neurodegenerative Diseases (DZNE), city: "Bonn, Germany", lat: 50.7010, lon: 7.1080}
+    - {name: Siemens Healthineers, city: "Erlangen, Germany", lat: 49.5860, lon: 11.0170}
+    - {name: Technical University of Munich and Munich Center for Machine Learning, city: "Munich, Germany", lat: 48.1497, lon: 11.5679}
+    - {name: Floy GmbH, city: "Munich, Germany", lat: 48.1370, lon: 11.5750}
+    - {name: Helmholtz Munich, city: "Neuherberg, Germany", lat: 48.2219, lon: 11.5946}
+    - {name: Max-Delbrück-Centrum für Molekulare Medizin, city: "Berlin, Germany", lat: 52.6286, lon: 13.5040}
+    - {name: University Hospital Basel, city: "Basel, Switzerland", lat: 47.5616, lon: 7.5833}
+    - {name: King's College London, city: "London, United Kingdom", lat: 51.4988, lon: -0.1186}
+    - {name: Mohamed bin Zayed University of Artificial Intelligence (MBZUAI), city: "Abu Dhabi, United Arab Emirates", lat: 24.4335, lon: 54.6161}
+    - {name: "A.A. Martinos Center for Biomedical Imaging, Massachusetts General Hospital and Harvard Medical School", city: "Boston, USA", lat: 42.3743, lon: -71.0525}
+
+- models: [Neuro-JEPA-B, Neuro-JEPA-L]
+  source: https://arxiv.org/abs/2606.14957
+  institutions:
+    - {name: New York University and NYU Grossman School of Medicine, city: "New York, USA", lat: 40.7421, lon: -73.9739}
+    - {name: State University of New York at Binghamton, city: "Binghamton, USA", lat: 42.0894, lon: -75.9696}
+    - {name: Stanford University, city: "Stanford, USA", lat: 37.4334, lon: -122.1755}
+
+- models: [BrainIAC]
+  source: https://doi.org/10.1038/s41593-026-02202-6
+  institutions:
+    - {name: "Mass General Brigham, Dana-Farber Cancer Institute, Brigham and Women's Hospital, Boston Children's Hospital and Harvard Medical School", city: "Boston, USA", lat: 42.3368, lon: -71.1075}
+    - {name: Memorial Sloan Kettering Cancer Center, city: "New York, USA", lat: 40.7642, lon: -73.9566}
+    - {name: University of Pennsylvania, city: "Philadelphia, USA", lat: 39.9496, lon: -75.1984}
+    - {name: Children's Hospital of Philadelphia, city: "Philadelphia, USA", lat: 39.9489, lon: -75.1940}
+    - {name: "University of California, San Francisco", city: "San Francisco, USA", lat: 37.7631, lon: -122.4583}
+    - {name: Maastricht University, city: "Maastricht, Netherlands", lat: 50.8355, lon: 5.7144}
+
+- models: [SwinBrain]
+  source: https://doi.org/10.1016/j.ebiom.2025.105773
+  institutions:
+    - {name: "West China Hospital of Sichuan University and Research Unit of Psychoradiology, Chinese Academy of Medical Sciences", city: "Chengdu, China", lat: 30.6427, lon: 104.0640}
+    - {name: University of Liverpool, city: "Liverpool, United Kingdom", lat: 53.4061, lon: -2.9663}
+
+- models: [AnatCL (Global), AnatCL (Local)]
+  source: https://arxiv.org/abs/2408.07079
+  institutions:
+    - {name: University of Turin, city: "Turin, Italy", lat: 45.0893, lon: 7.6593}
+    - {name: "NeuroSpin, CEA Saclay", city: "Saclay, France", lat: 48.7232, lon: 2.1470}
+
+- models: [3D-Neuro-SimCLR]
+  source: https://arxiv.org/abs/2509.10620
+  institutions:
+    - {name: McGill University, city: "Montreal, Canada", lat: 45.5048, lon: -73.5772}
+    - {name: Mila - Quebec Artificial Intelligence Institute, city: "Montreal, Canada", lat: 45.5309, lon: -73.6136}
+
+- models: [NiChart-Brain2Vec]
+  source: https://arxiv.org/abs/2610.28411
+  institutions:
+    - {name: "Center for Biomedical Image Computing and Analytics (CBICA), Perelman School of Medicine, University of Pennsylvania", city: "Philadelphia, USA", lat: 39.9502, lon: -75.1965}
+
+- models: [Dinov3D-neuro]
+  source: https://huggingface.co/huggingbrain/Dinov3d-Neuro
+  institutions:
+    - {name: University of Washington, city: "Seattle, USA", lat: 47.6553, lon: -122.3035}
+
+- models: [un-CNN]
+  source: https://doi.org/10.64898/2026.06.07.730652
+  institutions:
+    - {name: "Krembil Centre for Neuroinformatics, CAMH", city: "Toronto, Canada", lat: 43.6587, lon: -79.3992}
+    - {name: University of Toronto, city: "Toronto, Canada", lat: 43.6629, lon: -79.3957}
+    - {name: Concordia University, city: "Montreal, Canada", lat: 45.4972, lon: -73.5788}

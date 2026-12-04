@@ -339,6 +339,34 @@ def _model_pages():
     return sorted(out, key=lambda x: (x[0].startswith("FS "), x[0].lower()))
 
 
+def _map_block():
+    """README map of the institutions behind each model, as a GeoJSON block that GitHub renders as an interactive map"""
+    import yaml
+    path = os.path.join(REPO, "docs", "institutions.yaml")
+    if not os.path.isfile(path):
+        return None
+    pages = dict(_model_pages())
+    places = {}
+    for fam in yaml.safe_load(open(path)) or []:
+        names = [n for n in fam["models"] if n in pages]
+        for p in fam["institutions"] if names else []:
+            e = places.setdefault(p["name"], {"p": p, "models": [], "papers": []})
+            e["models"] += [n for n in names if n not in e["models"]]
+            if fam.get("source") and fam["source"] not in e["papers"]:
+                e["papers"].append(fam["source"])
+    feats = [{"type": "Feature",
+              "geometry": {"type": "Point", "coordinates": [e["p"]["lon"], e["p"]["lat"]]},
+              "properties": {"Institution": name, "City": e["p"]["city"], "Models": ", ".join(e["models"]),
+                             "Paper": " ".join(e["papers"])}}
+             for name, e in places.items()]
+    # one pin per line keeps the README source short and its diffs readable
+    gj = '{"type": "FeatureCollection", "features": [\n' + ",\n".join(json.dumps(f, ensure_ascii=False) for f in feats) + "\n]}"
+    return "\n".join(["<!-- MAP:START -->", "",
+                      f"{len(feats)} institutions behind the models on the leaderboard, from each model's paper. "
+                      f"Click a pin for its models; the [docs]({DOCS_URL}models/) have the same map with links to every model page.", "",
+                      "```geojson", gj, "```", "", "<!-- MAP:END -->"])
+
+
 SOCIAL_IMAGE = "https://www.epics-lab.ca/BrainFMBench/docs/assets/social.png"
 
 
@@ -1060,6 +1088,9 @@ def main():
         a, b = "<!-- LEADERBOARD:START -->", "<!-- LEADERBOARD:END -->"
         if a in c and b in c:
             c = c.split(a)[0] + blk_text + c.split(b)[1]
+            mb = _map_block()
+            if mb and "<!-- MAP:START -->" in c and "<!-- MAP:END -->" in c:
+                c = c.split("<!-- MAP:START -->")[0] + mb + c.split("<!-- MAP:END -->")[1]
             open(readme, "w").write(c)
             print(f"Injected leaderboard into {readme}")
             import glob, re

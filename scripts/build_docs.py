@@ -352,11 +352,91 @@ def page_model(name, e, native, allprep):
     return "\n".join(lines)
 
 
+MAP_COLORS = ["#2f6f58", "#e07a5f", "#3d6fb6", "#8ab03f", "#7b4fa8", "#17a2b8", "#b5446e", "#8c564b", "#f2c14e"]
+
+
+def map_section(models, root="../", models_dir=""):
+    """World map of the institutions behind each model, from docs/institutions.yaml.
+    root: path from the page to the docs root; models_dir: path from the page to the model pages"""
+    path = os.path.join(SRC, "institutions.yaml")
+    if not os.path.isfile(path):
+        return []
+    fams = []
+    for fam in yaml.safe_load(open(path)) or []:
+        names = [n for n in fam["models"] if n in models]
+        if not names:
+            continue
+        fams.append({"label": " / ".join(names), "color": MAP_COLORS[len(fams) % len(MAP_COLORS)],
+                     "models": [{"name": n, "url": f"{models_dir}{models[n]['slug']}/"} for n in names],
+                     "source": fam.get("source", ""), "note": fam.get("note", ""),
+                     "places": fam["institutions"]})
+    if not fams:
+        return []
+    n_inst = len({p["name"] for f in fams for p in f["places"]})
+    n_country = len({p["city"].split(",")[-1].strip() for f in fams for p in f["places"]})
+    return ["## Where the models come from", "",
+            f"{n_inst} institutions in {n_country} countries, taken from each model's paper. "
+            "Click a pin to open the paper and the model pages; click a model below to show only its pins.", "",
+            f'<link rel="stylesheet" href="{root}assets/map/leaflet.css">',
+            '<div id="bfb-map" class="bfb-map"></div>',
+            '<div id="bfb-map-legend" class="bfb-map-legend"></div>',
+            f'<script src="{root}assets/map/leaflet.js"></script>',
+            "<script>",
+            "(function () {",
+            f"  var FAMS = {json.dumps(fams)};",
+            "  var map = L.map('bfb-map', {worldCopyJump: false, minZoom: 1, maxZoom: 8, scrollWheelZoom: false, zoomSnap: 0.25,",
+            "    maxBounds: [[-70, -200], [85, 200]]});",
+            "  map.attributionControl.setPrefix('<a href=\"https://leafletjs.com\" target=\"_blank\" rel=\"noopener\">Leaflet</a>');",
+            "  map.attributionControl.addAttribution('Countries: Natural Earth');",
+            "  var land = function () { var d = document.body.getAttribute('data-md-color-scheme') === 'slate';",
+            "    return {color: d ? '#2c4a3d' : '#ffffff', weight: 0.6, fillColor: d ? '#1c2e26' : '#dde8e2', fillOpacity: 1}; };",
+            "  var countries = L.geoJSON(null, {style: land, interactive: false}).addTo(map);",
+            "  fetch('" + root + "assets/map/countries.geo.json').then(function (r) { return r.json(); }).then(function (g) {",
+            "    countries.addData(g); countries.bringToBack(); });",
+            "  new MutationObserver(function () { countries.setStyle(land); })",
+            "    .observe(document.body, {attributes: true, attributeFilter: ['data-md-color-scheme']});",
+            "  var esc = function (s) { return String(s).replace(/[&<>\"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]; }); };",
+            "  var layers = [], all = [];",
+            "  FAMS.forEach(function (f, i) {",
+            "    var g = L.featureGroup();",
+            "    f.places.forEach(function (p) {",
+            "      var links = f.models.map(function (m) { return '<a class=\"bfb-map-model\" href=\"' + m.url + '\">' + esc(m.name) + ' &rarr;</a>'; }).join('');",
+            "      var html = '<b>' + esc(p.name) + '</b><br><span class=\"bfb-map-meta\">' + esc(p.city)",
+            "        + (f.source ? ' &middot; <a href=\"' + f.source + '\" target=\"_blank\" rel=\"noopener\">paper</a>' : '') + '</span>'",
+            "        + '<div class=\"bfb-map-models\">' + links + '</div>' + (f.note ? '<small>' + esc(f.note) + '</small>' : '');",
+            "      var mk = L.circleMarker([p.lat, p.lon], {radius: 7, color: '#ffffff', weight: 1.5,",
+            "        fillColor: f.color, fillOpacity: 0.85}).bindPopup(html).bindTooltip(esc(p.name));",
+            "      g.addLayer(mk); all.push(mk);",
+            "    });",
+            "    g.addTo(map); layers.push(g);",
+            "  });",
+            "  var fitAll = function () { map.invalidateSize(); map.fitBounds(L.featureGroup(all).getBounds(), {padding: [20, 20]}); };",
+            "  fitAll(); window.addEventListener('load', fitAll);",
+            "  if (window.ResizeObserver) { var w0 = 0; new ResizeObserver(function (e) { var w = e[0].contentRect.width;",
+            "    if (Math.abs(w - w0) > 4) { w0 = w; fitAll(); } }).observe(document.getElementById('bfb-map')); }",
+            "  var legend = document.getElementById('bfb-map-legend'), active = null;",
+            "  FAMS.forEach(function (f, i) {",
+            "    var b = document.createElement('button');",
+            "    b.className = 'bfb-map-key'; b.innerHTML = '<i style=\"background:' + f.color + '\"></i>' + esc(f.label);",
+            "    b.onclick = function () {",
+            "      active = (active === i) ? null : i;",
+            "      layers.forEach(function (g, j) { if (active === null || active === j) { g.addTo(map); } else { map.removeLayer(g); } });",
+            "      Array.prototype.forEach.call(legend.children, function (c, j) { c.classList.toggle('off', active !== null && active !== j); });",
+            "      var shown = active === null ? L.featureGroup(all) : layers[i];",
+            "      map.fitBounds(shown.getBounds(), {padding: [30, 30], maxZoom: 6});",
+            "    };",
+            "    legend.appendChild(b);",
+            "  });",
+            "})();",
+            "</script>", ""]
+
+
 def page_models_index(models, native):
     lines = ["# Models", "",
              "Every model on the leaderboard, run as a frozen encoder on the same subjects. "
-             "Cards list each model's own preprocessing and its best linear probe rank on a task with real signal.", "",
-             '<div class="grid cards" markdown>', ""]
+             "Cards list each model's own preprocessing and its best linear probe rank on a task with real signal.", ""]
+    lines += map_section(models)
+    lines += ["## All models", "", '<div class="grid cards" markdown>', ""]
     for name in sorted(models, key=lambda n: (n.startswith("FS "), n.lower())):
         e = models[name]
         nat = native_prep(name, list(e["folders"]))
@@ -492,6 +572,7 @@ def page_index(models, infos, native):
         "-   :material-tag-outline:{ .lg } **[Releases](releases.md)**", "", "    ---", "",
         "    Quarterly releases with every change listed. Next release planned for March 2027.", "",
         "</div>", "",
+    ] + map_section(models, root="", models_dir="models/") + [
         "## The leaderboard today", "",
         f"[![Overview heatmap](assets/fig/leaderboard_overview.png){{ .bfb-fig }}]({SITE})", "",
     ]
