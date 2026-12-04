@@ -26,7 +26,7 @@ Paper: [MICCAI 2026 MedAGI workshop](https://papers.miccai.org/miccai-2026-sat/p
 
 <!-- MAP:START -->
 
-[![Map of the institutions behind the models](models_map.png?v=b64758d3)](https://www.epics-lab.ca/BrainFMBench/docs/)
+[![Map of the institutions behind the models](models_map.png?v=46d73ec2)](https://www.epics-lab.ca/BrainFMBench/docs/)
 
 33 institutions in 10 countries, from each model's paper. **[Interactive map](https://www.epics-lab.ca/BrainFMBench/docs/)** with links to every model page.
 
