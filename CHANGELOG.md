@@ -1,6 +1,6 @@
 # Changelog
 
-BrainFMBench follows the release policy in [CONTRIBUTING.md](CONTRIBUTING.md#versioning).
+BrainFMBench follows the release policy in [CONTRIBUTING.md](.github/CONTRIBUTING.md#versioning).
 
 ## Unreleased
 

@@ -133,7 +133,7 @@ def _all_models_in(table):
 def _png_v():
     import hashlib
     try:
-        return hashlib.sha1(open(os.path.join(REPO, "leaderboard_boxplots.png"), "rb").read()).hexdigest()[:8]
+        return hashlib.sha1(open(os.path.join(REPO, "figures", "leaderboard_boxplots.png"), "rb").read()).hexdigest()[:8]
     except OSError:
         return "0"
 
@@ -141,7 +141,7 @@ def _png_v():
 def _file_v(name):
     import hashlib
     try:
-        return hashlib.sha1(open(os.path.join(REPO, name), "rb").read()).hexdigest()[:8]
+        return hashlib.sha1(open(os.path.join(REPO, "figures", name), "rb").read()).hexdigest()[:8]
     except OSError:
         return "0"
 
@@ -392,11 +392,11 @@ def _map_block():
                       label=" / ".join(f["models"])) for f in fams]
     fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=3, frameon=False, fontsize=9,
                labelcolor="#1f3b4d", handletextpad=0.3, columnspacing=1.4)
-    fig.savefig(os.path.join(REPO, "models_map.png"), facecolor=fig.get_facecolor())
+    fig.savefig(os.path.join(REPO, "figures", "models_map.png"), facecolor=fig.get_facecolor())
     plt.close(fig)
     countries = {p["city"].split(",")[-1].strip() for f in fams for p in f["institutions"]}
     return "\n".join(["<!-- MAP:START -->", "",
-                      f"[![Map of the institutions behind the models](models_map.png?v={_file_v('models_map.png')})]({DOCS_URL})", "",
+                      f"[![Map of the institutions behind the models](figures/models_map.png?v={_file_v('models_map.png')})]({DOCS_URL})", "",
                       f"{len(names)} institutions in {len(countries)} countries, from each model's paper. "
                       f"**[Interactive map]({DOCS_URL})** with links to every model page.", "",
                       "<!-- MAP:END -->"])
@@ -724,7 +724,7 @@ def make_interactive(itable, out_html, extra_html=""):
                 cats[ax].append(t.x[0])
         static.update_layout({f"{ax}.categoryarray": v for ax, v in cats.items()})
         static.update_layout(title_text=f"BrainFMBench leaderboard ({dict(PROBES)[s_probe]}, each model on its own preprocessing)", width=1300)
-        static.write_image(os.path.join(REPO, "leaderboard_boxplots.png"), scale=2)
+        static.write_image(os.path.join(REPO, "figures", "leaderboard_boxplots.png"), scale=2)
         print("wrote plotly png")
     except Exception as e:
         print(f"plotly png export failed, keeping matplotlib png: {e}")
@@ -740,13 +740,13 @@ def make_interactive(itable, out_html, extra_html=""):
         sf = make_overview(itable, "linear" if "linear" in probes else default_probe, "native")
         if sf is not None:
             sf.update_layout(title=dict(text="BrainFMBench overview · linear probe · own preprocessing · held out test", x=0.01), margin=dict(t=110))
-            sf.write_image(os.path.join(REPO, "leaderboard_overview.png"), scale=2)
+            sf.write_image(os.path.join(REPO, "figures", "leaderboard_overview.png"), scale=2)
             print("wrote overview png")
     except Exception as e:
         print(f"overview png export failed: {e}")
     # static overview shown until Plotly has loaded and drawn the interactive heatmap
     ph = ""
-    src_png = os.path.join(REPO, "leaderboard_overview.png")
+    src_png = os.path.join(REPO, "figures", "leaderboard_overview.png")
     if os.path.isfile(src_png):
         os.makedirs(os.path.dirname(out_html), exist_ok=True)
         shutil.copyfile(src_png, os.path.join(os.path.dirname(out_html), "overview.png"))
@@ -1059,7 +1059,7 @@ def main():
         })
     display.sort(key=lambda d: (d["sex_acc"] is not None, d["sex_acc"] or 0), reverse=True)
 
-    fig_path = os.path.join(REPO, "leaderboard_boxplots.png")
+    fig_path = os.path.join(REPO, "figures", "leaderboard_boxplots.png")
     try:
         make_boxplots(table, fig_path)
         fig_ok = True
@@ -1083,11 +1083,11 @@ def main():
         "Downstream probing of frozen features with a linear and a RandomForest probe, held out test. The static figure shows the linear probe on rigid turboprep; the interactive site switches probe and preprocessing.",
         "Classification reports balanced accuracy and AUC; regression reports MAE and R². Arrows mark the better direction.", "",
     ]
-    if os.path.isfile(os.path.join(REPO, "leaderboard_overview.png")):
-        lines += [f"[![BrainFMBench overview](leaderboard_overview.png?v={_file_v('leaderboard_overview.png')})]({PAGES_URL})", ""]
+    if os.path.isfile(os.path.join(REPO, "figures", "leaderboard_overview.png")):
+        lines += [f"[![BrainFMBench overview](figures/leaderboard_overview.png?v={_file_v('leaderboard_overview.png')})]({PAGES_URL})", ""]
     if fig_ok:
         lines += [
-            f"[![Leaderboard boxplots](leaderboard_boxplots.png?v={_png_v()})]({PAGES_URL})", "",
+            f"[![Leaderboard boxplots](figures/leaderboard_boxplots.png?v={_png_v()})]({PAGES_URL})", "",
             "_Boxes show 5-fold cross-validation across 5 seeds (25 values); "
             "overlaid points show held-out test results for the same 5 seeds._", "",
             f"**[Interactive version]({PAGES_URL})**", "",
@@ -1106,9 +1106,9 @@ def main():
     if os.path.isfile(readme):
         blk = ["<!-- LEADERBOARD:START -->", ""]
         if fig_ok:
-            ovp = os.path.isfile(os.path.join(REPO, "leaderboard_overview.png"))
-            img = (f"[![BrainFMBench overview](leaderboard_overview.png?v={_file_v('leaderboard_overview.png')})]({PAGES_URL})" if ovp
-                   else f"[![Leaderboard boxplots](leaderboard_boxplots.png?v={_png_v()})]({PAGES_URL})")
+            ovp = os.path.isfile(os.path.join(REPO, "figures", "leaderboard_overview.png"))
+            img = (f"[![BrainFMBench overview](figures/leaderboard_overview.png?v={_file_v('leaderboard_overview.png')})]({PAGES_URL})" if ovp
+                   else f"[![Leaderboard boxplots](figures/leaderboard_boxplots.png?v={_png_v()})]({PAGES_URL})")
             blk += [img, "",
                     f"**[Interactive version]({PAGES_URL})**", ""]
         # name every model in plain text, so searches for a model name find the benchmark
