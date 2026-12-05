@@ -577,8 +577,8 @@ def main():
     shutil.copytree(SRC, OUT)
     os.makedirs(os.path.join(OUT, "assets", "fig"), exist_ok=True)
     for f in ("leaderboard_overview.png", "leaderboard_boxplots.png"):
-        if os.path.isfile(os.path.join(REPO, f)):
-            shutil.copy(os.path.join(REPO, f), os.path.join(OUT, "assets", "fig", f))
+        if os.path.isfile(os.path.join(REPO, "figures", f)):
+            shutil.copy(os.path.join(REPO, "figures", f), os.path.join(OUT, "assets", "fig", f))
 
     native, allprep = build_tables(L.load_rows())
     models = load_models()
@@ -596,17 +596,17 @@ def main():
         age_plot(ds, info["ages"], os.path.join(OUT, "assets", "fig", f"age_{ds}.png"))
         write(f"datasets/{ds.lower()}.md", page_dataset(ds, info, native, f"../assets/fig/age_{ds}.png"))
 
-    ref = open(os.path.join(REPO, "CONTRIBUTING.md")).read()
+    ref = open(os.path.join(REPO, ".github", "CONTRIBUTING.md")).read()
     ref = ref.replace("# Contributing a model to BrainFMBench", "# Reference", 1)
-    ref = ref.replace("[CHANGELOG.md](CHANGELOG.md)", "[Releases](../releases.md)")
+    ref = ref.replace("[CHANGELOG.md](../CHANGELOG.md)", "[Releases](../releases.md)")
     ref = ref.replace("See `example-submission/`", f"See [`example-submission/`]({GH}/tree/main/example-submission)")
     write("submit/reference.md", ref)
     cl = open(os.path.join(REPO, "CHANGELOG.md")).read().replace("# Changelog", "# Releases", 1)
-    cl = cl.replace("(CONTRIBUTING.md#versioning)", "(protocol.md#versioning)")
+    cl = cl.replace("(.github/CONTRIBUTING.md#versioning)", "(protocol.md#versioning)")
     write("releases.md", cl)
 
     n_fm = sum(1 for m in models if not m.startswith("FS "))
-    social_card(os.path.join(REPO, "leaderboard_overview.png"), os.path.join(OUT, "assets", "social.png"),
+    social_card(os.path.join(REPO, "figures", "leaderboard_overview.png"), os.path.join(OUT, "assets", "social.png"),
                 f"{n_fm} foundation models · {len(infos)} open cohorts · {sum(i['n'] for i in infos.values()):,} subjects · {len(L.OV_TASKS)} tasks")
 
     cfg = open(os.path.join(REPO, "mkdocs.yml")).read()

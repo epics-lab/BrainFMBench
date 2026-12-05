@@ -9,7 +9,7 @@
   <a href="https://huggingface.co/spaces/epics-lab/BrainFMBench"><img src="https://img.shields.io/badge/%F0%9F%A4%97_Hugging_Face-Space-ffcc4d" alt="Hugging Face Space"></a>
   <a href="LEADERBOARD.md#models"><img src="https://img.shields.io/badge/%F0%9F%A7%A0_Models-15-e67e22" alt="Models"></a>
   <a href="#scoring-protocol"><img src="https://img.shields.io/badge/probes-linear_%C2%B7_random_forest-34495e" alt="Probes"></a>
-  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/submissions-open-6a5acd?logo=github&logoColor=white" alt="Submissions open"></a>
+  <a href=".github/CONTRIBUTING.md"><img src="https://img.shields.io/badge/submissions-open-6a5acd?logo=github&logoColor=white" alt="Submissions open"></a>
   <a href="https://github.com/epics-lab/BrainFMBench/actions/workflows/score.yml"><img src="https://img.shields.io/github/actions/workflow/status/epics-lab/BrainFMBench/score.yml?label=scoring&logo=githubactions&logoColor=white" alt="Scoring"></a>
 </p>
 
@@ -17,7 +17,7 @@
 
 Every model runs as a frozen encoder on the same subjects from five [Reproducible Brain Charts](https://reprobrainchart.github.io) cohorts,
 and the same linear and random forest probes predict sex, age, BMI and mental health scores from its features.
-To add a model, open a pull request: see [CONTRIBUTING.md](CONTRIBUTING.md). The leaderboard updates automatically.
+To add a model, open a pull request: see [CONTRIBUTING.md](.github/CONTRIBUTING.md). The leaderboard updates automatically.
 
 Paper: [MICCAI 2026 MedAGI workshop](https://papers.miccai.org/miccai-2026-sat/paper/MedAGI_025.pdf) ·
 [Papers with Code](https://paperswithcode.co/paper/132944) · Code MIT, labels CC BY-NC-SA 4.0 ([details](labels/README.md))
@@ -26,7 +26,7 @@ Paper: [MICCAI 2026 MedAGI workshop](https://papers.miccai.org/miccai-2026-sat/p
 
 <!-- MAP:START -->
 
-[![Map of the institutions behind the models](models_map.png?v=46d73ec2)](https://www.epics-lab.ca/BrainFMBench/docs/)
+[![Map of the institutions behind the models](figures/models_map.png?v=46d73ec2)](https://www.epics-lab.ca/BrainFMBench/docs/)
 
 33 institutions in 10 countries, from each model's paper. **[Interactive map](https://www.epics-lab.ca/BrainFMBench/docs/)** with links to every model page.
 
@@ -36,7 +36,7 @@ Paper: [MICCAI 2026 MedAGI workshop](https://papers.miccai.org/miccai-2026-sat/p
 
 <!-- LEADERBOARD:START -->
 
-[![BrainFMBench overview](leaderboard_overview.png?v=b0b4c1cf)](https://www.epics-lab.ca/BrainFMBench/)
+[![BrainFMBench overview](figures/leaderboard_overview.png?v=b0b4c1cf)](https://www.epics-lab.ca/BrainFMBench/)
 
 **[Interactive version](https://www.epics-lab.ca/BrainFMBench/)**
 
@@ -113,7 +113,7 @@ example-submission/     a minimal, working submission you can copy
 
 ## Contributing a model
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the full guide. In short, open a PR
+See [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) for the full guide. In short, open a PR
 adding `models/<your-model>/` with:
 
 - **`model.yaml`** — metadata (name, preprocessing, embedding_dim, datasets, tasks)

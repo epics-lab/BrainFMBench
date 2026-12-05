@@ -49,9 +49,9 @@ jobs:
 
           printf '%s\n' "$SSH_KEY" > ~/.ssh/openmribench_ci
           chmod 600 ~/.ssh/openmribench_ci
-          cp ssh/config ~/.ssh/config
+          cp cluster/ssh/config ~/.ssh/config
           chmod 600 ~/.ssh/config
-          cp ssh/known_hosts ~/.ssh/known_hosts
+          cp cluster/ssh/known_hosts ~/.ssh/known_hosts
           chmod 644 ~/.ssh/known_hosts
 
           nc -z -w 5 206.12.103.105 22 \
