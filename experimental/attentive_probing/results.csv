@@ -1,0 +1,11 @@
+model,dataset,linear,attentive,attentive_sd
+Neuro-JEPA-B,HBN,0.836,0.860,0.034
+Neuro-JEPA-B,NKI,0.913,0.925,0.027
+Neuro-JEPA-L,HBN,0.892,0.890,0.042
+Neuro-JEPA-L,NKI,0.941,0.929,0.026
+Dinov3D-neuro,HBN,0.772,0.732,0.051
+Dinov3D-neuro,NKI,0.849,0.890,0.025
+NiChart-Brain2Vec,HBN,0.793,0.787,
+NiChart-Brain2Vec,NKI,0.881,0.896,
+nnFoundationViT,HBN,0.833,0.763,0.049
+nnFoundationViT,NKI,0.932,0.840,0.020

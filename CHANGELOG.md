@@ -4,6 +4,7 @@ BrainFMBench follows the release policy in [CONTRIBUTING.md](CONTRIBUTING.md#ver
 
 ## Unreleased
 
+- Docs: experimental page comparing attentive probing with the linear probe for five models (not part of the leaderboard)
 - Models: nnFoundationViT, nnFoundationViT (tuned) and nnFoundationCNN (tuned), submitted by their authors. "(tuned)" marks readouts chosen after comparing options on BrainFMBench tasks; the plain nnFoundationViT uses a layer fixed in advance (#101)
 - Dinov3D-neuro uses the input normalization from its training code, which changes its numbers (#86)
 - Map of the institutions behind every model, from each model's paper, on the docs home page, the Models page and the README
