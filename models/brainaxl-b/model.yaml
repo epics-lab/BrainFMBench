@@ -1,6 +1,10 @@
 name: BrainAxL-B
 authors:
-  - CVMAIL_VinUni
+  - Ha-Hieu Pham
+  - Duc T. Nguyen
+  - Thu T. M. Vu
+  - Hai-Dang Nguyen
+  - Huy-Hieu Pham
 submitted_by: CVMAIL_VinUni
 description: Frozen BrainAxL-B encoder pretrained on FOMO300K under the FOMO26 Methods Track (run 19726).
 preprocessing: turboprep
