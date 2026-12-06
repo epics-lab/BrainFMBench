@@ -93,6 +93,24 @@ include whichever exist. If you are an author of the benchmark or the model was
 designed or tuned on one of the benchmark datasets, add a `note:` explaining it;
 it is shown as a footnote next to your results.
 
+If your pretraining data included any of the benchmark datasets, list them so readers
+know those scores may be optimistic; they are shown on your model's page:
+
+```yaml
+pretraining_overlap: [NKI, HBN]
+```
+
+Optional fields for running on our cluster:
+
+```yaml
+cluster_only: true        # skip the validator's synthetic run, e.g. weights that need staging or tools beyond pip
+gpus: 1                   # default 0
+cpus: 4
+walltime: "12:00:00"      # per dataset, including preprocessing
+weights_prestaged: true   # we stage the checkpoint on the cluster by hand
+venv_prestaged: true      # we build the environment on the cluster, e.g. when it needs internet access
+```
+
 ## Map entry
 
 The docs and README show a map of the institutions behind each model. Add a block for your
@@ -161,6 +179,6 @@ Results are versioned so every number can be cited and reproduced.
 - **Minor release, e.g. 1.1:** new datasets, tasks or preprocessing options. Existing numbers do not change.
 - **Major release, e.g. 2.0:** a new probe head or CV scheme, or any change to existing numbers, such as label corrections.
 
-Each release is tagged, listed in [CHANGELOG.md](CHANGELOG.md) and archived on Zenodo with a DOI.
+Each release is tagged, listed in [CHANGELOG.md](../CHANGELOG.md) and archived on Zenodo with a DOI.
 
 Releases are quarterly: changes to datasets, tasks, preprocessing or scoring are collected and released together every three months, with the next release planned for March 2027. Suggestions are welcome as an [issue](https://github.com/epics-lab/BrainFMBench/issues/new?template=suggestion.yml) or a PR; suggestions received before a release are considered for it.

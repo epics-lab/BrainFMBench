@@ -52,6 +52,20 @@ DISPLAY_NAMES = {
     "NiChart-Brain2Vec": "NiChart-\nBrain2Vec",
 }
 
+
+def display_name(m, width=11):
+    """Two line column label. Names not in DISPLAY_NAMES split at the space nearest the middle,
+    or after the hyphen nearest the middle, so neighbouring columns never overlap"""
+    if m in DISPLAY_NAMES:
+        return DISPLAY_NAMES[m]
+    if len(m) <= width:
+        return m
+    cuts = [(i, i + 1) for i, ch in enumerate(m) if ch == " "] + [(i + 1, i + 1) for i, ch in enumerate(m[:-1]) if ch == "-"]
+    if not cuts:
+        return m
+    a, b = min(cuts, key=lambda c: max(c[0], len(m) - c[1]))
+    return m[:a] + "\n" + m[b:]
+
 # (row_label, task, is_cls, metric_ylabel, box_key, dot_key)
 BOX_ROWS = [
     ("Sex Classification", "sex", True,  "Balanced Accuracy", "cv_acc_values", "test_acc_seeds"),
@@ -133,7 +147,7 @@ def _all_models_in(table):
 def _png_v():
     import hashlib
     try:
-        return hashlib.sha1(open(os.path.join(REPO, "leaderboard_boxplots.png"), "rb").read()).hexdigest()[:8]
+        return hashlib.sha1(open(os.path.join(REPO, "figures", "leaderboard_boxplots.png"), "rb").read()).hexdigest()[:8]
     except OSError:
         return "0"
 
@@ -141,7 +155,7 @@ def _png_v():
 def _file_v(name):
     import hashlib
     try:
-        return hashlib.sha1(open(os.path.join(REPO, name), "rb").read()).hexdigest()[:8]
+        return hashlib.sha1(open(os.path.join(REPO, "figures", name), "rb").read()).hexdigest()[:8]
     except OSError:
         return "0"
 
@@ -179,7 +193,7 @@ def _collect_group(table, dataset, box_key, dot_key, task, order, colors):
         positions.append(pos); box_data.append(np.asarray(vals, float))
         box_colors.append(colors[m])
         heldout_data.append(np.asarray(hvals, float))
-        xpos.append(pos); xlbl.append(DISPLAY_NAMES.get(m, m.replace(' ', chr(10))))
+        xpos.append(pos); xlbl.append(display_name(m))
         pos += 1
     return positions, box_data, box_colors, heldout_data, xpos, xlbl
 
@@ -340,7 +354,10 @@ def _model_pages():
 
 
 # pin colors per model family, in docs/institutions.yaml order; the docs map uses the same list
-MAP_COLORS = ["#2f6f58", "#e07a5f", "#3d6fb6", "#8ab03f", "#7b4fa8", "#17a2b8", "#b5446e", "#8c564b", "#f2c14e"]
+# one clearly different color per model family (Tableau 10 without grey, then charcoal, magenta, navy);
+# add more before the list runs out, or two families will share a color
+MAP_COLORS = ["#4e79a7", "#f28e2b", "#e15759", "#59a14f", "#b07aa1", "#76b7b2", "#ff9da7", "#9c755f", "#edc948",
+              "#3b3b3b", "#d81b60", "#1f3a93"]
 
 
 def map_families(names):
@@ -366,7 +383,9 @@ def _map_block():
     from matplotlib.collections import PatchCollection
     geo = json.load(open(os.path.join(REPO, "docs", "assets", "map", "countries.geo.json")))
     x0, x1, y0, y1, k = -128, 116, 8, 68, 1.3   # lon/lat window; k stretches latitude like the docs map
-    mh, lh = 12 * (y1 - y0) * k / (x1 - x0), 0.75  # map and legend heights, inches
+    ncol = 3
+    mh = 12 * (y1 - y0) * k / (x1 - x0)          # map height, inches
+    lh = 0.26 * -(-len(fams) // ncol) + 0.12      # legend height grows with its rows, so it never covers the map
     fig = plt.figure(figsize=(12, mh + lh), dpi=160)
     ax = fig.add_axes([0, lh / (mh + lh), 1, mh / (mh + lh)])
     fig.patch.set_facecolor("#ffffff")
@@ -377,11 +396,16 @@ def _map_block():
         for poly in ([g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]):
             patches.append(Polygon(poly[0], closed=True))
     ax.add_collection(PatchCollection(patches, facecolor="#dde8e2", edgecolor="#ffffff", linewidth=0.5, zorder=1))
-    names = set()
+    names, placed = set(), []
     for fam in fams:
         for p in fam["institutions"]:
             names.add(p["name"])
-            ax.scatter(p["lon"], p["lat"], s=70, color=fam["color"], edgecolor="#ffffff", linewidth=1.2, zorder=3)
+            x, y = p["lon"], p["lat"]
+            # at world scale nearby pins of different families sit on top of each other: shift later ones east
+            n = sum(1 for a, b, c in placed if c != fam["color"] and abs(a - x) < 1.5 and abs(b - y) < 1.5)
+            x += 1.8 * n
+            placed.append((x, y, fam["color"]))
+            ax.scatter(x, y, s=70, color=fam["color"], edgecolor="#ffffff", linewidth=1.2, zorder=3)
     ax.set_xlim(x0, x1)
     ax.set_ylim(y0, y1)
     ax.set_aspect(k)
@@ -390,13 +414,13 @@ def _map_block():
         sp.set_visible(False)
     handles = [Line2D([0], [0], marker="o", linestyle="", markersize=8, markerfacecolor=f["color"], markeredgecolor="#ffffff",
                       label=" / ".join(f["models"])) for f in fams]
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=3, frameon=False, fontsize=9,
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=ncol, frameon=False, fontsize=9,
                labelcolor="#1f3b4d", handletextpad=0.3, columnspacing=1.4)
-    fig.savefig(os.path.join(REPO, "models_map.png"), facecolor=fig.get_facecolor())
+    fig.savefig(os.path.join(REPO, "figures", "models_map.png"), facecolor=fig.get_facecolor())
     plt.close(fig)
     countries = {p["city"].split(",")[-1].strip() for f in fams for p in f["institutions"]}
     return "\n".join(["<!-- MAP:START -->", "",
-                      f"[![Map of the institutions behind the models](models_map.png?v={_file_v('models_map.png')})]({DOCS_URL})", "",
+                      f"[![Map of the institutions behind the models](figures/models_map.png?v={_file_v('models_map.png')})]({DOCS_URL})", "",
                       f"{len(names)} institutions in {len(countries)} countries, from each model's paper. "
                       f"**[Interactive map]({DOCS_URL})** with links to every model page.", "",
                       "<!-- MAP:END -->"])
@@ -487,7 +511,7 @@ def _modes(m, prep):
 
 
 def _ilabel(m):
-    return DISPLAY_NAMES.get(m, m).replace("-\n", "-").replace("\n", " ")
+    return display_name(m).replace("-\n", "-").replace("\n", " ")
 
 
 OV_TASKS = [("sex", "Sex", True), ("age", "Age", False), ("bmi", "BMI", False),
@@ -538,7 +562,7 @@ def make_overview(itable, probe, view, metric="main"):
         if p != probe or not _in_view(m, pp, view):
             continue
         # model names wrap onto two lines, as in the boxplots, so neighbouring columns never overlap
-        name = DISPLAY_NAMES.get(m, m).replace("\n", "<br>")
+        name = display_name(m).replace("\n", "<br>")
         col = f"{name}<br><span style='font-size:10px;color:#777'>{OV_PREP.get(pp, pp)}</span>"
         for t, _n, is_cls in OV_TASKS:
             r = tasks.get(t)
@@ -724,7 +748,7 @@ def make_interactive(itable, out_html, extra_html=""):
                 cats[ax].append(t.x[0])
         static.update_layout({f"{ax}.categoryarray": v for ax, v in cats.items()})
         static.update_layout(title_text=f"BrainFMBench leaderboard ({dict(PROBES)[s_probe]}, each model on its own preprocessing)", width=1300)
-        static.write_image(os.path.join(REPO, "leaderboard_boxplots.png"), scale=2)
+        static.write_image(os.path.join(REPO, "figures", "leaderboard_boxplots.png"), scale=2)
         print("wrote plotly png")
     except Exception as e:
         print(f"plotly png export failed, keeping matplotlib png: {e}")
@@ -740,13 +764,13 @@ def make_interactive(itable, out_html, extra_html=""):
         sf = make_overview(itable, "linear" if "linear" in probes else default_probe, "native")
         if sf is not None:
             sf.update_layout(title=dict(text="BrainFMBench overview · linear probe · own preprocessing · held out test", x=0.01), margin=dict(t=110))
-            sf.write_image(os.path.join(REPO, "leaderboard_overview.png"), scale=2)
+            sf.write_image(os.path.join(REPO, "figures", "leaderboard_overview.png"), scale=2)
             print("wrote overview png")
     except Exception as e:
         print(f"overview png export failed: {e}")
     # static overview shown until Plotly has loaded and drawn the interactive heatmap
     ph = ""
-    src_png = os.path.join(REPO, "leaderboard_overview.png")
+    src_png = os.path.join(REPO, "figures", "leaderboard_overview.png")
     if os.path.isfile(src_png):
         os.makedirs(os.path.dirname(out_html), exist_ok=True)
         shutil.copyfile(src_png, os.path.join(os.path.dirname(out_html), "overview.png"))
@@ -766,7 +790,7 @@ def make_interactive(itable, out_html, extra_html=""):
         '<div class="ctl"><label>Probe <select id="selProbe">'
         + "".join(opt(p, dict(PROBES)[p], p == default_probe) for p in probes)
         + "</select></label></div>")
-    names = ", ".join(_h.escape(DISPLAY_NAMES.get(m, m).replace("\n", " ")) for m in swap_models)
+    names = ", ".join(_h.escape(display_name(m).replace("-\n", "-").replace("\n", " ")) for m in swap_models)
     prep_ctl = "" if "alt" not in views else (
         '<div class="prepctl"><label><input type="checkbox" id="chkAlt"'
         '> <b>Registration sensitivity</b>: swap rigid and affine turboprep</label>'
@@ -1059,7 +1083,7 @@ def main():
         })
     display.sort(key=lambda d: (d["sex_acc"] is not None, d["sex_acc"] or 0), reverse=True)
 
-    fig_path = os.path.join(REPO, "leaderboard_boxplots.png")
+    fig_path = os.path.join(REPO, "figures", "leaderboard_boxplots.png")
     try:
         make_boxplots(table, fig_path)
         fig_ok = True
@@ -1083,11 +1107,11 @@ def main():
         "Downstream probing of frozen features with a linear and a RandomForest probe, held out test. The static figure shows the linear probe on rigid turboprep; the interactive site switches probe and preprocessing.",
         "Classification reports balanced accuracy and AUC; regression reports MAE and R². Arrows mark the better direction.", "",
     ]
-    if os.path.isfile(os.path.join(REPO, "leaderboard_overview.png")):
-        lines += [f"[![BrainFMBench overview](leaderboard_overview.png?v={_file_v('leaderboard_overview.png')})]({PAGES_URL})", ""]
+    if os.path.isfile(os.path.join(REPO, "figures", "leaderboard_overview.png")):
+        lines += [f"[![BrainFMBench overview](figures/leaderboard_overview.png?v={_file_v('leaderboard_overview.png')})]({PAGES_URL})", ""]
     if fig_ok:
         lines += [
-            f"[![Leaderboard boxplots](leaderboard_boxplots.png?v={_png_v()})]({PAGES_URL})", "",
+            f"[![Leaderboard boxplots](figures/leaderboard_boxplots.png?v={_png_v()})]({PAGES_URL})", "",
             "_Boxes show 5-fold cross-validation across 5 seeds (25 values); "
             "overlaid points show held-out test results for the same 5 seeds._", "",
             f"**[Interactive version]({PAGES_URL})**", "",
@@ -1106,9 +1130,9 @@ def main():
     if os.path.isfile(readme):
         blk = ["<!-- LEADERBOARD:START -->", ""]
         if fig_ok:
-            ovp = os.path.isfile(os.path.join(REPO, "leaderboard_overview.png"))
-            img = (f"[![BrainFMBench overview](leaderboard_overview.png?v={_file_v('leaderboard_overview.png')})]({PAGES_URL})" if ovp
-                   else f"[![Leaderboard boxplots](leaderboard_boxplots.png?v={_png_v()})]({PAGES_URL})")
+            ovp = os.path.isfile(os.path.join(REPO, "figures", "leaderboard_overview.png"))
+            img = (f"[![BrainFMBench overview](figures/leaderboard_overview.png?v={_file_v('leaderboard_overview.png')})]({PAGES_URL})" if ovp
+                   else f"[![Leaderboard boxplots](figures/leaderboard_boxplots.png?v={_png_v()})]({PAGES_URL})")
             blk += [img, "",
                     f"**[Interactive version]({PAGES_URL})**", ""]
         # name every model in plain text, so searches for a model name find the benchmark

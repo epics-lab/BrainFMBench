@@ -1,0 +1,1 @@
+https://huggingface.co/FOMO-MRI/AMAES_resenc_b_fomo300k/resolve/main/resenc_unet_b.ckpt
