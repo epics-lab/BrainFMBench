@@ -93,6 +93,24 @@ include whichever exist. If you are an author of the benchmark or the model was
 designed or tuned on one of the benchmark datasets, add a `note:` explaining it;
 it is shown as a footnote next to your results.
 
+If your pretraining data included any of the benchmark datasets, list them so readers
+know those scores may be optimistic; they are shown on your model's page:
+
+```yaml
+pretraining_overlap: [NKI, HBN]
+```
+
+Optional fields for running on our cluster:
+
+```yaml
+cluster_only: true        # skip the validator's synthetic run, e.g. weights that need staging or tools beyond pip
+gpus: 1                   # default 0
+cpus: 4
+walltime: "12:00:00"      # per dataset, including preprocessing
+weights_prestaged: true   # we stage the checkpoint on the cluster by hand
+venv_prestaged: true      # we build the environment on the cluster, e.g. when it needs internet access
+```
+
 ## Map entry
 
 The docs and README show a map of the institutions behind each model. Add a block for your

@@ -316,6 +316,8 @@ def page_model(name, e, native, allprep):
              ("Embedding size", meta.get("embedding_dim")),
              ("Input", meta.get("preprocessing_label") or PREP_CHIP.get(nat, (nat,))[0]),
              ("Note", meta.get("note")),
+             ("Benchmark data in pretraining", (", ".join(meta["pretraining_overlap"]) + ". Scores on these datasets may be optimistic")
+              if meta.get("pretraining_overlap") else None),
              ("Source", f"[`models/{folder}`]({GH}/tree/main/models/{folder})")]
     lines += ["| | |", "|---|---|"] + [f"| **{k}** | {v} |" for k, v in facts if v not in (None, "", [])] + [""]
 

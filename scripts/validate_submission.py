@@ -26,7 +26,8 @@ def validate_one(path):
     if not SLUG.match(slug):
         errors.append(f"{path}: folder name '{slug}' must use only lowercase letters, "
                       f"digits, '_' and '-', and start with a letter or digit")
-    for key, allowed in (("datasets", ALLOWED_DATASETS), ("tasks", ALLOWED_TASKS)):
+    for key, allowed in (("datasets", ALLOWED_DATASETS), ("tasks", ALLOWED_TASKS),
+                         ("pretraining_overlap", ALLOWED_DATASETS)):
         vals = data.get(key, [])
         if not isinstance(vals, list):
             errors.append(f"{path}: '{key}' must be a list")
