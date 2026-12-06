@@ -18,6 +18,19 @@
     - {name: Mohamed bin Zayed University of Artificial Intelligence (MBZUAI), city: "Abu Dhabi, United Arab Emirates", lat: 24.4335, lon: 54.6161}
     - {name: "A.A. Martinos Center for Biomedical Imaging, Massachusetts General Hospital and Harvard Medical School", city: "Boston, USA", lat: 42.3743, lon: -71.0525}
 
+- models: [FOMO26 AMAES ResEnc-B]
+  source: https://arxiv.org/abs/2506.14432
+  institutions:
+    - {name: "University of Copenhagen, Department of Computer Science and Department of Clinical Medicine", city: "Copenhagen, Denmark", lat: 55.7019, lon: 12.5611}
+    - {name: Pioneer Centre for AI, city: "Copenhagen, Denmark", lat: 55.6862, lon: 12.5779}
+    - {name: "Copenhagen Research Centre for Biological and Precision Psychiatry, Mental Health Centre Copenhagen", city: "Hellerup, Denmark", lat: 55.7387, lon: 12.5466}
+    - {name: "Copenhagen University Hospital, Rigshospitalet", city: "Copenhagen, Denmark", lat: 55.6960, lon: 12.5664}
+    - {name: "Copenhagen University Hospital, Bispebjerg & Frederiksberg Hospital", city: "Copenhagen, Denmark", lat: 55.7121, lon: 12.5418}
+    - {name: Radiological AI Testcenter, city: "Herlev, Denmark", lat: 55.7307, lon: 12.4437}
+    - {name: "A.A. Martinos Center for Biomedical Imaging, Massachusetts General Hospital and Harvard Medical School", city: "Boston, USA", lat: 42.3743, lon: -71.0525}
+    - {name: "Computer Science and Artificial Intelligence Laboratory, Massachusetts Institute of Technology", city: "Cambridge, USA", lat: 42.3601, lon: -71.0942}
+    - {name: Johns Hopkins University, city: "Baltimore, USA", lat: 39.3299, lon: -76.6205}
+
 - models: [Neuro-JEPA-B, Neuro-JEPA-L]
   source: https://arxiv.org/abs/2606.14957
   institutions:
