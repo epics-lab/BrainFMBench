@@ -95,6 +95,7 @@ nav:
   - Protocol:
       - protocol.md
       - How it works: how-it-works.md
+      - "Experimental: attentive probing": experimental.md
   - About:
       - Releases: releases.md
       - Cite: cite.md
