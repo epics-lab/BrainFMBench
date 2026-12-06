@@ -14,6 +14,11 @@ Models and what scans_dir holds:
                     the 576 final-layer patch tokens that models/neuro-jepa*/extract.py averages
   dinov3d           the turboprep folder (<subject_id>/normalized.nii.gz); x_norm_patchtokens,
                     where models/dinov3d-neuro/extract.py keeps the CLS token
+  nnfoundation-vit  the turboprep-affine folder (<subject_id>/normalized.nii.gz and mask.nii.gz);
+                    the block 30 tokens that models/nnfoundation-vit/extract.py averages over the
+                    brain mask. The 24^3 grid (13,824 tokens) does not fit in memory for the probe,
+                    so each 2x2x2 cell is averaged over its brain tokens only, giving 12^3 = 1,728
+                    tokens; cells with no brain tokens are zero
 Each model's input pipeline is imported from its folder in models/, so tokens come from exactly
 the same inputs as the leaderboard features.
 """
@@ -87,10 +92,33 @@ def dinov3d_tokens(scans_dir, weights_dir, device):
             yield os.path.basename(os.path.dirname(p)), out["x_norm_patchtokens"][0].half().cpu().numpy()
 
 
+def nnfoundation_vit_tokens(scans_dir, weights_dir, device):
+    ex = _benchmark_extract("nnfoundation-vit")
+    torch.manual_seed(0)
+    amp = device == "cuda" and torch.cuda.is_bf16_supported()
+    model = ex.NNFoundationViTEncoder()
+    model.load_checkpoint(os.path.join(weights_dir, "checkpoint_final.pth"))
+    model.eval().to(device)
+    g, d = ex.GRID[0], ex.DIM
+    with torch.no_grad():
+        for p in _turboprep_scans(scans_dir):
+            img, mask = ex.load_subject(os.path.dirname(p))
+            img, mask = img.to(device), mask.to(device)
+            with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=amp):
+                tok = model(img[None, None])[0].float()  # [13824, dim], same order as the mask below
+            brain = (torch.nn.functional.max_pool3d(mask[None, None], ex.PATCH) > 0).float().reshape(1, 1, g, g, g)
+            grid = tok.T.reshape(1, d, g, g, g) * brain
+            summed = torch.nn.functional.avg_pool3d(grid, 2) * 8
+            count = torch.nn.functional.avg_pool3d(brain, 2) * 8
+            pooled = (summed / count.clamp_min(1)).flatten(2)[0].T  # [1728, dim], masked mean per cell
+            yield os.path.basename(os.path.dirname(p)), pooled.half().cpu().numpy()
+
+
 MODELS = {"brain2vec": brain2vec_tokens,
           "neurojepa-b": neurojepa_tokens("neuro-jepa"),
           "neurojepa-l": neurojepa_tokens("neuro-jepa-large"),
-          "dinov3d": dinov3d_tokens}
+          "dinov3d": dinov3d_tokens,
+          "nnfoundation-vit": nnfoundation_vit_tokens}
 
 
 def count_scans(model, scans_dir):
