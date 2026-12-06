@@ -340,7 +340,10 @@ def _model_pages():
 
 
 # pin colors per model family, in docs/institutions.yaml order; the docs map uses the same list
-MAP_COLORS = ["#2f6f58", "#e07a5f", "#3d6fb6", "#8ab03f", "#7b4fa8", "#17a2b8", "#b5446e", "#8c564b", "#f2c14e"]
+# one clearly different color per model family (Tableau 10 without grey, then charcoal, magenta, navy);
+# add more before the list runs out, or two families will share a color
+MAP_COLORS = ["#4e79a7", "#f28e2b", "#e15759", "#59a14f", "#b07aa1", "#76b7b2", "#ff9da7", "#9c755f", "#edc948",
+              "#3b3b3b", "#d81b60", "#1f3a93"]
 
 
 def map_families(names):
@@ -366,7 +369,9 @@ def _map_block():
     from matplotlib.collections import PatchCollection
     geo = json.load(open(os.path.join(REPO, "docs", "assets", "map", "countries.geo.json")))
     x0, x1, y0, y1, k = -128, 116, 8, 68, 1.3   # lon/lat window; k stretches latitude like the docs map
-    mh, lh = 12 * (y1 - y0) * k / (x1 - x0), 0.75  # map and legend heights, inches
+    ncol = 3
+    mh = 12 * (y1 - y0) * k / (x1 - x0)          # map height, inches
+    lh = 0.26 * -(-len(fams) // ncol) + 0.12      # legend height grows with its rows, so it never covers the map
     fig = plt.figure(figsize=(12, mh + lh), dpi=160)
     ax = fig.add_axes([0, lh / (mh + lh), 1, mh / (mh + lh)])
     fig.patch.set_facecolor("#ffffff")
@@ -377,11 +382,16 @@ def _map_block():
         for poly in ([g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]):
             patches.append(Polygon(poly[0], closed=True))
     ax.add_collection(PatchCollection(patches, facecolor="#dde8e2", edgecolor="#ffffff", linewidth=0.5, zorder=1))
-    names = set()
+    names, placed = set(), []
     for fam in fams:
         for p in fam["institutions"]:
             names.add(p["name"])
-            ax.scatter(p["lon"], p["lat"], s=70, color=fam["color"], edgecolor="#ffffff", linewidth=1.2, zorder=3)
+            x, y = p["lon"], p["lat"]
+            # at world scale nearby pins of different families sit on top of each other: shift later ones east
+            n = sum(1 for a, b, c in placed if c != fam["color"] and abs(a - x) < 1.5 and abs(b - y) < 1.5)
+            x += 1.8 * n
+            placed.append((x, y, fam["color"]))
+            ax.scatter(x, y, s=70, color=fam["color"], edgecolor="#ffffff", linewidth=1.2, zorder=3)
     ax.set_xlim(x0, x1)
     ax.set_ylim(y0, y1)
     ax.set_aspect(k)
@@ -390,7 +400,7 @@ def _map_block():
         sp.set_visible(False)
     handles = [Line2D([0], [0], marker="o", linestyle="", markersize=8, markerfacecolor=f["color"], markeredgecolor="#ffffff",
                       label=" / ".join(f["models"])) for f in fams]
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=3, frameon=False, fontsize=9,
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=ncol, frameon=False, fontsize=9,
                labelcolor="#1f3b4d", handletextpad=0.3, columnspacing=1.4)
     fig.savefig(os.path.join(REPO, "figures", "models_map.png"), facecolor=fig.get_facecolor())
     plt.close(fig)
