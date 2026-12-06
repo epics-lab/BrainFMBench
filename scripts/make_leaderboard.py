@@ -52,6 +52,20 @@ DISPLAY_NAMES = {
     "NiChart-Brain2Vec": "NiChart-\nBrain2Vec",
 }
 
+
+def display_name(m, width=11):
+    """Two line column label. Names not in DISPLAY_NAMES split at the space nearest the middle,
+    or after the hyphen nearest the middle, so neighbouring columns never overlap"""
+    if m in DISPLAY_NAMES:
+        return DISPLAY_NAMES[m]
+    if len(m) <= width:
+        return m
+    cuts = [(i, i + 1) for i, ch in enumerate(m) if ch == " "] + [(i + 1, i + 1) for i, ch in enumerate(m[:-1]) if ch == "-"]
+    if not cuts:
+        return m
+    a, b = min(cuts, key=lambda c: max(c[0], len(m) - c[1]))
+    return m[:a] + "\n" + m[b:]
+
 # (row_label, task, is_cls, metric_ylabel, box_key, dot_key)
 BOX_ROWS = [
     ("Sex Classification", "sex", True,  "Balanced Accuracy", "cv_acc_values", "test_acc_seeds"),
@@ -179,7 +193,7 @@ def _collect_group(table, dataset, box_key, dot_key, task, order, colors):
         positions.append(pos); box_data.append(np.asarray(vals, float))
         box_colors.append(colors[m])
         heldout_data.append(np.asarray(hvals, float))
-        xpos.append(pos); xlbl.append(DISPLAY_NAMES.get(m, m.replace(' ', chr(10))))
+        xpos.append(pos); xlbl.append(display_name(m))
         pos += 1
     return positions, box_data, box_colors, heldout_data, xpos, xlbl
 
@@ -497,7 +511,7 @@ def _modes(m, prep):
 
 
 def _ilabel(m):
-    return DISPLAY_NAMES.get(m, m).replace("-\n", "-").replace("\n", " ")
+    return display_name(m).replace("-\n", "-").replace("\n", " ")
 
 
 OV_TASKS = [("sex", "Sex", True), ("age", "Age", False), ("bmi", "BMI", False),
@@ -548,7 +562,7 @@ def make_overview(itable, probe, view, metric="main"):
         if p != probe or not _in_view(m, pp, view):
             continue
         # model names wrap onto two lines, as in the boxplots, so neighbouring columns never overlap
-        name = DISPLAY_NAMES.get(m, m).replace("\n", "<br>")
+        name = display_name(m).replace("\n", "<br>")
         col = f"{name}<br><span style='font-size:10px;color:#777'>{OV_PREP.get(pp, pp)}</span>"
         for t, _n, is_cls in OV_TASKS:
             r = tasks.get(t)
@@ -776,7 +790,7 @@ def make_interactive(itable, out_html, extra_html=""):
         '<div class="ctl"><label>Probe <select id="selProbe">'
         + "".join(opt(p, dict(PROBES)[p], p == default_probe) for p in probes)
         + "</select></label></div>")
-    names = ", ".join(_h.escape(DISPLAY_NAMES.get(m, m).replace("\n", " ")) for m in swap_models)
+    names = ", ".join(_h.escape(display_name(m).replace("-\n", "-").replace("\n", " ")) for m in swap_models)
     prep_ctl = "" if "alt" not in views else (
         '<div class="prepctl"><label><input type="checkbox" id="chkAlt"'
         '> <b>Registration sensitivity</b>: swap rigid and affine turboprep</label>'
