@@ -10,6 +10,7 @@
   <a href="LEADERBOARD.md#models"><img src="https://img.shields.io/badge/%F0%9F%A7%A0_Models-17-e67e22" alt="Models"></a>
   <a href="#scoring-protocol"><img src="https://img.shields.io/badge/probes-linear_%C2%B7_random_forest-34495e" alt="Probes"></a>
   <a href=".github/CONTRIBUTING.md"><img src="https://img.shields.io/badge/submissions-open-6a5acd?logo=github&logoColor=white" alt="Submissions open"></a>
+  <a href="https://discord.gg/zgMEYc7bKa"><img src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
   <a href="https://github.com/epics-lab/BrainFMBench/actions/workflows/score.yml"><img src="https://img.shields.io/github/actions/workflow/status/epics-lab/BrainFMBench/score.yml?label=scoring&logo=githubactions&logoColor=white" alt="Scoring"></a>
 </p>
 
@@ -18,6 +19,7 @@
 Every model runs as a frozen encoder on the same subjects from five [Reproducible Brain Charts](https://reprobrainchart.github.io) cohorts,
 and the same linear and random forest probes predict sex, age, BMI and mental health scores from its features.
 To add a model, open a pull request: see [CONTRIBUTING.md](.github/CONTRIBUTING.md). The leaderboard updates automatically.
+Questions and ideas are welcome on our [Discord](https://discord.gg/zgMEYc7bKa).
 
 Paper: [MICCAI 2026 MedAGI workshop](https://papers.miccai.org/miccai-2026-sat/paper/MedAGI_025.pdf) ·
 [Papers with Code](https://paperswithcode.co/paper/132944) · Code MIT, labels CC BY-NC-SA 4.0 ([details](labels/README.md))

@@ -78,6 +78,8 @@ extra:
       link: https://github.com/epics-lab/BrainFMBench
     - icon: simple/huggingface
       link: https://huggingface.co/spaces/epics-lab/BrainFMBench
+    - icon: fontawesome/brands/discord
+      link: https://discord.gg/zgMEYc7bKa
 
 nav:
   - Home: index.md
