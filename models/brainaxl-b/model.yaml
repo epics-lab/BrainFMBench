@@ -10,10 +10,19 @@ description: Frozen BrainAxL-B encoder pretrained on FOMO300K under the FOMO26 M
 preprocessing: turboprep
 embedding_dim: 1024
 architecture: Five-stage axial BiLSTM encoder with a semantic projector and mean and max pooling across overlapping patches
+pretraining_overlap:
+  - NKI
+  - HBN
 citation: "CVMAIL_VinUni. BrainAxL: A Multiscale Axial LSTM Foundation Model for 3D Brain MRI. Software release v1.0.0, 2026."
 code: https://github.com/hieuphamha19/BrainAxL
 model_card: https://huggingface.co/hieuphamha/BrainAxL
 weights: https://huggingface.co/hieuphamha/BrainAxL
+cluster_only: true
+weights_prestaged: true
+venv_prestaged: true
+gpus: 1
+cpus: 4
+walltime: "12:00:00"
 datasets:
   - NKI
   - HBN

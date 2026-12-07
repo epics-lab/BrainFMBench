@@ -1,3 +1,4 @@
 asparagus @ git+https://github.com/hieuphamha19/BrainAxL.git@c72b189aa48e600a239073d86f17e57d629fee08#subdirectory=asparagus
+torch==2.6.0
 nibabel==5.3.2
 safetensors==0.5.3
