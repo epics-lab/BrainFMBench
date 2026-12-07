@@ -20,6 +20,7 @@ import glob
 import inspect
 import tempfile
 import importlib.util
+from collections import Counter
 
 import numpy as np
 
@@ -80,7 +81,8 @@ def check_extract_runs(model_dir, meta):
     import nibabel as nib
     tmp = tempfile.mkdtemp()
     idir = os.path.join(tmp, "in"); os.makedirs(idir)
-    for sid in ["SUB01", "SUB02"]:
+    expected_subject_ids = ("SUB01", "SUB02")
+    for sid in expected_subject_ids:
         sd = os.path.join(idir, sid); os.makedirs(sd)
         vol = (np.random.rand(16, 16, 16) * 100).astype(np.float32)
         if meta.get("preprocessing") == "turboprep-affine":
@@ -117,23 +119,49 @@ def check_extract_runs(model_dir, meta):
     if not os.path.isfile(out):
         return fail("extract() produced no output CSV")
 
-    with open(out) as f:
+    with open(out, newline="") as f:
         rows = list(csv.reader(f))
-    if len(rows) < 2:
+    if not rows:
         return fail("output CSV has no data rows")
     header = rows[0]
-    if header[0] != "subject_id":
+    if not header or header[0] != "subject_id":
         return fail("output CSV first column must be 'subject_id'")
     n_feat = len(header) - 1
     exp = int(meta["embedding_dim"])
     if n_feat != exp:
         return fail(f"output has {n_feat} feature cols but model.yaml embedding_dim={exp}")
-    # numeric check
-    try:
-        [float(x) for x in rows[1][1:]]
-    except ValueError:
-        return fail("feature values are not numeric")
-    print(f"  ok: extract() ran, {len(rows)-1} rows x {n_feat} features (matches embedding_dim)")
+    data_rows = [row for row in rows[1:] if row]
+    counts = Counter(row[0] for row in data_rows)
+    expected = set(expected_subject_ids)
+    problems = []
+
+    missing = expected - counts.keys()
+    if missing:
+        problems.append(f"missing subject IDs: {sorted(missing)}")
+
+    duplicates = sorted(sid for sid, count in counts.items() if count > 1)
+    if duplicates:
+        problems.append(f"duplicate subject IDs: {duplicates}")
+
+    unexpected = counts.keys() - expected
+    if unexpected:
+        problems.append(f"unexpected subject IDs: {sorted(unexpected)}")
+
+    if problems:
+        return fail("; ".join(problems))
+
+    for row in data_rows:
+        sid = row[0]
+        features = row[1:]
+        if len(features) != n_feat:
+            return fail(f"{sid} has {len(features)} feature cols, expected {n_feat}")
+        try:
+            values = [float(x) for x in features]
+        except ValueError:
+            return fail(f"{sid} feature values are not numeric")
+        if not np.isfinite(values).all():
+            return fail(f"{sid} feature values are not finite")
+    print(f"  ok: extract() ran, {len(data_rows)} rows x {n_feat} features (matches embedding_dim)")
     return True
 
 
