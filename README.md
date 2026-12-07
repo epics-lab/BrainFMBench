@@ -7,7 +7,7 @@
   <a href="https://www.epics-lab.ca/BrainFMBench/"><img src="https://img.shields.io/badge/leaderboard-live-2e8b57" alt="Leaderboard"></a>
   <a href="https://www.epics-lab.ca/BrainFMBench/docs/"><img src="https://img.shields.io/badge/docs-catalog-1f4e3d?logo=materialformkdocs&logoColor=white" alt="Docs"></a>
   <a href="https://huggingface.co/spaces/epics-lab/BrainFMBench"><img src="https://img.shields.io/badge/%F0%9F%A4%97_Hugging_Face-Space-ffcc4d" alt="Hugging Face Space"></a>
-  <a href="LEADERBOARD.md#models"><img src="https://img.shields.io/badge/%F0%9F%A7%A0_Models-16-e67e22" alt="Models"></a>
+  <a href="LEADERBOARD.md#models"><img src="https://img.shields.io/badge/%F0%9F%A7%A0_Models-17-e67e22" alt="Models"></a>
   <a href="#scoring-protocol"><img src="https://img.shields.io/badge/probes-linear_%C2%B7_random_forest-34495e" alt="Probes"></a>
   <a href=".github/CONTRIBUTING.md"><img src="https://img.shields.io/badge/submissions-open-6a5acd?logo=github&logoColor=white" alt="Submissions open"></a>
   <a href="https://github.com/epics-lab/BrainFMBench/actions/workflows/score.yml"><img src="https://img.shields.io/github/actions/workflow/status/epics-lab/BrainFMBench/score.yml?label=scoring&logo=githubactions&logoColor=white" alt="Scoring"></a>
@@ -26,9 +26,9 @@ Paper: [MICCAI 2026 MedAGI workshop](https://papers.miccai.org/miccai-2026-sat/p
 
 <!-- MAP:START -->
 
-[![Map of the institutions behind the models](figures/models_map.png?v=1ed3dfb9)](https://www.epics-lab.ca/BrainFMBench/docs/)
+[![Map of the institutions behind the models](figures/models_map.png?v=1d42b1f3)](https://www.epics-lab.ca/BrainFMBench/docs/)
 
-41 institutions in 11 countries, from each model's paper. **[Interactive map](https://www.epics-lab.ca/BrainFMBench/docs/)** with links to every model page.
+42 institutions in 12 countries, from each model's paper. **[Interactive map](https://www.epics-lab.ca/BrainFMBench/docs/)** with links to every model page.
 
 <!-- MAP:END -->
 
@@ -36,11 +36,11 @@ Paper: [MICCAI 2026 MedAGI workshop](https://papers.miccai.org/miccai-2026-sat/p
 
 <!-- LEADERBOARD:START -->
 
-[![BrainFMBench overview](figures/leaderboard_overview.png?v=1a38533b)](https://www.epics-lab.ca/BrainFMBench/)
+[![BrainFMBench overview](figures/leaderboard_overview.png?v=066204ab)](https://www.epics-lab.ca/BrainFMBench/)
 
 **[Interactive version](https://www.epics-lab.ca/BrainFMBench/)**
 
-**Models:** [3D-Neuro-SimCLR](https://www.epics-lab.ca/BrainFMBench/docs/models/simclr3d/) · [AnatCL (Global)](https://www.epics-lab.ca/BrainFMBench/docs/models/anatcl_global/) · [AnatCL (Local)](https://www.epics-lab.ca/BrainFMBench/docs/models/anatcl_local/) · [BrainIAC](https://www.epics-lab.ca/BrainFMBench/docs/models/brainiac/) · [Dinov3D-neuro](https://www.epics-lab.ca/BrainFMBench/docs/models/dinov3d-neuro/) · [FOMO26 AMAES ResEnc-B](https://www.epics-lab.ca/BrainFMBench/docs/models/fomo26-amaes/) · [Neuro-JEPA-B](https://www.epics-lab.ca/BrainFMBench/docs/models/neuro-jepa/) · [Neuro-JEPA-L](https://www.epics-lab.ca/BrainFMBench/docs/models/neuro-jepa-large/) · [NiChart-Brain2Vec](https://www.epics-lab.ca/BrainFMBench/docs/models/brain2vec/) · [nnFoundationCNN (tuned)](https://www.epics-lab.ca/BrainFMBench/docs/models/nnfoundation-cnn-tuned/) · [nnFoundationViT](https://www.epics-lab.ca/BrainFMBench/docs/models/nnfoundation-vit/) · [nnFoundationViT (tuned)](https://www.epics-lab.ca/BrainFMBench/docs/models/nnfoundation-vit-tuned/) · [SwinBrain](https://www.epics-lab.ca/BrainFMBench/docs/models/swinbrain/) · [un-CNN](https://www.epics-lab.ca/BrainFMBench/docs/models/uncnn/) · [FS aparc](https://www.epics-lab.ca/BrainFMBench/docs/models/fs_aparc/) · [FS Schaefer](https://www.epics-lab.ca/BrainFMBench/docs/models/fs_schaefer/)
+**Models:** [3D-Neuro-SimCLR](https://www.epics-lab.ca/BrainFMBench/docs/models/simclr3d/) · [AnatCL (Global)](https://www.epics-lab.ca/BrainFMBench/docs/models/anatcl_global/) · [AnatCL (Local)](https://www.epics-lab.ca/BrainFMBench/docs/models/anatcl_local/) · [BrainAxL-B](https://www.epics-lab.ca/BrainFMBench/docs/models/brainaxl-b/) · [BrainIAC](https://www.epics-lab.ca/BrainFMBench/docs/models/brainiac/) · [Dinov3D-neuro](https://www.epics-lab.ca/BrainFMBench/docs/models/dinov3d-neuro/) · [FOMO26 AMAES ResEnc-B](https://www.epics-lab.ca/BrainFMBench/docs/models/fomo26-amaes/) · [Neuro-JEPA-B](https://www.epics-lab.ca/BrainFMBench/docs/models/neuro-jepa/) · [Neuro-JEPA-L](https://www.epics-lab.ca/BrainFMBench/docs/models/neuro-jepa-large/) · [NiChart-Brain2Vec](https://www.epics-lab.ca/BrainFMBench/docs/models/brain2vec/) · [nnFoundationCNN (tuned)](https://www.epics-lab.ca/BrainFMBench/docs/models/nnfoundation-cnn-tuned/) · [nnFoundationViT](https://www.epics-lab.ca/BrainFMBench/docs/models/nnfoundation-vit/) · [nnFoundationViT (tuned)](https://www.epics-lab.ca/BrainFMBench/docs/models/nnfoundation-vit-tuned/) · [SwinBrain](https://www.epics-lab.ca/BrainFMBench/docs/models/swinbrain/) · [un-CNN](https://www.epics-lab.ca/BrainFMBench/docs/models/uncnn/) · [FS aparc](https://www.epics-lab.ca/BrainFMBench/docs/models/fs_aparc/) · [FS Schaefer](https://www.epics-lab.ca/BrainFMBench/docs/models/fs_schaefer/)
 
 **Paper ready LaTeX table** of every model: [use in your paper](https://www.epics-lab.ca/BrainFMBench/docs/results/#use-in-your-paper)
 
