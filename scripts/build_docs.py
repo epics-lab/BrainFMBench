@@ -542,6 +542,7 @@ def page_index(models, infos, native):
         f"[Leaderboard :material-arrow-right:]({SITE}){{ .md-button .md-button--primary }}",
         "[Submit a model](submit/index.md){ .md-button }",
         "[Paper](https://papers.miccai.org/miccai-2026-sat/paper/MedAGI_025.pdf){ .md-button }",
+        "[:fontawesome-brands-discord: Discord](https://discord.gg/zgMEYc7bKa){ .md-button }",
         "</div>", "</div>", "",
         '<div class="bfb-stats">',
         f'<div class="bfb-stat"><b>{n_fm}</b><span>foundation models</span></div>',
