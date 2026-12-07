@@ -1,0 +1,1 @@
+https://huggingface.co/hieuphamha/BrainAxL/resolve/f279137996fd161f67e69f68b6e9048bfbbe1b2b/brainaxl-b/model.safetensors

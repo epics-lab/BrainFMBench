@@ -82,3 +82,8 @@
     - {name: "Krembil Centre for Neuroinformatics, CAMH", city: "Toronto, Canada", lat: 43.6587, lon: -79.3992}
     - {name: University of Toronto, city: "Toronto, Canada", lat: 43.6629, lon: -79.3957}
     - {name: Concordia University, city: "Montreal, Canada", lat: 45.4972, lon: -73.5788}
+
+- models: [BrainAxL-B]
+  source: https://github.com/hieuphamha19/BrainAxL
+  institutions:
+    - {name: VinUniversity, city: "Hanoi, Vietnam", lat: 20.9893, lon: 105.9436}
