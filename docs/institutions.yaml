@@ -87,3 +87,9 @@
   source: https://github.com/hieuphamha19/BrainAxL
   institutions:
     - {name: VinUniversity, city: "Hanoi, Vietnam", lat: 20.9893, lon: 105.9436}
+
+- models: [NeuroVFM]
+  source: https://doi.org/10.1038/s41591-026-04497-1
+  institutions:
+    - {name: University of Michigan, city: "Ann Arbor, USA", lat: 42.2837, lon: -83.7290}
+    - {name: University of Cologne, city: "Cologne, Germany", lat: 50.9252, lon: 6.9193}

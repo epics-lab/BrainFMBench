@@ -1,0 +1,20 @@
+name: NeuroVFM
+authors:
+  - Kondepudi, A., et al.
+submitted_by: NeuroVFM team (MLiNS Lab)
+description: Frozen NeuroVFM image encoder with native T1w preprocessing and mean-pooled patch embeddings.
+preprocessing: raw
+preprocessing_label: "Native NeuroVFM MRI pipeline on raw T1w"
+embedding_dim: 768
+architecture: 3D ViT-B (Vol-JEPA, 4 × 16 × 16 voxel patches)
+paper: https://doi.org/10.1038/s41591-026-04497-1
+model_card: https://huggingface.co/mlinslab/neurovfm-encoder
+code: https://github.com/MLNeurosurg/neurovfm/tree/9240021d4ef5c262b21cee5d219c2adf65f4d42f
+cluster_only: true
+weights_prestaged: true
+venv_prestaged: true
+gpus: 1
+cpus: 4
+walltime: "12:00:00"
+datasets: [NKI, HBN, PNC, BHRC, CCNP]
+tasks: [sex, age, bmi, p_factor_nonzero, p_factor, internalizing, externalizing, handedness]
