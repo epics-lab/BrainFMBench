@@ -58,4 +58,6 @@ See CONTRIBUTING.md for the full guide.
 
 <!-- Anything to flag: unusual dependencies, expected runtime, special handling, etc. -->
 
+> **Join us on [Discord](https://discord.gg/zgMEYc7bKa)!** Every model gets its own channel and an author role, so people can ask you about your model there.
+
 > **Note:** Extraction runs on the maintainer's allocation, so a maintainer will review and approve this PR before any cluster job is launched.

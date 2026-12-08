@@ -4,6 +4,7 @@ BrainFMBench follows the release policy in [CONTRIBUTING.md](.github/CONTRIBUTIN
 
 ## Unreleased
 
+- Community: Discord invitation for model authors in the PR template, the new issue page and CONTRIBUTING
 - Community: BrainFMBench Discord linked from the README, docs home and CONTRIBUTING
 - Docs: experimental page comparing attentive probing with the linear probe for five models (not part of the leaderboard)
 - Model: FOMO26 AMAES ResEnc-B, the FOMO26 challenge baseline pretrained on FOMO300K

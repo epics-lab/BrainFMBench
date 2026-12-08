@@ -168,6 +168,8 @@ datasets, and rebuilt only when `requirements.txt` changes.
 2. A maintainer reviews and merges.
 3. On merge, extraction runs on the cluster; the resulting features are scored
    and the leaderboard updates automatically.
+4. Join our [Discord](https://discord.gg/zgMEYc7bKa): your model gets its own channel and an
+   author role, so the community can discuss your results with you.
 
 Because extraction runs on our allocation, only maintainer-approved submissions
 are executed — we never run unreviewed code automatically.
