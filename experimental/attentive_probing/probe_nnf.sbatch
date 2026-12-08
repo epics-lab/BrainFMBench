@@ -9,7 +9,7 @@
 # Attentive probe, default setup, sex, for nnFoundationViT on HBN and NKI, after extract_nnf.sbatch.
 # Submit from the BrainFMBench repo root on Rorqual: sbatch experimental/attentive_probing/probe_nnf.sbatch
 DS=(HBN NKI); D=${DS[$SLURM_ARRAY_TASK_ID]}
-SCRATCH=/home/arelbaha/links/scratch
+SCRATCH=/home/arelbaha/links/projects/rrg-glatard/arelbaha/brainfmbench
 source $SCRATCH/openmribench_ci_runs/brain2vec/venv/bin/activate
 export PYTHONPATH=$SCRATCH/brain2vec_ap
 python -u experimental/attentive_probing/attentive_probe.py $SCRATCH/attentive_tokens/nnfoundation-vit $D sex \

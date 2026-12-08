@@ -13,7 +13,7 @@ import nibabel as nib
 import torch
 import torch.nn.functional as F
 
-DINOV3D_SRC = "/home/arelbaha/links/scratch/dinov3d_git"
+DINOV3D_SRC = "/home/arelbaha/links/projects/rrg-glatard/arelbaha/brainfmbench/dinov3d_git"
 PATCH = 16
 DO_RESAMPLE = False
 
