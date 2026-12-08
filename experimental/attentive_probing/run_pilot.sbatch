@@ -8,7 +8,7 @@
 #SBATCH --output=logs/pilot_%a.out
 # Attentive probing pilot: Brain2Vec tokens, sex, NKI and HBN.
 # Before submitting, on a login node (compute nodes are offline); pinned to the reviewed commit:
-#   git clone -b attentive_probing https://github.com/CBICA/Brain2Vec ~/links/scratch/brain2vec_ap && git -C ~/links/scratch/brain2vec_ap checkout 833e9d6
+#   git clone https://github.com/CBICA/Brain2Vec ~/links/scratch/brain2vec_ap
 # Submit from the BrainFMBench repo root on Rorqual:
 #   mkdir -p logs && sbatch experimental/attentive_probing/run_pilot.sbatch
 set -euo pipefail
