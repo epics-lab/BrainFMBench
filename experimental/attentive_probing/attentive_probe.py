@@ -34,7 +34,7 @@ from sklearn.model_selection import KFold, StratifiedKFold, train_test_split
 
 sys.path.insert(0, "eval")
 from scorer import SEEDS, TASK_TYPE  # noqa: E402
-from Brain2Vec.models.utils import AttentiveClassifier  # noqa: E402
+from Brain2Vec.models.utils import AttentiveClassifier, EPClassifier # noqa: E402
 
 
 def load(tokens_dir, dataset, task):
@@ -64,14 +64,24 @@ PRESETS["bfb"] = dict(PRESETS["brain2vec"], lr=1e-4, normalize=True, balanced=Tr
 
 def fit_predict(X, y_train, train_idx, pred_idx, kind, args, seed, device):
     torch.manual_seed(seed)
-    model = AttentiveClassifier(
-        num_classes=1,
-        dim=X.shape[-1],
-        num_heads=args.heads,
-        depth=args.depth,
-        attn_drop=args.attn_drop,
-        proj_drop=args.proj_drop,
-    ).to(device)
+    if args.probing_type == "EP":
+        model = EPClassifier(
+            num_classes=1,
+            dim=X.shape[-1],
+            num_heads=args.heads,
+            num_queries=args.num_queries,
+            attn_drop=args.attn_drop,
+            proj_drop=args.proj_drop,
+        )
+    else:
+        model = AttentiveClassifier(
+            num_classes=1,
+            dim=X.shape[-1],
+            num_heads=args.heads,
+            depth=args.depth,
+            attn_drop=args.attn_drop,
+            proj_drop=args.proj_drop,
+        ).to(device)
     if args.wd_exclude_bias_norm:
         decay = [p for n, p in model.named_parameters() if "bias" not in n and p.dim() > 1]
         no_decay = [p for n, p in model.named_parameters() if "bias" in n or p.dim() <= 1]
@@ -137,6 +147,10 @@ def main():
         p.add_argument(f"--{k}", type=int)
     for k in ("lr", "wd", "min_lr"):
         p.add_argument(f"--{k.replace('_', '-')}", dest=k, type=float)
+    p.add_argument("--probing_type", type=str, required=False, default="classic",
+                   help="Selects probing type, either classic or EP to follow https://arxiv.org/pdf/2506.10178")
+    p.add_argument("--num_queries", type=int, required=False, default=16, 
+                   help="Only for probing_type=EP. Selects the number of learnable queries")
     p.add_argument("--attn-drop", "--attn_drop", dest="attn_drop", type=float, default=0.0,
                    help="attention dropout in the cross attention block")
     p.add_argument("--proj-drop", "--proj_drop", dest="proj_drop", type=float, default=0.0,
