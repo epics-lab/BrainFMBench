@@ -137,8 +137,10 @@ def main():
         p.add_argument(f"--{k}", type=int)
     for k in ("lr", "wd", "min_lr"):
         p.add_argument(f"--{k.replace('_', '-')}", dest=k, type=float)
-    p.add_argument("--attn_drop", type=float, default=0.0)
-    p.add_argument("--proj_drop", type=float, default=0.0)
+    p.add_argument("--attn-drop", "--attn_drop", dest="attn_drop", type=float, default=0.0,
+                   help="attention dropout in the cross attention block; needs Brain2Vec 833e9d6 or later")
+    p.add_argument("--proj-drop", "--proj_drop", dest="proj_drop", type=float, default=0.0,
+                   help="projection dropout in the cross attention block")
     p.add_argument("--betas", type=float, nargs=2)
     p.add_argument("--normalize", action=argparse.BooleanOptionalAction,
                    help="per-channel z-score of tokens, fit on training subjects")
