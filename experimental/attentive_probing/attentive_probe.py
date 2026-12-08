@@ -64,7 +64,14 @@ PRESETS["bfb"] = dict(PRESETS["brain2vec"], lr=1e-4, normalize=True, balanced=Tr
 
 def fit_predict(X, y_train, train_idx, pred_idx, kind, args, seed, device):
     torch.manual_seed(seed)
-    model = AttentiveClassifier(num_classes=1, dim=X.shape[-1], num_heads=args.heads, depth=args.depth).to(device)
+    model = AttentiveClassifier(
+        num_classes=1,
+        dim=X.shape[-1],
+        num_heads=args.heads,
+        depth=args.depth,
+        attn_drop=args.attn_drop,
+        proj_drop=args.proj_drop,
+    ).to(device)
     if args.wd_exclude_bias_norm:
         decay = [p for n, p in model.named_parameters() if "bias" not in n and p.dim() > 1]
         no_decay = [p for n, p in model.named_parameters() if "bias" in n or p.dim() <= 1]
@@ -130,6 +137,10 @@ def main():
         p.add_argument(f"--{k}", type=int)
     for k in ("lr", "wd", "min_lr"):
         p.add_argument(f"--{k.replace('_', '-')}", dest=k, type=float)
+    p.add_argument("--attn-drop", "--attn_drop", dest="attn_drop", type=float, default=0.0,
+                   help="attention dropout in the cross attention block; needs Brain2Vec 833e9d6 or later")
+    p.add_argument("--proj-drop", "--proj_drop", dest="proj_drop", type=float, default=0.0,
+                   help="projection dropout in the cross attention block")
     p.add_argument("--betas", type=float, nargs=2)
     p.add_argument("--normalize", action=argparse.BooleanOptionalAction,
                    help="per-channel z-score of tokens, fit on training subjects")
