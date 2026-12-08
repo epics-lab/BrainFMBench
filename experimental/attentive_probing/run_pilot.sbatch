@@ -8,15 +8,15 @@
 #SBATCH --output=logs/pilot_%a.out
 # Attentive probing pilot: Brain2Vec tokens, sex, NKI and HBN.
 # Before submitting, on a login node (compute nodes are offline); pinned to the reviewed commit:
-#   git clone -b attentive_probing https://github.com/CBICA/Brain2Vec ~/links/scratch/brain2vec_ap && git -C ~/links/scratch/brain2vec_ap checkout 833e9d6
+#   git clone -b attentive_probing https://github.com/CBICA/Brain2Vec /home/arelbaha/links/projects/rrg-glatard/arelbaha/brainfmbench/brain2vec_ap && git -C /home/arelbaha/links/projects/rrg-glatard/arelbaha/brainfmbench/brain2vec_ap checkout 833e9d6
 # Submit from the BrainFMBench repo root on Rorqual:
 #   mkdir -p logs && sbatch experimental/attentive_probing/run_pilot.sbatch
 set -euo pipefail
 DS=(NKI HBN); D=${DS[$SLURM_ARRAY_TASK_ID]}
-RUN=/home/arelbaha/links/scratch/openmribench_ci_runs/brain2vec
-TOK=/home/arelbaha/links/scratch/attentive_tokens/brain2vec
+RUN=/home/arelbaha/links/projects/rrg-glatard/arelbaha/brainfmbench/openmribench_ci_runs/brain2vec
+TOK=/home/arelbaha/links/projects/rrg-glatard/arelbaha/brainfmbench/attentive_tokens/brain2vec
 source $RUN/venv/bin/activate
-export PYTHONPATH=/home/arelbaha/links/scratch/brain2vec_ap   # AttentiveClassifier lives on this branch
+export PYTHONPATH=/home/arelbaha/links/projects/rrg-glatard/arelbaha/brainfmbench/brain2vec_ap   # AttentiveClassifier lives on this branch
 if [ ! -f $TOK/${D}_ids.txt ]; then
     python experimental/attentive_probing/extract_tokens.py brain2vec \
         $RUN/$D/preprocessed/brain2vec_aligned_scans $RUN/weights $TOK $D

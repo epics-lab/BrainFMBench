@@ -11,7 +11,7 @@
 NAME=(neurojepa wd1e-5 wd0.3 wd1.0)
 OPTS=("--preset neurojepa" "--lr 1e-4 --wd 1e-5" "--lr 1e-4 --wd 0.3" "--lr 1e-4 --wd 1.0")
 i=$SLURM_ARRAY_TASK_ID
-source /home/arelbaha/links/scratch/openmribench_ci_runs/brain2vec/venv/bin/activate
-export PYTHONPATH=/home/arelbaha/links/scratch/brain2vec_ap
-python experimental/attentive_probing/attentive_probe.py /home/arelbaha/links/scratch/attentive_tokens/brain2vec HBN sex \
+source /home/arelbaha/links/projects/rrg-glatard/arelbaha/brainfmbench/openmribench_ci_runs/brain2vec/venv/bin/activate
+export PYTHONPATH=/home/arelbaha/links/projects/rrg-glatard/arelbaha/brainfmbench/brain2vec_ap
+python experimental/attentive_probing/attentive_probe.py /home/arelbaha/links/projects/rrg-glatard/arelbaha/brainfmbench/attentive_tokens/brain2vec HBN sex \
     experimental/attentive_probing/results/brain2vec_HBN_sex_${NAME[$i]}.json --preset brain2vec ${OPTS[$i]}

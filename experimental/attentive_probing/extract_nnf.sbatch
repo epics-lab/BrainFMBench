@@ -10,7 +10,7 @@
 # Submit from the BrainFMBench repo root on Rorqual: sbatch experimental/attentive_probing/extract_nnf.sbatch
 # 0 HBN, 1 NKI
 DS=(HBN NKI); D=${DS[$SLURM_ARRAY_TASK_ID]}
-SCRATCH=/home/arelbaha/links/scratch; RUNS=$SCRATCH/openmribench_ci_runs
+SCRATCH=/home/arelbaha/links/projects/rrg-glatard/arelbaha/brainfmbench; RUNS=$SCRATCH/openmribench_ci_runs
 source $RUNS/nnfoundation-vit/venv/bin/activate
 python -u experimental/attentive_probing/extract_tokens.py nnfoundation-vit $SCRATCH/OpenMRIdatasets/$D/turboprep-affine \
   $RUNS/nnfoundation-vit/weights $SCRATCH/attentive_tokens/nnfoundation-vit $D
