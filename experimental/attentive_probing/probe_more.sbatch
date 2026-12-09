@@ -17,7 +17,7 @@ if [ $i -lt 6 ]; then
 else
   MODEL=(neurojepa-b neurojepa-l); M=${MODEL[$(( (i - 6) / 2 ))]}; SETUP="--preset neurojepa --normalize --balanced"; NAME=neurojepa_norm_bal
 fi
-SCRATCH=/home/arelbaha/links/scratch
+SCRATCH=/home/arelbaha/links/projects/rrg-glatard/arelbaha/brainfmbench
 source $SCRATCH/openmribench_ci_runs/brain2vec/venv/bin/activate
 export PYTHONPATH=$SCRATCH/brain2vec_ap
 python -u experimental/attentive_probing/attentive_probe.py $SCRATCH/attentive_tokens/$M $D sex \

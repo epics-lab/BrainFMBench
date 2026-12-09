@@ -12,7 +12,7 @@ i=$SLURM_ARRAY_TASK_ID
 DS=(HBN NKI); D=${DS[$((i / 2))]}
 OPT=("--balanced" "--normalize --balanced"); ONAME=(bal norm_bal)
 o=$(( i % 2 ))
-source /home/arelbaha/links/scratch/openmribench_ci_runs/brain2vec/venv/bin/activate
-export PYTHONPATH=/home/arelbaha/links/scratch/brain2vec_ap
-python -u experimental/attentive_probing/attentive_probe.py /home/arelbaha/links/scratch/attentive_tokens/brain2vec $D sex \
+source /home/arelbaha/links/projects/rrg-glatard/arelbaha/brainfmbench/openmribench_ci_runs/brain2vec/venv/bin/activate
+export PYTHONPATH=/home/arelbaha/links/projects/rrg-glatard/arelbaha/brainfmbench/brain2vec_ap
+python -u experimental/attentive_probing/attentive_probe.py /home/arelbaha/links/projects/rrg-glatard/arelbaha/brainfmbench/attentive_tokens/brain2vec $D sex \
   experimental/attentive_probing/results/brain2vec_${D}_sex_simple_depth2_${ONAME[$o]}.json --preset brain2vec --lr 1e-4 --depth 2 ${OPT[$o]}

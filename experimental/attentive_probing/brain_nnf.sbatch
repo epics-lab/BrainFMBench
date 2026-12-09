@@ -9,7 +9,7 @@
 # nnFoundationViT: keep brain cells only, check the mean with the linear probe, then the attentive probe.
 # Submit from the BrainFMBench repo root on Rorqual: sbatch experimental/attentive_probing/brain_nnf.sbatch
 DS=(HBN NKI); D=${DS[$SLURM_ARRAY_TASK_ID]}
-SCRATCH=/home/arelbaha/links/scratch; T=$SCRATCH/attentive_tokens
+SCRATCH=/home/arelbaha/links/projects/rrg-glatard/arelbaha/brainfmbench; T=$SCRATCH/attentive_tokens
 source $SCRATCH/openmribench_ci_runs/brain2vec/venv/bin/activate
 export PYTHONPATH=$SCRATCH/brain2vec_ap
 python -u experimental/attentive_probing/brain_tokens.py $T/nnfoundation-vit $T/nnfoundation-vit-brain $D

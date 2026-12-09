@@ -4,6 +4,8 @@ BrainFMBench follows the release policy in [CONTRIBUTING.md](.github/CONTRIBUTIN
 
 ## Unreleased
 
+- Zenodo archiving: every release gets a DOI; the concept DOI 10.5281/zenodo.25017163 is in the README badge and CITATION.cff, and v2.2.0 is 10.5281/zenodo.25017164
+- Community: Discord invitation for model authors in the PR template, the new issue page and CONTRIBUTING
 - Community: BrainFMBench Discord linked from the README, docs home and CONTRIBUTING
 - Docs: experimental page comparing attentive probing with the linear probe for five models (not part of the leaderboard)
 - Model: FOMO26 AMAES ResEnc-B, the FOMO26 challenge baseline pretrained on FOMO300K

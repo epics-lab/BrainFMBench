@@ -4,6 +4,7 @@ title: "BrainFMBench: a living benchmark for brain structural MRI foundation mod
 type: software
 version: 2.2.0
 date-released: "2026-11-11"
+doi: 10.5281/zenodo.25017163
 license: MIT
 repository-code: "https://github.com/epics-lab/BrainFMBench"
 url: "https://www.epics-lab.ca/BrainFMBench/"

@@ -9,3 +9,6 @@ contact_links:
   - name: Docs and catalog
     url: https://www.epics-lab.ca/BrainFMBench/docs/
     about: Model and dataset pages, protocol and release notes.
+  - name: Discord community
+    url: https://discord.gg/zgMEYc7bKa
+    about: Questions, ideas and model discussion. Every model has its own channel and author role.

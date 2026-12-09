@@ -12,8 +12,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ssh_manager import ClusterSSH
 
 REPO = os.getcwd()
-CLUSTER_STAGING = "/home/arelbaha/links/scratch/openmribench_ci_runs"   # per-submission workdirs
-CLUSTER_DATA = "/home/arelbaha/links/scratch/OpenMRIdatasets"           # uniform data root
+CLUSTER_STAGING = "/home/arelbaha/links/projects/rrg-glatard/arelbaha/brainfmbench/openmribench_ci_runs"   # per-submission workdirs, project space (scratch is purged)
+CLUSTER_DATA = "/home/arelbaha/links/projects/rrg-glatard/arelbaha/brainfmbench/OpenMRIdatasets"           # uniform data root
 TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "extract_template.sh")
 CLUSTER_USER = "arelbaha"
 
