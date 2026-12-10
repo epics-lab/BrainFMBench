@@ -39,7 +39,7 @@ Paper: [MICCAI 2026 MedAGI workshop](https://papers.miccai.org/miccai-2026-sat/p
 
 <!-- LEADERBOARD:START -->
 
-[![BrainFMBench overview](figures/leaderboard_overview.png?v=56c21602)](https://www.epics-lab.ca/BrainFMBench/)
+[![BrainFMBench overview](figures/leaderboard_overview.png?v=41e6e4d5)](https://www.epics-lab.ca/BrainFMBench/)
 
 **[Interactive version](https://www.epics-lab.ca/BrainFMBench/)**
 
