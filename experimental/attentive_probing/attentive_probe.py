@@ -72,7 +72,7 @@ def fit_predict(X, y_train, train_idx, pred_idx, kind, args, seed, device):
             num_queries=args.num_queries,
             attn_drop=args.attn_drop,
             proj_drop=args.proj_drop,
-        )
+        ).to(device)
     else:
         model = AttentiveClassifier(
             num_classes=1,
@@ -147,9 +147,9 @@ def main():
         p.add_argument(f"--{k}", type=int)
     for k in ("lr", "wd", "min_lr"):
         p.add_argument(f"--{k.replace('_', '-')}", dest=k, type=float)
-    p.add_argument("--probing_type", type=str, required=False, default="classic",
+    p.add_argument("--probing-type", "--probing_type", dest="probing_type", type=str, required=False, default="classic",
                    help="Selects probing type, either classic or EP to follow https://arxiv.org/pdf/2506.10178")
-    p.add_argument("--num_queries", type=int, required=False, default=16, 
+    p.add_argument("--num-queries", "--num_queries", dest="num_queries", type=int, required=False, default=16, 
                    help="Only for probing_type=EP. Selects the number of learnable queries")
     p.add_argument("--attn-drop", "--attn_drop", dest="attn_drop", type=float, default=0.0,
                    help="attention dropout in the cross attention block")
