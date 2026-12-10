@@ -1,0 +1,55 @@
+name: discord-projects
+
+# Posts issue activity to the Discord channel of each project, chosen by issue label.
+# Untrusted text is passed through environment variables only, never into the script.
+on:
+  issues:
+    types: [opened, closed, reopened, labeled]
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  notify:
+    if: github.event_name == 'issues' || !github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post to project channels
+        env:
+          LABELS: ${{ toJson(github.event.issue.labels.*.name) }}
+          NEW_LABEL: ${{ github.event.label.name }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          TITLE: ${{ github.event.issue.title }}
+          NUM: ${{ github.event.issue.number }}
+          URL: ${{ github.event.comment.html_url || github.event.issue.html_url }}
+          ACTOR: ${{ github.actor }}
+          BODY: ${{ github.event.comment.body || github.event.issue.body }}
+          HOOK_QC_TOOL: ${{ secrets.DISCORD_WEBHOOK_QC_TOOL }}
+          HOOK_ATTENTIVE_PROBING: ${{ secrets.DISCORD_WEBHOOK_ATTENTIVE_PROBING }}
+          HOOK_LLM_TRACK: ${{ secrets.DISCORD_WEBHOOK_LLM_TRACK }}
+          HOOK_FEATURE_STORAGE: ${{ secrets.DISCORD_WEBHOOK_FEATURE_STORAGE }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          routes = {"qc-tool": "HOOK_QC_TOOL", "attentive-probing": "HOOK_ATTENTIVE_PROBING",
+                    "llm-track": "HOOK_LLM_TRACK", "feature-storage": "HOOK_FEATURE_STORAGE"}
+          e = os.environ
+          labels = json.loads(e.get("LABELS") or "[]")
+          if e["EVENT"] == "issues" and e["ACTION"] == "labeled":
+              labels = [e.get("NEW_LABEL")]  # only the channel of the label just added
+          verb = "commented on" if e["EVENT"] == "issue_comment" else e["ACTION"]
+          body = (e.get("BODY") or "").strip()
+          body = body[:300] + ("…" if len(body) > 300 else "")
+          for label, var in routes.items():
+              hook = e.get(var)
+              if label not in labels or not hook:
+                  continue
+              embed = {"title": f"#{e['NUM']} {e['TITLE']}"[:256], "url": e["URL"], "color": 0x2D6A4F,
+                       "description": f"**{e['ACTOR']}** {verb} the issue\n\n{body}"[:2000]}
+              req = urllib.request.Request(hook, data=json.dumps({"username": "BrainFMBench GitHub", "embeds": [embed]}).encode(),
+                                           headers={"Content-Type": "application/json", "User-Agent": "bfb-discord"})
+              urllib.request.urlopen(req, timeout=20).read()
+              print("posted to", label)
+          PY
