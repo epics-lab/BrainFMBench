@@ -28,6 +28,10 @@ echo "  weights_dir=$WEIGHTS_DIR"
 
 module load StdEnv/2023 python/3.11
 
+# Per job writable cache for Triton kernels (FlashAttention, NeuroVFM). Local disk, cleaned with the job.
+export TRITON_CACHE_DIR="${SLURM_TMPDIR:-$WORKDIR}/triton_cache"
+mkdir -p "$TRITON_CACHE_DIR"
+
 # Both dataset jobs for this model share $MODELDIR, so serialise the build.
 exec 200>"$MODELDIR/.venv.lock"
 flock 200
