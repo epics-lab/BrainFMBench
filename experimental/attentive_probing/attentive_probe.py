@@ -34,7 +34,7 @@ from sklearn.model_selection import KFold, StratifiedKFold, train_test_split
 
 sys.path.insert(0, "eval")
 from scorer import SEEDS, TASK_TYPE  # noqa: E402
-from Brain2Vec.models.utils import AttentiveClassifier, EPClassifier # noqa: E402
+from Brain2Vec.models.attentive_pooler import AttentiveClassifier, EPClassifier # noqa: E402
 
 
 def load(tokens_dir, dataset, task):
