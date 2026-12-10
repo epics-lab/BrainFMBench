@@ -1,27 +1,33 @@
 name: discord-projects
 
-# Posts issue activity to the Discord channel of each project, chosen by issue label.
+# Posts issue activity to the Discord channel of the project it is about.
+# The project is found from the issue's labels or, failing that, keywords in its title and body,
+# and the matching label is added so later comments route the same way.
 # Untrusted text is passed through environment variables only, never into the script.
 on:
   issues:
-    types: [opened, closed, reopened, labeled]
+    types: [opened, edited, closed, reopened, labeled]
   issue_comment:
     types: [created]
 
-permissions: {}
+permissions:
+  issues: write
 
 jobs:
   notify:
     if: github.event_name == 'issues' || !github.event.issue.pull_request
     runs-on: ubuntu-latest
     steps:
-      - name: Post to project channels
+      - name: Route to project channels
         env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           LABELS: ${{ toJson(github.event.issue.labels.*.name) }}
           NEW_LABEL: ${{ github.event.label.name }}
           EVENT: ${{ github.event_name }}
           ACTION: ${{ github.event.action }}
           TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
           NUM: ${{ github.event.issue.number }}
           URL: ${{ github.event.comment.html_url || github.event.issue.html_url }}
           ACTOR: ${{ github.actor }}
@@ -32,19 +38,45 @@ jobs:
           HOOK_FEATURE_STORAGE: ${{ secrets.DISCORD_WEBHOOK_FEATURE_STORAGE }}
         run: |
           python3 - <<'PY'
-          import json, os, urllib.request
-          routes = {"qc-tool": "HOOK_QC_TOOL", "attentive-probing": "HOOK_ATTENTIVE_PROBING",
-                    "llm-track": "HOOK_LLM_TRACK", "feature-storage": "HOOK_FEATURE_STORAGE"}
+          import json, os, re, urllib.request
+          # channel label: (webhook secret, keywords searched in the issue title and body)
+          ROUTES = {
+              "qc-tool": ("HOOK_QC_TOOL", r"\bqc\b|quality control|quality check|viewer|mosaic|visual inspection"),
+              "attentive-probing": ("HOOK_ATTENTIVE_PROBING", r"attentive prob|attention prob|attentive head"),
+              "llm-track": ("HOOK_LLM_TRACK", r"\bllms?\b|\bvlms?\b|frontier model|language model|vision.language"),
+              "feature-storage": ("HOOK_FEATURE_STORAGE", r"feature storage|storing features|embedding storage|\bparquet\b|\bzarr\b|\bhdf5\b"),
+          }
           e = os.environ
-          labels = json.loads(e.get("LABELS") or "[]")
+          labels = set(json.loads(e.get("LABELS") or "[]"))
+          text = f"{e.get('TITLE', '')}\n{e.get('ISSUE_BODY', '')}"
           if e["EVENT"] == "issues" and e["ACTION"] == "labeled":
-              labels = [e.get("NEW_LABEL")]  # only the channel of the label just added
+              targets = {e.get("NEW_LABEL")} & ROUTES.keys()
+          else:
+              targets = {l for l in ROUTES if l in labels}
+              if not targets:
+                  targets = {l for l, (_, kw) in ROUTES.items() if re.search(kw, text, re.I)}
+          if e["EVENT"] == "issues" and e["ACTION"] == "edited" and targets <= labels:
+              raise SystemExit(0)  # an edit only matters when it makes the issue match a new project
+
+          new = sorted(targets - labels)
+          if new:  # label it, so later comments route without keyword matching
+              api = f"https://api.github.com/repos/{e['REPO']}/issues/{e['NUM']}/labels"
+              req = urllib.request.Request(api, data=json.dumps({"labels": new}).encode(), method="POST",
+                                           headers={"Authorization": f"Bearer {e['GH_TOKEN']}", "Accept": "application/vnd.github+json", "Content-Type": "application/json",
+                                                    "User-Agent": "bfb-discord"})
+              try:
+                  urllib.request.urlopen(req, timeout=20).read()
+              except Exception as exc:
+                  print("labeling failed:", exc)
+              if e["EVENT"] == "issues" and e["ACTION"] != "opened":
+                  raise SystemExit(0)  # the labeled event that follows posts it once
+
           verb = "commented on" if e["EVENT"] == "issue_comment" else e["ACTION"]
           body = (e.get("BODY") or "").strip()
           body = body[:300] + ("…" if len(body) > 300 else "")
-          for label, var in routes.items():
-              hook = e.get(var)
-              if label not in labels or not hook:
+          for label in sorted(targets):
+              hook = e.get(ROUTES[label][0])
+              if not hook:
                   continue
               embed = {"title": f"#{e['NUM']} {e['TITLE']}"[:256], "url": e["URL"], "color": 0x2D6A4F,
                        "description": f"**{e['ACTOR']}** {verb} the issue\n\n{body}"[:2000]}
