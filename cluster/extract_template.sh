@@ -31,6 +31,9 @@ module load StdEnv/2023 python/3.11
 # Per job writable cache for Triton kernels (FlashAttention, NeuroVFM). Local disk, cleaned with the job.
 export TRITON_CACHE_DIR="${SLURM_TMPDIR:-$WORKDIR}/triton_cache"
 mkdir -p "$TRITON_CACHE_DIR"
+# Other user caches too: SQLite caches such as outlines (NeuroVFM) hang on Lustre home.
+export XDG_CACHE_HOME="${SLURM_TMPDIR:-$WORKDIR}/cache"
+export OUTLINES_CACHE_DIR="${SLURM_TMPDIR:-$WORKDIR}/outlines"
 
 # Both dataset jobs for this model share $MODELDIR, so serialise the build.
 exec 200>"$MODELDIR/.venv.lock"

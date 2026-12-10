@@ -36,6 +36,7 @@ def load_submission(model_dir):
         "cpus": int(meta.get("cpus", 4)),
         "walltime": str(meta.get("walltime", "3:00:00")),
         "gpus": int(meta.get("gpus", 0)),
+        "gpu_type": str(meta.get("gpu_type", "")),
         "venv_prestaged": bool(meta.get("venv_prestaged", False)),
         "weights_prestaged": bool(meta.get("weights_prestaged", False)),
         "has_extract": os.path.isfile(os.path.join(model_dir, "extract.py")),
@@ -64,7 +65,14 @@ def download_weights(weights_txt, dest_dir):
     return saved
 
 
-def render_template(slug, dataset, workdir, modeldir, input_dir, cpus=4, walltime="3:00:00", gpus=0):
+def gpu_line(gpus, gpu_type=""):
+    """Whole GPUs by default; gpu_type requests a specific GPU or MIG slice, e.g. nvidia_h100_80gb_hbm3_1g.10gb."""
+    if not gpus:
+        return ""
+    return f"#SBATCH --gpus={gpu_type}:{gpus}" if gpu_type else f"#SBATCH --gpus-per-node={gpus}"
+
+
+def render_template(slug, dataset, workdir, modeldir, input_dir, cpus=4, walltime="3:00:00", gpus=0, gpu_type=""):
     t = open(TEMPLATE).read()
     return (t.replace("__JOBNAME__", job_name(slug, dataset))
              .replace("__MODEL_SLUG__", slug)
@@ -75,7 +83,7 @@ def render_template(slug, dataset, workdir, modeldir, input_dir, cpus=4, walltim
              .replace("__CPUS__", str(cpus))
              .replace("__WALLTIME__", walltime)
              .replace("__ACCOUNT__", "def-glatard_gpu" if gpus else "rrg-glatard")
-             .replace("__GPU_LINE__", f"#SBATCH --gpus-per-node={gpus}" if gpus else ""))
+             .replace("__GPU_LINE__", gpu_line(gpus, gpu_type)))
 
 
 def ensure_venv(ssh, sub, modeldir):
@@ -131,7 +139,7 @@ def sow(ssh, sub, dataset):
     job_sh = os.path.join(local_stage, "job.sh")
     with open(job_sh, "w") as f:
         f.write(render_template(slug, dataset, workdir, modeldir, input_dir,
-                                sub["cpus"], sub["walltime"], sub["gpus"]))
+                                sub["cpus"], sub["walltime"], sub["gpus"], sub["gpu_type"]))
 
     ssh.run(f"mkdir -p {workdir} {modeldir}/weights")
     ensure_venv(ssh, sub, modeldir)
