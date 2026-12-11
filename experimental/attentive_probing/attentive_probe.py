@@ -68,7 +68,7 @@ def fit_predict(X, y_train, train_idx, pred_idx, kind, args, seed, device):
         model = EPClassifier(
             num_classes=1,
             dim=X.shape[-1],
-            num_heads=args.heads,
+            num_heads=1,  # EP uses a single head; its forward assumes it
             num_queries=args.num_queries,
             attn_drop=args.attn_drop,
             proj_drop=args.proj_drop,
@@ -198,7 +198,7 @@ def main():
     a, b = ("acc", "auc") if kind == "classification" else ("mae", "r2")
     res = {"dataset": args.dataset, "task": args.task, "probe": "attentive", "preset": args.preset,
            "epochs": args.epochs, "lr": args.lr, "wd": args.wd,
-           "normalize": args.normalize, "balanced": args.balanced, "depth": args.depth, "heads": args.heads, "batch": args.batch,
+           "normalize": args.normalize, "balanced": args.balanced, "depth": args.depth, "heads": 1 if args.probing_type == "EP" else args.heads, "batch": args.batch,
            f"test_{a}_mean": float(np.mean(te_m1)), f"test_{a}_std": float(np.std(te_m1)),
            f"test_{b}_mean": float(np.mean(te_m2)), f"test_{b}_std": float(np.std(te_m2)),
            f"test_{a}_seeds": te_m1, f"test_{b}_seeds": te_m2,
