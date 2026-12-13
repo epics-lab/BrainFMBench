@@ -38,7 +38,7 @@ preferred-citation:
       given-names: Erin
     - family-names: Glatard
       given-names: Tristan
-  collection-title: "Medical Image Computing and Computer Assisted Intervention -- MICCAI 2026 Satellite Events. Foundation Models, World Models, and Multimodal Learning (I)"
+  collection-title: "Medical Image Computing and Computer Assisted Intervention -- MICCAI 2026 Workshops and Challenges"
   collection-type: proceedings
   conference:
     name: "MICCAI 2026 MedAGI workshop"
@@ -46,4 +46,4 @@ preferred-citation:
   publisher:
     name: Springer
   year: 2026
-  doi: 10.1007/978-3-032-43331-2_13
+  url: "https://papers.miccai.org/miccai-2026-sat/MedAGI_025.html"

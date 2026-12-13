@@ -6,12 +6,13 @@ If you use BrainFMBench, please cite the paper.
 @inproceedings{encin2026comparative,
   author    = {Encin, Arel and Gilmore, Asa and Rokem, Ariel and Dickie, Erin and Glatard, Tristan},
   title     = {A Comparative Evaluation of Structural {MRI} Foundation Models for Age, Sex, and Body-Mass Index Predictions},
-  booktitle = {Medical Image Computing and Computer Assisted Intervention -- {MICCAI} 2026 Satellite Events. Foundation Models, World Models, and Multimodal Learning (I)},
+  booktitle = {Medical Image Computing and Computer Assisted Intervention -- {MICCAI} 2026 Workshops and Challenges},
   series    = {Lecture Notes in Computer Science},
   volume    = {17261},
   publisher = {Springer},
   year      = {2026},
-  doi       = {10.1007/978-3-032-43331-2_13}
+  note      = {MedAGI workshop, accepted version},
+  url       = {https://papers.miccai.org/miccai-2026-sat/MedAGI_025.html}
 }
 ```
 
