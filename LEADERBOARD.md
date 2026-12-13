@@ -3,9 +3,9 @@
 Downstream probing of frozen features with a linear and a RandomForest probe, held out test. The static figure shows the linear probe on rigid turboprep; the interactive site switches probe and preprocessing.
 Classification reports balanced accuracy and AUC; regression reports MAE and R². Arrows mark the better direction.
 
-[![BrainFMBench overview](figures/leaderboard_overview.png?v=49935186)](https://www.epics-lab.ca/BrainFMBench/)
+[![BrainFMBench overview](figures/leaderboard_overview.png?v=c07ff25b)](https://www.epics-lab.ca/BrainFMBench/)
 
-[![Leaderboard boxplots](figures/leaderboard_boxplots.png?v=7b6cda6b)](https://www.epics-lab.ca/BrainFMBench/)
+[![Leaderboard boxplots](figures/leaderboard_boxplots.png?v=3444d800)](https://www.epics-lab.ca/BrainFMBench/)
 
 _Boxes show 5-fold cross-validation across 5 seeds (25 values); overlaid points show held-out test results for the same 5 seeds._
 
