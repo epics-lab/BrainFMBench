@@ -329,9 +329,9 @@ def make_boxplots(table, out_png):
 
 PAGES_URL = "https://www.epics-lab.ca/BrainFMBench/"
 
-SITE_DESCRIPTION = ("BrainFMBench is an open, living benchmark of frozen structural brain MRI foundation models. "
-                    "Every model is probed with the same linear and random forest probes on open Reproducible Brain Charts "
-                    "cohorts for sex, age, BMI and mental health, next to FreeSurfer and untrained baselines.")
+SITE_DESCRIPTION = ("BrainFMBench is an open, living benchmark of structural brain MRI foundation models. "
+                    "Every model is evaluated with the same probes, splits and metrics on open neuroimaging cohorts, "
+                    "against FreeSurfer baselines.")
 # search terms people use for this field: used in the page metadata and llms.txt
 KEYWORDS = ["brain MRI foundation models", "structural MRI foundation models", "sMRI foundation models",
             "neuroimaging foundation models", "brain foundation models", "T1-weighted MRI", "structural brain MRI",
@@ -359,8 +359,6 @@ def write_llms_txt(path):
         link = next((l for l in links if l.startswith("http") and " " not in l), None)
         if m.get("preprocessing") == "freesurfer":
             base.append(f"- {name}: FreeSurfer morphometry")
-        elif name == "un-CNN":
-            base.append(f"- [un-CNN]({link}): untrained 3D CNN with frozen random weights" if link else "- un-CNN")
         else:
             fms.append(f"- [{name}]({link})" if link else f"- {name}")
     fms.sort(key=str.lower)
@@ -368,7 +366,9 @@ def write_llms_txt(path):
     out = [
         "# BrainFMBench", "",
         "> " + SITE_DESCRIPTION, "",
-        "BrainFMBench is maintained by the EPICS Lab at the Krembil Centre for Neuroinformatics, CAMH, Toronto. "
+        "Authors: Arel Encin, Asa Gilmore, Ariel Rokem, Erin Dickie, Tristan Glatard.", "",
+        "Led and maintained by Arel Encin at the EPICS Lab, Krembil Centre for Neuroinformatics, CAMH, Toronto, "
+        "under the supervision of Tristan Glatard. "
         "It evaluates frozen features: one feature vector per subject from each model, with no fine tuning. "
         "Every model gets the same probes, splits and metrics. New models are added by pull request on GitHub; "
         "features are extracted on a Digital Research Alliance of Canada cluster and only feature vectors leave the cluster. "
@@ -379,15 +379,14 @@ def write_llms_txt(path):
         "- [Full results as Markdown](https://raw.githubusercontent.com/epics-lab/BrainFMBench/main/LEADERBOARD.md): "
         "every number, rebuilt on each update",
         f"- [Documentation]({DOCS_URL})",
-        f"- [Protocol]({DOCS_URL}protocol/): 10 percent held out test set over five seeds, 5 fold cross validation, "
-        "linear and random forest probes, balanced accuracy and AUC for classification, MAE and R2 for regression",
+        f"- [Protocol]({DOCS_URL}protocol/): probes, data splits and metrics used for every model",
         f"- [Tasks]({DOCS_URL}tasks/)",
         f"- [Submit a model]({DOCS_URL}submit/)",
         f"- [Cite]({DOCS_URL}cite/)",
         "- [GitHub repository](https://github.com/epics-lab/BrainFMBench)", "",
         "## Datasets", "",
-        "Open cohorts from Reproducible Brain Charts (https://reprobrainchart.github.io/): " + ", ".join(DATASETS) + ".", "",
-        "## Foundation models evaluated", "", *fms, "",
+        "Current cohorts: " + ", ".join(DATASETS) + ". More datasets, tasks and probes may be added over time.", "",
+        "## Models evaluated", "", *fms, "",
         "## Baselines", "", *base, "",
         "## Paper", "",
         "Encin, A., Gilmore, A., Rokem, A., Dickie, E., Glatard, T. A Comparative Evaluation of Structural MRI "
