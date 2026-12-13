@@ -332,8 +332,82 @@ PAGES_URL = "https://www.epics-lab.ca/BrainFMBench/"
 SITE_DESCRIPTION = ("BrainFMBench is an open, living benchmark of frozen structural brain MRI foundation models. "
                     "Every model is probed with the same linear and random forest probes on open Reproducible Brain Charts "
                     "cohorts for sex, age, BMI and mental health, next to FreeSurfer and untrained baselines.")
+# search terms people use for this field: used in the page metadata and llms.txt
+KEYWORDS = ["brain MRI foundation models", "structural MRI foundation models", "sMRI foundation models",
+            "neuroimaging foundation models", "brain foundation models", "T1-weighted MRI", "structural brain MRI",
+            "brain MRI benchmark", "foundation model benchmark", "leaderboard", "frozen features", "linear probing",
+            "self-supervised learning", "representation learning", "transfer learning", "brain age prediction",
+            "sex classification", "BMI prediction", "p factor", "FreeSurfer", "neuroimaging", "medical imaging"]
 DOCS_URL = "https://www.epics-lab.ca/BrainFMBench/docs/"
 
+
+
+def write_llms_txt(path):
+    """llms.txt at the site root: a plain text summary for AI assistants, rebuilt with the models"""
+    import yaml
+    fms, base, seen = [], [], set()
+    for y in sorted(glob.glob(os.path.join(REPO, "models", "*", "model.yaml"))):
+        d = os.path.dirname(y)
+        if not os.path.isfile(os.path.join(d, "results.json")):
+            continue
+        m = yaml.safe_load(open(y)) or {}
+        name = m.get("name") or os.path.basename(d)
+        if name in seen:
+            continue
+        seen.add(name)
+        links = [str(m.get(k) or "") for k in ("paper", "model_card", "code")]
+        link = next((l for l in links if l.startswith("http") and " " not in l), None)
+        if m.get("preprocessing") == "freesurfer":
+            base.append(f"- {name}: FreeSurfer morphometry")
+        elif name == "un-CNN":
+            base.append(f"- [un-CNN]({link}): untrained 3D CNN with frozen random weights" if link else "- un-CNN")
+        else:
+            fms.append(f"- [{name}]({link})" if link else f"- {name}")
+    fms.sort(key=str.lower)
+    base.sort(key=str.lower)
+    out = [
+        "# BrainFMBench", "",
+        "> " + SITE_DESCRIPTION, "",
+        "BrainFMBench is maintained by the EPICS Lab at the Krembil Centre for Neuroinformatics, CAMH, Toronto. "
+        "It evaluates frozen features: one feature vector per subject from each model, with no fine tuning. "
+        "Every model gets the same probes, splits and metrics. New models are added by pull request on GitHub; "
+        "features are extracted on a Digital Research Alliance of Canada cluster and only feature vectors leave the cluster. "
+        "There is no single overall score: results are reported per dataset and task.", "",
+        "Topics: " + ", ".join(KEYWORDS) + ".", "",
+        "## Main pages", "",
+        f"- [Interactive leaderboard]({PAGES_URL}): heatmap and tables for every model, dataset, task and probe",
+        "- [Full results as Markdown](https://raw.githubusercontent.com/epics-lab/BrainFMBench/main/LEADERBOARD.md): "
+        "every number, rebuilt on each update",
+        f"- [Documentation]({DOCS_URL})",
+        f"- [Protocol]({DOCS_URL}protocol/): 10 percent held out test set over five seeds, 5 fold cross validation, "
+        "linear and random forest probes, balanced accuracy and AUC for classification, MAE and R2 for regression",
+        f"- [Tasks]({DOCS_URL}tasks/)",
+        f"- [Submit a model]({DOCS_URL}submit/)",
+        f"- [Cite]({DOCS_URL}cite/)",
+        "- [GitHub repository](https://github.com/epics-lab/BrainFMBench)", "",
+        "## Datasets", "",
+        "Open cohorts from Reproducible Brain Charts (https://reprobrainchart.github.io/): " + ", ".join(DATASETS) + ".", "",
+        "## Foundation models evaluated", "", *fms, "",
+        "## Baselines", "", *base, "",
+        "## Paper", "",
+        "Encin, A., Gilmore, A., Rokem, A., Dickie, E., Glatard, T. A Comparative Evaluation of Structural MRI "
+        "Foundation Models for Age, Sex, and Body-Mass Index Predictions. MICCAI 2026 Workshops and Challenges, "
+        "MedAGI workshop. https://papers.miccai.org/miccai-2026-sat/MedAGI_025.html", "",
+    ]
+    open(path, "w").write("\n".join(out))
+
+
+def write_site_root_files(site):
+    """sitemap.xml for search engines, plus any file in site_root/, such as a Search Console verification file"""
+    import shutil
+    open(os.path.join(site, "sitemap.xml"), "w").write(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f'  <url><loc>{PAGES_URL}</loc></url>\n  <url><loc>{PAGES_URL}llms.txt</loc></url>\n</urlset>\n')
+    src = os.path.join(REPO, "site_root")
+    if os.path.isdir(src):
+        for f in os.listdir(src):
+            if not f.startswith(".") and f != "README.md":
+                shutil.copy(os.path.join(src, f), os.path.join(site, f))
 
 def _model_pages():
     """(display name, docs page folder) per model, foundation models first; the page is the model's own preprocessing"""
@@ -439,8 +513,7 @@ def jsonld(date_modified):
         "sameAs": ["https://github.com/epics-lab/BrainFMBench",
                    "https://huggingface.co/spaces/epics-lab/BrainFMBench",
                    "https://www.epics-lab.ca/BrainFMBench/docs/"],
-        "keywords": ["brain MRI", "foundation models", "benchmark", "leaderboard", "neuroimaging",
-                     "structural MRI", "T1-weighted", "self-supervised learning", "brain age"],
+        "keywords": KEYWORDS,
         "license": "https://github.com/epics-lab/BrainFMBench/blob/main/LICENSE",
         "isAccessibleForFree": True,
         "creator": {"@type": "Organization", "name": "EPICS Lab", "url": "https://www.epics-lab.ca"},
@@ -848,7 +921,7 @@ def make_interactive(itable, out_html, extra_html=""):
         f.write(
             "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-            "<title>BrainFMBench Leaderboard: brain MRI foundation models</title>"
+            "<title>BrainFMBench: brain MRI foundation model benchmark and leaderboard</title>"
             + seo_head("BrainFMBench Leaderboard: brain MRI foundation models", PAGES_URL) +
             "<style>body{font-family:system-ui,sans-serif;max-width:1400px;margin:0 auto;padding:16px;color:#222}table{border-collapse:collapse;margin:8px 0 20px;font-size:14px}th,td{border:1px solid #ddd;padding:6px 10px;text-align:left}th{background:#f4f6f8}tr:nth-child(even) td{background:#fafbfc}.sub{color:#666;font-weight:normal;font-size:0.9em}.note{max-width:900px;color:#444}th.on{background:#e3e9f0}.arr{color:#889;font-size:0.85em;margin-left:4px}th.on .arr{color:#1a5fb4}th[data-col]:hover{background:#eaeef3}tr.grp th{background:#e8edf2;text-align:left;font-size:13px;letter-spacing:.02em}th.ds{text-align:center}td.best{font-weight:600}"
             ".ctl{position:sticky;top:0;z-index:5;background:#fff;padding:8px 0;border-bottom:1px solid #eee;display:flex;gap:18px;flex-wrap:wrap}.ctl select{font-size:14px;padding:3px 6px;margin-left:6px}"
@@ -1101,6 +1174,9 @@ def main():
     except Exception as e:
         import traceback; traceback.print_exc()
         print(f"interactive figure failed: {e}")
+    os.makedirs(os.path.join(REPO, "site"), exist_ok=True)
+    write_llms_txt(os.path.join(REPO, "site", "llms.txt"))
+    write_site_root_files(os.path.join(REPO, "site"))
 
     lines = [
         "# BrainFMBench Leaderboard", "",
