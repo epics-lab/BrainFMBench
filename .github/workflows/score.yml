@@ -53,8 +53,14 @@ jobs:
             exit 0
           fi
           CHANGED=$(git diff --name-only "$BEFORE" "${{ github.sha }}" 2>/dev/null || true)
-          if [ -z "$CHANGED" ] || echo "$CHANGED" | grep -qE '^(eval/scorer\.py|labels/.*\.csv|scripts/score_all\.py)'; then
+          if [ -z "$CHANGED" ] || echo "$CHANGED" | grep -qE '^(eval/scorer\.py|scripts/score_all\.py)'; then
             echo "all=true" >> "$GITHUB_OUTPUT"
+          elif echo "$CHANGED" | grep -qE '^labels/.*\.csv'; then
+            # a label file change rescores every model, but only on the datasets whose labels changed
+            echo "all=true" >> "$GITHUB_OUTPUT"
+            echo "datasets=$(echo "$CHANGED" | grep -E '^labels/.*\.csv' | xargs -n1 basename | sed 's/\.csv$//' | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+            # models changed in the same push are still scored on every dataset
+            echo "slugs=$(echo "$CHANGED" | grep '^models/' | cut -d/ -f2 | sort -u | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
           else
             SLUGS=$(echo "$CHANGED" | grep '^models/' | cut -d/ -f2 | sort -u | tr '\n' ' ')
             echo "all=false" >> "$GITHUB_OUTPUT"
@@ -66,6 +72,7 @@ jobs:
         env:
           ALL: ${{ steps.scope.outputs.all }}
           SLUGS: ${{ steps.scope.outputs.slugs }}
+          DATASETS: ${{ steps.scope.outputs.datasets }}
         run: |
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import glob, json, os, yaml
@@ -75,10 +82,13 @@ jobs:
               models = [s for s in os.environ["SLUGS"].split() if os.path.isfile(f"models/{s}/model.yaml")]
           # one unit per (model, dataset, task, probe); units are packed into at most 256 jobs
           # (the GitHub matrix limit), so no single job runs every task of a heavy model
+          only = set(os.environ.get("DATASETS", "").split())
           units = []
           for m in models:
               meta = yaml.safe_load(open(f"models/{m}/model.yaml"))
               for ds in meta.get("datasets", []):
+                  if only and ds not in only and m not in os.environ["SLUGS"].split():
+                      continue
                   # features arrive later from cluster-extract, which scores them itself
                   if not any(os.path.isfile(f"models/{m}/features/{ds}{ext}") for ext in (".csv", ".parquet")):
                       continue
