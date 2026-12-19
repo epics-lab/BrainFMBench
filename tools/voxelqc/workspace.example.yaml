@@ -1,0 +1,40 @@
+dataset:
+  root: /path/to/HBN
+
+metadata:
+  file: study-HBN_desc-T1_qc.tsv
+  subject_column: participant_id
+
+tasks:
+  Raw T1:
+    images:
+      raw:
+        name: Raw T1
+        path: "raw/{subject}/T1w.nii.gz"
+    default_mode: interactive
+    flag_reasons: &reasons [Registration, Field of view, Motion or ringing, Intensity, Other]
+    ratings: &quality
+      quality:
+        name: Image quality
+        choices:
+          - {score: 0, label: Poor}
+          - {score: 1, label: Borderline}
+          - {score: 2, label: Good}
+
+  TurboPrep affine:
+    images:
+      raw:
+        name: Raw T1
+        path: "raw/{subject}/T1w.nii.gz"
+      affine:
+        name: TurboPrep affine
+        path: "turboprep-affine/{subject}/normalized.nii.gz"
+    # With no underlay selected, the first overlay is the required review image.
+    # The separate view displays the images in declaration order.
+    default_underlay: null
+    default_overlays: [affine, raw]
+    default_mode: interactive
+    default_display: grid
+    overlay_cmap: gray
+    flag_reasons: *reasons
+    ratings: *quality
