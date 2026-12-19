@@ -1,6 +1,6 @@
 # VoxelQC
 
-[VoxelQC](https://github.com/SamsonAjadalu/VoxelQC) provides a local browser workspace for neuroimaging quality control. In BrainFMBench, researchers can inspect MRI inputs before feature extraction, compare preprocessing variants for the same subject, and record QC decisions and ratings. The example workspace demonstrates raw T1 versus TurboPrep affine using HBN and its existing expert QC ratings.
+[VoxelQC](https://github.com/SamsonAjadalu/VoxelQC) provides a local browser workspace for neuroimaging quality control. In BrainFMBench, researchers can inspect MRI inputs before feature extraction, compare preprocessing variants for the same subject, and record QC decisions and ratings. The example workspace demonstrates raw T1 versus TurboPrep affine using HBN and its existing expert QC ratings. VoxelQC is an optional, separately maintained tool for visual quality control, independent of the BrainFMBench scoring pipeline.
 
 ## Installation
 
@@ -69,6 +69,8 @@ HBN,TurboPrep affine,subject-001,,,Flagged,Field of view,Cortex cut off,0,Poor
 
 Reviews are stored in `~/.local/share/voxelqc` by default and can be resumed by reopening the same workspace. Use `--state /path/to/review-state` to select a persistent review directory.
 
+Only share screenshots, participant identifiers, or exports when permitted by the dataset's terms.
+
 ## Example review
 
 Both screenshots show the same HBN participant and session, with raw T1 on the left and the TurboPrep affine T1 (`normalized.nii.gz`) on the right.
@@ -80,5 +82,7 @@ Both screenshots show the same HBN participant and session, with raw T1 on the l
 **Mosaic review**
 
 ![Raw versus TurboPrep affine in Mosaic mode](screenshots/raw-vs-affine-mosaic.png)
+
+Example scans from the Healthy Brain Network (HBN), distributed by Reproducible Brain Charts (RBC).
 
 See the [VoxelQC configuration guide](https://github.com/SamsonAjadalu/VoxelQC/blob/v0.1.1/docs/configuration.md) for additional task, metadata and rating options.
