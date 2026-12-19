@@ -102,6 +102,16 @@ BrainFMBench splits the work between a computing cluster and GitHub actions:
 - **Scoring runs in CI**, publicly and reproducibly, so anyone can verify how the
   leaderboard numbers were produced.
 
+## Inspecting the inputs
+
+[VoxelQC](tools/voxelqc/), contributed by [Samson Ajadalu](https://github.com/SamsonAjadalu), is a local browser tool
+for reviewing the MRI inputs before feature extraction. It shows the raw T1w next to a preprocessed version of the
+same subject, and lets you rate scans, flag problems and export the decisions.
+
+[![Raw T1w next to the TurboPrep affine output in VoxelQC](tools/voxelqc/screenshots/raw-vs-affine.png)](tools/voxelqc/)
+
+<sub>Example scan from the Healthy Brain Network, distributed by [Reproducible Brain Charts](https://reprobrainchart.github.io/).</sub>
+
 ## Repository layout
 
 ```
@@ -110,6 +120,7 @@ labels/<DS>.csv         shared task labels per dataset (see labels/README.md)
 eval/scorer.py          the downstream probing protocol
 scripts/                scoring, leaderboard, and submission validation
 cluster/                the async cluster runner (reap/sow) + sbatch template
+tools/voxelqc/          interactive QC of raw and preprocessed inputs (VoxelQC)
 example-submission/     a minimal, working submission you can copy
 .github/workflows/      validation, scoring, and cluster-extraction workflows
 ```
