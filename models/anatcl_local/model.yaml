@@ -2,9 +2,11 @@ name: AnatCL (Local)
 authors:
   - Barbano, C.A., et al.
 submitted_by: Encin, Arel
-description: AnatCL anatomical foundation model (local descriptor), pretrained; features averaged over 5 folds
+description: AnatCL anatomical foundation model (local descriptor), pretrained; one probe per fold encoder, metrics averaged over the 5 folds
 preprocessing: cat12
 embedding_dim: 512
+folds: 5
+note: Mean over the five fold encoders released by the authors, one probe per fold, as the authors specify.
 architecture: AnatCL local-descriptor encoder
 citation: >-
   Barbano, C.A., et al. Anatomical foundation models for brain MRIs.

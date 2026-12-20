@@ -20,7 +20,7 @@ import yaml
 # make eval/scorer.py importable
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "eval"))
-from scorer import score, TASK_TYPE, PROBES  # noqa: E402
+from scorer import score, score_folds, TASK_TYPE, PROBES  # noqa: E402
 
 
 def find_features(model_dir, dataset):
@@ -46,6 +46,7 @@ def main():
     name = meta.get("name", os.path.basename(model_dir))
     datasets = meta.get("datasets", [])
     tasks = meta.get("tasks", [])
+    folds = meta.get("folds")   # set only for models released as several fold encoders
     if not datasets or not tasks:
         print(f"{model_dir}/model.yaml must list 'datasets' and 'tasks'")
         return 1
@@ -76,7 +77,10 @@ def main():
                 continue
             for probe in probes:
                 try:
-                    row = score(feats, labels, ds, task, model_name=name, probe=probe)
+                    if folds:
+                        row = score_folds(feats, labels, ds, task, folds, model_name=name, probe=probe)
+                    else:
+                        row = score(feats, labels, ds, task, model_name=name, probe=probe)
                     row["preprocessing"] = meta.get("preprocessing", "turboprep")
                     rows.append(row)
                 except Exception as e:
