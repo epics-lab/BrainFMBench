@@ -1,4 +1,7 @@
-"""AnatCL (global descriptor) for BrainFMBench: ResNet-18 encoder, mean over the 5 fold models, 512 dimensions.
+"""AnatCL (global descriptor) for BrainFMBench: ResNet-18 encoder, 512 dimensions per fold model.
+
+The five fold checkpoints are five separate encoders. Their embeddings are written side by side
+as fold0_* to fold4_* and never averaged; the scorer fits one probe per fold and averages the metrics.
 
 Input preparation follows the extraction used for the MedAGI 2026 paper and the AnatCL README:
 CAT12 VBM grey matter map (mwp1), resized to 121 x 128 x 121 if needed, no further normalization.
@@ -328,10 +331,11 @@ def extract(input_dir, output_csv, weights_dir):
                      for i in range(0, len(paths), BATCH)]
             folds.append(np.vstack(feats))
             print(f"[anatcl_{DESCRIPTOR}] fold {k} done", flush=True)
-    feats = np.mean(folds, axis=0)
+    dim = folds[0].shape[1]
+    feats = np.hstack(folds)   # one block of columns per fold encoder
     os.makedirs(os.path.dirname(output_csv) or ".", exist_ok=True)
     with open(output_csv, "w") as f:
-        f.write("subject_id," + ",".join(f"f{i}" for i in range(feats.shape[1])) + "\n")
+        f.write("subject_id," + ",".join(f"fold{k}_{i}" for k in range(len(folds)) for i in range(dim)) + "\n")
         for sid, row in zip(sids, feats):
             f.write(sid + "," + ",".join(str(np.float32(v)) for v in row) + "\n")
     print(f"[anatcl_{DESCRIPTOR}] wrote {feats.shape[0]} x {feats.shape[1]} -> {output_csv}", flush=True)

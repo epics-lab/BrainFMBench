@@ -127,9 +127,16 @@ def check_extract_runs(model_dir, meta):
     if not header or header[0] != "subject_id":
         return fail("output CSV first column must be 'subject_id'")
     n_feat = len(header) - 1
-    exp = int(meta["embedding_dim"])
+    folds = int(meta.get("folds", 1))   # models released as several fold encoders: one block per fold
+    exp = int(meta["embedding_dim"]) * folds
     if n_feat != exp:
-        return fail(f"output has {n_feat} feature cols but model.yaml embedding_dim={exp}")
+        return fail(f"output has {n_feat} feature cols but model.yaml embedding_dim={meta['embedding_dim']}"
+                    + (f" x folds={folds}" if folds > 1 else ""))
+    if folds > 1:
+        for k in range(folds):
+            n_k = sum(c.startswith(f"fold{k}_") for c in header[1:])
+            if n_k != int(meta["embedding_dim"]):
+                return fail(f"expected {meta['embedding_dim']} columns named fold{k}_*, found {n_k}")
     data_rows = [row for row in rows[1:] if row]
     counts = Counter(row[0] for row in data_rows)
     expected = set(expected_subject_ids)

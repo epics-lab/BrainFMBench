@@ -156,7 +156,7 @@ def _read_table(path):
     return pd.read_parquet(path)
 
 
-def load_aligned(features_path, labels_path, task, model_name=None):
+def load_aligned(features_path, labels_path, task, model_name=None, prefix=None):
     feats = _read_table(features_path)
     labels = pd.read_csv(labels_path)
 
@@ -172,7 +172,9 @@ def load_aligned(features_path, labels_path, task, model_name=None):
     feats = feats.set_index("subject_id").loc[common]
     labels = labels.set_index("subject_id").loc[common]
 
-    feat_cols = [c for c in feats.columns]
+    feat_cols = [c for c in feats.columns if prefix is None or c.startswith(prefix)]
+    if not feat_cols:
+        raise ValueError(f"no feature columns start with '{prefix}'")
     X = feats[feat_cols].to_numpy(dtype=float)
     y = labels[task].to_numpy()
 
@@ -190,8 +192,8 @@ def load_aligned(features_path, labels_path, task, model_name=None):
     return model_name, X, y, n_kept
 
 
-def score(features_path, labels_path, dataset, task, model_name=None, probe="rf"):
-    model_name, X, y, n = load_aligned(features_path, labels_path, task, model_name)
+def score(features_path, labels_path, dataset, task, model_name=None, probe="rf", prefix=None):
+    model_name, X, y, n = load_aligned(features_path, labels_path, task, model_name, prefix)
     print(f"Scoring '{model_name}' on {dataset}/{task}: "
           f"{n} subjects, {X.shape[1]}-d features, {probe} probe")
 
@@ -213,6 +215,29 @@ def score(features_path, labels_path, dataset, task, model_name=None, probe="rf"
                "test_mae_seeds": r["test_mae_seeds"], "test_r2_seeds": r["test_r2_seeds"],
                "cv_mae_values": r["cv_mae_values"], "cv_r2_values": r["cv_r2_values"]}
     return row
+
+
+def score_folds(features_path, labels_path, dataset, task, folds, model_name=None, probe="rf"):
+    """Score a model released as several fold encoders (model.yaml `folds: k`).
+
+    The features table holds one block of columns per fold encoder, named
+    fold0_*, fold1_*, ... Each block gets its own probe, with the same splits
+    and seeds as every other model, and the metrics are averaged over folds.
+    """
+    rows = [score(features_path, labels_path, dataset, task, model_name, probe, prefix=f"fold{k}_")
+            for k in range(folds)]
+    out = {k: rows[0][k] for k in ("dataset", "task", "model", "probe")}
+    for key in rows[0]:
+        if key.endswith(("_seeds", "_values")):
+            out[key] = [float(v) for v in np.mean([r[key] for r in rows], axis=0)]
+    for key in rows[0]:
+        if key.endswith("_seeds"):
+            m = key[:-len("_seeds")]
+            out[m + "_mean"] = float(np.mean(out[key]))
+            out[m + "_std"] = float(np.std(out[key]))
+            out[m + "_per_fold"] = [r[m + "_mean"] for r in rows]
+    out["folds"] = folds
+    return out
 
 
 def main():
