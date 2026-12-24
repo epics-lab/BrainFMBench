@@ -37,6 +37,11 @@ fieldset input { position:absolute; opacity:0; }
 fieldset input:checked + span { background:var(--deep); border-color:var(--deep); color:#fff; font-weight:600; }
 [data-theme="dark"] fieldset input:checked + span { background:var(--green); border-color:var(--green); }
 fieldset input:focus-visible + span { outline:3px solid #f2c14e; outline-offset:1px; }
+.boards { flex-basis:100%; }
+.boards[hidden] { display:none; }
+.boards label span { padding:9px 22px 10px; font-size:17px; font-weight:600; }
+.boards small { display:block; font-size:13px; font-weight:400; opacity:.8; }
+.check:has(:disabled) { opacity:.45; cursor:default; }
 .check { font-size:14px; padding:7px 0; cursor:pointer; }
 .check[hidden] { display:none; }
 .check input { accent-color:var(--green); margin:0 6px 0 0; vertical-align:-1px; }

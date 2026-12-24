@@ -4,6 +4,7 @@ authors:
 submitted_by: NeuroVFM team (MLiNS Lab)
 description: Frozen NeuroVFM image encoder with native T1w preprocessing and mean-pooled patch embeddings.
 preprocessing: raw
+skull_stripped: false
 preprocessing_label: "Native NeuroVFM MRI pipeline on raw T1w"
 embedding_dim: 768
 architecture: 3D ViT-B (Vol-JEPA, 4 × 16 × 16 voxel patches)

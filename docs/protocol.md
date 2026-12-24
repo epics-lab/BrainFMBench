@@ -2,6 +2,15 @@
 
 The protocol is identical for every model. Only the frozen features change.
 
+## Two leaderboards
+
+- **Skull stripped** is the main leaderboard. Every model sees the brain only.
+- **Whole head** is for entries that also see tissue outside the brain.
+
+Skull, fat and skin can say something about a person that is not in the brain, for example about BMI. So models are compared, ranked and boxed within one leaderboard, never across the two. The FreeSurfer baselines are on both.
+
+Every new model needs a skull stripped entry. A whole head entry is welcome next to it, as a second folder with `skull_stripped: false` in its `model.yaml`. NeuroVFM and FOMO26 AMAES were submitted before this rule and are on the whole head leaderboard until they have been run on skull stripped scans.
+
 ## Splits and seeds
 
 For each model, dataset and task, at the full training size:

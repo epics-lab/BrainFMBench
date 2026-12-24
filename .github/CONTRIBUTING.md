@@ -61,6 +61,12 @@ def extract(input_dir, output_csv, weights_dir):
   and list any tools beyond pip packages (ANTs, FSL, ...) in your PR.
   If preprocessing cannot run on the validator's tiny random test volume,
   set `cluster_only: true`.
+
+  **Remove the skull.** The main leaderboard takes skull stripped input only.
+  The other three options already are. With `raw`, your `preprocess.py` has to
+  do it, and `model.yaml` has to say so with `skull_stripped: true`. A whole head
+  entry is welcome in addition, as a second folder with `skull_stripped: false`;
+  it is listed on the whole head leaderboard.
 - **`weights_dir`** — a directory containing the checkpoint file(s) downloaded
   from your `weights.txt`.
 - **`output_csv`** — write features here as `subject_id,f0,f1,...,fN`,
@@ -78,6 +84,7 @@ authors:
 submitted_by: Your Name
 description: one-line description
 preprocessing: turboprep        # turboprep (default), turboprep-affine, cat12, or raw
+skull_stripped: true            # only needed with raw
 embedding_dim: 768              # your feature dimension
 architecture: short description
 paper: https://...              # paper or preprint (DOI, arXiv, bioRxiv)

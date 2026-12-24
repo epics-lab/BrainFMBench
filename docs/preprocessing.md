@@ -32,7 +32,7 @@ Models choose their input with `preprocessing:` in `model.yaml`. Every option co
 
     ---
 
-    The unprocessed T1w for models with their own pipeline. Add a `preprocess.py`; it runs once per dataset and its output is cached.
+    The unprocessed T1w for models with their own pipeline, which has to [remove the skull](protocol.md#two-leaderboards). Add a `preprocess.py`; it runs once per dataset and its output is cached.
 
     `<raw_dir>/<subject>/T1w.nii.gz`
 

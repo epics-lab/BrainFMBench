@@ -58,6 +58,8 @@ Full tables with every dataset, task and probe, plus model details: [`LEADERBOAR
 
 See [`LEADERBOARD.md`](LEADERBOARD.md) for the full table and the [interactive site](https://www.epics-lab.ca/BrainFMBench/)
 to switch between the linear and random forest probes and to check sensitivity to rigid versus affine registration.
+There are two leaderboards: the main one takes skull stripped input only, and entries that see the whole head are listed
+on their own ([why](https://www.epics-lab.ca/BrainFMBench/docs/protocol/#two-leaderboards)).
 Scores come from probes on frozen features. The overview heatmap shows the held out test mean over
 5 seeds, with the best model in each row boxed; the boxplots show 5 fold CV across 5 seeds as the box and
 the held out test results as points. Earlier versions stay browsable on the site; see [`CHANGELOG.md`](CHANGELOG.md).
@@ -83,7 +85,7 @@ error and R²), the RBC harmonized **p factor**, **internalizing** and **externa
 **handedness**, left vs right, as classification (balanced accuracy and AUC) on PNC, HBN and NKI. Inputs are offered with four preprocessing options:
 [turboprep](https://github.com/LemuelPuglisi/turboprep) with rigid registration (default), turboprep with
 affine registration to MNI 1 mm, [CAT12](https://neuro-jena.github.io/cat/) gray matter maps, and the raw T1w
-for models with their own pipeline.
+for models with their own pipeline, which has to remove the skull.
 
 ## How it works
 

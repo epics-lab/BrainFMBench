@@ -37,6 +37,7 @@ Your model runs as a frozen encoder on our cluster, on every subject, and shows 
     name: My Model
     authors: [Lastname, F., et al.]
     preprocessing: turboprep      # turboprep-affine, cat12 or raw
+    # skull_stripped: true        # only for raw: your pipeline removes the skull
     embedding_dim: 768
     paper: https://...
     code: https://...

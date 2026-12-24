@@ -44,6 +44,11 @@ def validate_one(path):
     pp = data.get("preprocessing")
     if isinstance(pp, str) and pp not in ALLOWED_PREPROCESSING:
         errors.append(f"{path}: preprocessing '{pp}' not in {sorted(ALLOWED_PREPROCESSING)}")
+    skull = data.get("skull_stripped")
+    if pp == "raw" and not isinstance(skull, bool):
+        errors.append(f"{path}: 'preprocessing: raw' needs 'skull_stripped: true', or false for the whole head leaderboard")
+    elif pp != "raw" and skull not in (None, True):
+        errors.append(f"{path}: 'skull_stripped' can only be false with 'preprocessing: raw'")
     dim = data.get("embedding_dim")
     if isinstance(dim, int) and dim <= 0:
         errors.append(f"{path}: embedding_dim must be positive")

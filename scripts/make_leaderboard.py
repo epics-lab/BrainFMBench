@@ -89,6 +89,16 @@ def fmt(mean, std, places=3):
     return f"{mean:.{places}f} ± {std:.{places}f}"
 
 
+# Two leaderboards. The main one takes skull stripped input only. A model folder with `skull_stripped: false` in
+# model.yaml reads the whole head and is listed on its own. The FreeSurfer baselines are on both.
+WHOLE = "whole-head"
+
+
+def prep_of(meta):
+    """A model folder's preprocessing, or WHOLE when its input is not skull stripped."""
+    return WHOLE if meta.get("skull_stripped") is False else meta.get("preprocessing", "turboprep")
+
+
 def load_rows():
     rows = []
     import yaml
@@ -97,9 +107,9 @@ def load_rows():
             # several folders can share a model name, one per preprocessing; take the
             # preprocessing from each folder's own model.yaml when a row lacks it
             ypath = os.path.join(os.path.dirname(path), "model.yaml")
-            prep = (yaml.safe_load(open(ypath)) or {}).get("preprocessing") if os.path.isfile(ypath) else None
+            prep = prep_of(yaml.safe_load(open(ypath)) or {}) if os.path.isfile(ypath) else None
             for r in json.load(open(path)):
-                if prep and not r.get("preprocessing"):
+                if prep and (prep == WHOLE or not r.get("preprocessing")):
                     r["preprocessing"] = prep
                 rows.append(r)
         except Exception as e:
@@ -419,7 +429,7 @@ def _model_pages():
             continue
         m = yaml.safe_load(open(y)) or {}
         name = m.get("name") or os.path.basename(d)
-        by.setdefault(name, {})[m.get("preprocessing", "turboprep")] = os.path.basename(d)
+        by.setdefault(name, {})[prep_of(m)] = os.path.basename(d)
     out = []
     for name, preps in by.items():
         nat = _NATIVE.get(name, (None,))[0] if name in _NATIVE else None
@@ -552,10 +562,11 @@ def _box_stats(v):
     return q1, med, q3, v[v >= q1 - 1.5 * iqr].min(), v[v <= q3 + 1.5 * iqr].max()
 
 
-# Two views. "native": every model on its own preprocessing (rigid turboprep for models
+# Three views. "native": every model on its own preprocessing (rigid turboprep for models
 # submitted that way, affine for Neuro-JEPA, CAT12, FreeSurfer, raw). "alt": models that we
 # also ran on the other turboprep registration switch to it; everything else stays.
-VIEW_PREPS = [("native", "own preprocessing"), ("alt", "other turboprep registration")]
+# "whole": the whole head leaderboard.
+VIEW_PREPS = [("native", "own preprocessing"), ("alt", "other turboprep registration"), ("whole", "whole head")]
 TURBO = ("turboprep", "turboprep-affine")
 _NATIVE = {}
 
@@ -573,6 +584,10 @@ def _set_native(itable):
 
 
 def _in_view(m, prep, view):
+    if m.startswith("FS "):
+        return True
+    if prep == WHOLE or view == "whole":
+        return prep == WHOLE and view == "whole"
     if prep not in TURBO:
         return True
     nat, alt = _NATIVE.get(m, (prep, prep))
@@ -595,7 +610,7 @@ OV_TASKS = [("sex", "Sex", True), ("age", "Age", False), ("bmi", "BMI", False),
 OV_METRICS = {"main": (("test_acc", "bal acc ↑"), ("test_mae", "MAE ↓")),
               "alt": (("test_auc", "AUC ↑"), ("test_r2", "R² ↑"))}
 OV_METRIC_NAMES = [("main", "balanced accuracy and MAE"), ("alt", "AUC and R²")]
-OV_PREP = {"turboprep": "rigid", "turboprep-affine": "affine", "cat12": "CAT12", "freesurfer": "FreeSurfer", "raw": "raw"}
+OV_PREP = {"turboprep": "rigid", "turboprep-affine": "affine", "cat12": "CAT12", "freesurfer": "FreeSurfer", "raw": "own pipeline", WHOLE: "whole head"}
 
 
 _DUMMY = {}
@@ -752,7 +767,7 @@ def make_interactive(itable, out_html, extra_html=""):
     _set_native(itable)
     # own preprocessing is the default; the checkbox swaps models that have both registrations
     swap_models = [m for m in order if m in _NATIVE and _NATIVE[m][0] != _NATIVE[m][1]]
-    views = ["native", "alt"] if swap_models else ["native"]
+    views = ["native"] + ["alt"] * bool(swap_models) + ["whole"] * (WHOLE in preps)
     default_view = "native"
     default_probe = "linear" if "linear" in probes else probes[0]
 
@@ -838,7 +853,7 @@ def make_interactive(itable, out_html, extra_html=""):
             if on and t.q1 is not None and t.x[0] not in cats[ax]:
                 cats[ax].append(t.x[0])
         static.update_layout({f"{ax}.categoryarray": v for ax, v in cats.items()})
-        static.update_layout(title_text=f"BrainFMBench leaderboard ({dict(PROBES)[s_probe]}, each model on its own preprocessing)", width=1300)
+        static.update_layout(title_text=f"BrainFMBench leaderboard ({dict(PROBES)[s_probe]}, skull stripped input, each model on its own preprocessing)", width=1300)
         static.write_image(os.path.join(REPO, "figures", "leaderboard_boxplots.png"), scale=2)
         print("wrote plotly png")
     except Exception as e:
@@ -862,7 +877,7 @@ def make_interactive(itable, out_html, extra_html=""):
     try:
         sf = make_overview(itable, "linear" if "linear" in probes else default_probe, "native")
         if sf is not None:
-            sf.update_layout(title=dict(text="BrainFMBench overview · linear probe · own preprocessing · held out test", x=0.01), margin=dict(t=110))
+            sf.update_layout(title=dict(text="BrainFMBench overview · linear probe · skull stripped input · held out test", x=0.01), margin=dict(t=110))
             sf.write_image(os.path.join(REPO, "figures", "leaderboard_overview.png"), scale=2)
             print("wrote overview png")
     except Exception as e:
@@ -887,6 +902,9 @@ def make_interactive(itable, out_html, extra_html=""):
         "N_MODELS": str(len(order) - n_fs), "N_FS": str(n_fs), "N_DATASETS": str(len(DATASETS)),
         "N_SUBJECTS": f"{sum(_n_subjects(ds) for ds in DATASETS):,}",
         "SWAP": ", ".join(_h.escape(m) for m in swap_models), "SWAP_HIDDEN": "" if "alt" in views else " hidden",
+        "BOARDS_HIDDEN": "" if "whole" in views else " hidden",
+        **{k: str(len({k_[1] for k_ in itable if not k_[1].startswith("FS ") and (k_[2] == WHOLE) == w}))
+           for k, w in (("N_BRAIN", False), ("N_WHOLE", True))},
         "DATE": datetime.date.today().strftime("%B %-d, %Y"),
         "PLOT": fig.to_json().replace("</", "<\\/"), "PLOTLY": tag.group(1), "PLOTLY_SRI": tag.group(2) or "",
         "TABLES": extra_html, "DATA": _json.dumps(ov, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
@@ -982,25 +1000,35 @@ def _best(ent):
     return best
 
 
+def _boards(ent):
+    """(title, rows, best) of the skull stripped and the whole head leaderboard, so that bold never crosses the two"""
+    for title, whole in (("Skull stripped", False), ("Whole head", True)):
+        sub = {k: v for k, v in ent.items() if k[1].startswith("FS ") or (k[2] == WHOLE) == whole}
+        if any(not k[1].startswith("FS ") for k in sub):
+            yield title, sub, _best(sub)
+
+
 def _probe_keys(ent, probe):
     return sorted((k for k in ent if k[0] == probe), key=lambda k: (k[1].lower(), k[2]))
 
 
 def task_tables_md(ent, meta):
-    cols, best = _cols(ent), _best(ent)
-    lines = ["| Probe | Model | Preprocessing | "
-             + " | ".join(f"{ds} {TASK_TITLE[t]} {_mlabel(t, key)}" for ds, t, key in cols) + " |",
-             "|---|---|---|" + "---|" * len(cols)]
-    for probe, label in PROBES:
-        for k in _probe_keys(ent, probe):
-            _, m, prep = k
-            name = m + (" †" if meta.get(m, {}).get("note") else "")
-            vals = []
-            for c in cols:
-                mu, txt = ent[k].get(c, (None, "-"))
-                vals.append(f"**{txt}**" if mu is not None and mu == best.get((probe,) + c) else txt)
-            lines.append(f"| {label.split()[0]} | {name} | {prep} | " + " | ".join(vals) + " |")
-    return lines + ["", "_Bold: best per column within each probe._", ""]
+    cols, lines = _cols(ent), []
+    for title, sub, best in _boards(ent):
+        lines += [f"## {title}", "", "| Probe | Model | Preprocessing | "
+                  + " | ".join(f"{ds} {TASK_TITLE[t]} {_mlabel(t, key)}" for ds, t, key in cols) + " |",
+                  "|---|---|---|" + "---|" * len(cols)]
+        for probe, label in PROBES:
+            for k in _probe_keys(sub, probe):
+                _, m, prep = k
+                name = m + (" †" if meta.get(m, {}).get("note") else "")
+                vals = []
+                for c in cols:
+                    mu, txt = sub[k].get(c, (None, "-"))
+                    vals.append(f"**{txt}**" if mu is not None and mu == best.get((probe,) + c) else txt)
+                lines.append(f"| {label.split()[0]} | {name} | {prep} | " + " | ".join(vals) + " |")
+        lines += ["", "_Bold: best per column within each probe._", ""]
+    return lines
 
 
 def notes_md(meta):
@@ -1019,7 +1047,7 @@ def models_md(meta, present):
 def tables_html(ent, meta, present):
     import html as _h
     e = _h.escape
-    cols, best = _cols(ent), _best(ent)
+    cols, boards = _cols(ent), list(_boards(ent))
     ncol = 2 + len(cols)
     span = lambda pred: sum(1 for c in cols if pred(c))
     ds_hdr = [ds for ds in DATASETS if span(lambda c: c[0] == ds)]
@@ -1027,7 +1055,7 @@ def tables_html(ent, meta, present):
     out = ["<h2 id=\"scores\">All scores</h2>",
            "<p class=\"sub\">Held out test, mean ± std over 5 seeds. Rows are grouped by probe; "
            "click a column to sort within each probe, click again to reverse. Bold marks the best "
-           "value per column within a probe. There is no single overall score.</p>",
+           "value per column within a probe and leaderboard. There is no single overall score.</p>",
            "<div class=\"scroll\"><table id=\"lb\"><thead><tr>"
            "<th rowspan=\"3\" data-col=\"0\" data-dir=\"1\">Model <span class=\"arr\">&#8645;</span></th>"
            "<th rowspan=\"3\" data-col=\"1\" data-dir=\"1\">Preprocessing <span class=\"arr\">&#8645;</span></th>"
@@ -1040,11 +1068,11 @@ def tables_html(ent, meta, present):
                      f"{e(_mlabel(t, key))} <span class=\"arr\">&#8645;</span></th>"
                      for k, (ds, t, key) in enumerate(cols, 2)) + "</tr></thead>"]
     for probe, label in PROBES:
-        keys = _probe_keys(ent, probe)
+        keys = [(k, title == "Whole head", best) for title, sub, best in boards for k in _probe_keys(sub, probe)]
         if not keys:
             continue
         out.append(f"<tbody data-probe=\"{e(probe)}\"><tr class=\"grp\"><th colspan=\"{ncol}\">{e(label)}</th></tr>")
-        for k in keys:
+        for k, whole, best in keys:
             _, m, prep = k
             name = e(m) + (" &dagger;" if meta.get(m, {}).get("note") else "")
             tds = []
@@ -1053,7 +1081,7 @@ def tables_html(ent, meta, present):
                 key = "" if mu is None else repr(mu)
                 cls = ' class="best"' if mu is not None and mu == best.get((probe,) + c) else ""
                 tds.append(f"<td data-v=\"{key}\"{cls}>{e(txt)}</td>")
-            out.append(f"<tr data-prep=\"{e(prep)}\" data-modes=\"{' '.join(_modes(m, prep))}\"><td data-v=\"{e(m.lower())}\">{name}</td>"
+            out.append(f"<tr data-prep=\"{e(prep)}\" data-modes=\"{' '.join(v for v in _modes(m, prep) if (v == 'whole') == whole)}\"><td data-v=\"{e(m.lower())}\">{name}</td>"
                        f"<td data-v=\"{e(prep)}\">{e(prep)}</td>{''.join(tds)}</tr>")
         out.append("</tbody>")
     out.append("</table></div>")
@@ -1131,7 +1159,7 @@ def main():
         fig_ok = False
 
     meta = load_meta()
-    present = {m for (m, _ds) in table}
+    present = {r["model"] for r in rows}
     ent = build_entries(rows, meta)
     try:
         make_interactive(itable, os.path.join(REPO, "site", "index.html"),
@@ -1145,7 +1173,7 @@ def main():
 
     lines = [
         "# BrainFMBench Leaderboard", "",
-        "Downstream probing of frozen features with a linear and a RandomForest probe, held out test. The static figure shows the linear probe on each model's own preprocessing; the interactive site switches probe and preprocessing.",
+        "Downstream probing of frozen features with a linear and a RandomForest probe, held out test. The static figures show the linear probe on the skull stripped leaderboard, each model on its own preprocessing; the interactive site switches leaderboard, probe and preprocessing.",
         "Classification reports balanced accuracy and AUC; regression reports MAE and R². Arrows mark the better direction.", "",
     ]
     if os.path.isfile(os.path.join(REPO, "figures", "leaderboard_overview.png")):

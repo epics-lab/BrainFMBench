@@ -55,7 +55,7 @@ RBC_CITE = ("Shafiei, G. et al. Reproducible Brain Charts: An open data resource
 TASK_NAME = {t: n for t, n, _ in L.OV_TASKS}
 IS_CLS = {t: c for t, _, c in L.OV_TASKS}
 PREP_CHIP = {"turboprep": ("rigid", ""), "turboprep-affine": ("affine", "affine"), "cat12": ("CAT12", "cat12"),
-             "freesurfer": ("FreeSurfer", "freesurfer"), "raw": ("raw", "raw")}
+             "freesurfer": ("FreeSurfer", "freesurfer"), "raw": ("own pipeline", "raw"), L.WHOLE: ("whole head", "raw")}
 
 
 def chip(prep):
@@ -85,7 +85,7 @@ def load_models():
         if not os.path.isfile(os.path.join(os.path.dirname(y), "results.json")):
             continue
         e = out.setdefault(name, {"folders": {}, "metas": {}})
-        prep = meta.get("preprocessing", "turboprep")
+        prep = L.prep_of(meta)
         e["folders"][prep] = folder
         e["metas"][prep] = meta
     return out
@@ -96,12 +96,13 @@ def native_prep(m, preps):
 
 
 def build_tables(rows):
-    """(probe, ds, task) -> {model: (mean, std)} on each model's own preprocessing, plus the same for every prep."""
+    """(probe, ds, task) -> {model: (mean, std)} on each model's own preprocessing for the skull stripped and for the
+    whole head leaderboard, plus the same for every prep."""
     itable = {}
     for r in rows:
         itable.setdefault((r.get("probe", "rf"), r["model"], r.get("preprocessing", "turboprep"), r["dataset"]), {})[r["task"]] = r
     L._set_native(itable)
-    native, allprep = {}, {}
+    native, whole, allprep = {}, {}, {}
     for (probe, m, prep, ds), tasks in itable.items():
         for t, r in tasks.items():
             if t not in IS_CLS:
@@ -111,9 +112,10 @@ def build_tables(rows):
                 continue
             v = (r[key + "_mean"], r.get(key + "_std") or 0.0)
             allprep.setdefault((probe, ds, t, prep), {})[m] = v
-            if L._in_view(m, prep, "native"):
-                native.setdefault((probe, ds, t), {})[m] = v
-    return native, allprep
+            for view, table in (("native", native), ("whole", whole)):
+                if L._in_view(m, prep, view):
+                    table.setdefault((probe, ds, t), {})[m] = v
+    return native, whole, allprep
 
 
 def gain(ds, t, v):
@@ -195,7 +197,7 @@ def _tex(s):
     return s
 
 
-def latex_table(native, probe, highlight=None):
+def latex_table(native, probe, highlight=None, board="skull stripped"):
     """booktabs table: every model on sex, age and BMI in all five cohorts; the highlighted model goes last, as in a paper"""
     plabel = {"linear": "linear probe", "rf": "random forest probe"}[probe]
     order = overall_order(native, probe)
@@ -229,7 +231,7 @@ def latex_table(native, probe, highlight=None):
            "% Needs \\usepackage{booktabs} and \\usepackage{graphicx}",
            "\\begin{table*}[t]", "\\centering",
            f"\\caption{{Comparison on BrainFMBench~\\cite{{encin2026comparative}}, {plabel} on frozen features. "
-           "Held out test mean over 5 seeds, each model on its own preprocessing. "
+           f"Held out test mean over 5 seeds, {board} input, each model on its own preprocessing. "
            "Sex: balanced accuracy ($\\uparrow$); age: mean absolute error in years ($\\downarrow$); "
            "BMI: mean absolute error ($\\downarrow$). Best in bold, second underlined. "
            f"Results as of {today.strftime('%B %-d, %Y')}."
@@ -258,15 +260,15 @@ def bibtex():
     return m.group(1).strip() if m else ""
 
 
-def paper_section(name, slug, native):
+def paper_section(name, slug, native, board="skull stripped"):
     """name None gives the table of every model in leaderboard order, for the leaderboard page"""
-    intro = (f"A ready to paste LaTeX table comparing {name} with every model on BrainFMBench, with {name} in the last row. " if name else
-             "A ready to paste LaTeX table of every model on BrainFMBench, in leaderboard order. "
+    intro = (f"A ready to paste LaTeX table comparing {name} with every model on the {board} leaderboard, with {name} in the last row. " if name else
+             "A ready to paste LaTeX table of every model on the skull stripped leaderboard, in leaderboard order. "
              "Each model page has a version with that model in the last row. ")
     lines = ["## Use in your paper", "",
              intro + "It needs `booktabs` and `graphicx`. Numbers are a snapshot of today's leaderboard; please cite BrainFMBench when you use them.", ""]
     for probe, plabel in (("linear", "Linear probe"), ("rf", "Random forest")):
-        tex = latex_table(native, probe, highlight=name)
+        tex = latex_table(native, probe, highlight=name, board=board)
         write(f"assets/tables/{slug}_{probe}.tex", tex)
         lines += [f'=== "{plabel}"', "", "    ```latex"] + ["    " + ln for ln in tex.rstrip().splitlines()] + ["    ```", "",
                   f"    [:material-download: Download {slug}_{probe}.tex](../assets/tables/{slug}_{probe}.tex){{ .md-button download }}", ""]
@@ -283,9 +285,12 @@ def badge_section(slug):
 
 
 # ---------------------------------------------------------------- pages
-def page_model(name, e, native, allprep):
+def page_model(name, e, native, whole, allprep):
     preps = list(e["folders"])
     nat = native_prep(name, preps)
+    # an entry that exists only on the whole head is ranked on that leaderboard
+    board = "whole head" if nat == L.WHOLE else "skull stripped"
+    native = whole if nat == L.WHOLE else native
     meta = e["metas"][nat]
     folder = e["folders"][nat]
     links = " ".join(f"[{lab}]({url}){{ .md-button }}" for lab, url in L._links(meta))
@@ -307,7 +312,8 @@ def page_model(name, e, native, allprep):
     lines += ["| | |", "|---|---|"] + [f"| **{k}** | {v} |" for k, v in facts if v not in (None, "", [])] + [""]
 
     lines += ["## Results", "",
-              f"Held out test, mean ± std over 5 seeds, on this model's own preprocessing. Rank is among all models on their own preprocessing. "
+              f"Held out test, mean ± std over 5 seeds, on this model's own preprocessing. Rank is on the "
+              f"[{board} leaderboard]({SITE}{'#whole-head' if nat == L.WHOLE else ''}), see [Two leaderboards](../protocol.md#two-leaderboards). "
               f"Rows marked *near chance* do not count toward the [ranking](../protocol.md#ranking). Compare every model on the [interactive leaderboard]({SITE}).", ""]
     for probe, plabel in (("linear", "Linear probe"), ("rf", "Random forest")):
         lines += [f'=== "{plabel}"', "", "    | Dataset | Task | Score | Rank |", "    |---|---|---|---|"]
@@ -322,12 +328,14 @@ def page_model(name, e, native, allprep):
                 lines.append(f"    | {ds} | {tname} | {score} | {rank} |")
         lines.append("")
 
-    other = [p for p in preps if p != nat and p in ("turboprep", "turboprep-affine")]
-    if other:
-        o = other[0]
-        lines += ["## Registration sensitivity", "",
-                  f"The same model on {PREP_CHIP[o][0]} instead of {PREP_CHIP[nat][0]} registration, linear probe.", "",
-                  f"| Dataset | Task | {PREP_CHIP[nat][0]} | {PREP_CHIP[o][0]} |", "|---|---|---|---|"]
+    for o in [p for p in preps if p != nat and p in L.TURBO + (L.WHOLE,)]:
+        here, there = PREP_CHIP[nat][0], PREP_CHIP[o][0]
+        if o == L.WHOLE:
+            here = "skull stripped"
+            lines += ["## Skull stripped against whole head", "", "The same model on both inputs, linear probe.", ""]
+        else:
+            lines += ["## Registration sensitivity", "", f"The same model on {there} instead of {here} registration, linear probe.", ""]
+        lines += [f"| Dataset | Task | {here} | {there} |", "|---|---|---|---|"]
         for ds in L.DATASETS:
             for t, tname, _ in L.OV_TASKS[:3]:
                 a = allprep.get(("linear", ds, t, nat), {}).get(name)
@@ -337,7 +345,7 @@ def page_model(name, e, native, allprep):
         lines.append("")
     if not name.startswith("FS "):
         lines += badge_section(folder)
-    lines += paper_section(name, folder, native)
+    lines += paper_section(name, folder, native, board)
     return "\n".join(lines)
 
 
@@ -414,7 +422,7 @@ def map_section(models, root="../", models_dir=""):
 def page_models_index(models, native):
     lines = ["# Models", "",
              "Every model on the leaderboard, run as a frozen encoder on the same subjects. "
-             "Cards list each model's own preprocessing and its best linear probe rank on a task with real signal.", ""]
+             "Cards list each model's own preprocessing and its best linear probe rank on the skull stripped leaderboard, on a task with real signal.", ""]
     lines += map_section(models)
     lines += ["## All models", "", '<div class="grid cards" markdown>', ""]
     for name in sorted(models, key=lambda n: (n.startswith("FS "), n.lower())):
@@ -461,7 +469,7 @@ def page_dataset(ds, info, native, img_rel):
             extra = f", {info['left']} left handed" if t == "handedness" else ""
             lines.append(f"| {tname} | {info['cov'][t]:,}{extra} |")
     lines += ["", "Inputs: rigid and affine turboprep, CAT12 and raw T1w, plus FreeSurfer features from the Reproducible Brain Charts outputs.", "",
-              "## Top models", "", "Linear probe, held out test, each model on its own preprocessing. Only tasks where some model is clearly above chance.", "",
+              "## Top models", "", "Linear probe, held out test, skull stripped input, each model on its own preprocessing. Only tasks where some model is clearly above chance.", "",
               "| Task | 1st | 2nd | 3rd |", "|---|---|---|---|"]
     any_sig = False
     for t, tname, _ in L.OV_TASKS:
@@ -509,10 +517,10 @@ def page_results(native):
              f"[Open the interactive leaderboard :material-open-in-new:]({SITE}){{ .md-button .md-button--primary }} "
              "[Full tables :material-table:](https://github.com/epics-lab/BrainFMBench/blob/main/LEADERBOARD.md){ .md-button }", "",
              "## Overview", "",
-             "Linear probe, held out test, every model on its own preprocessing. Color is the improvement over chance relative to the best model in the row; "
+             "Linear probe, held out test, skull stripped input, every model on its own preprocessing. Color is the improvement over chance relative to the best model in the row; "
              "pale rows are near chance. Columns are ordered automatically, see [Ranking](../protocol.md#ranking).", "",
              "![Overview heatmap](../assets/fig/leaderboard_overview.png){ .bfb-fig }", "",
-             "## Top three per task", "", "Linear probe, tasks where some model is clearly above chance.", "",
+             "## Top three per task", "", "Linear probe, skull stripped input, tasks where some model is clearly above chance.", "",
              "| Dataset | Task | 1st | 2nd | 3rd |", "|---|---|---|---|---|"]
     for ds in L.DATASETS:
         for t, tname, _ in L.OV_TASKS:
@@ -584,7 +592,7 @@ def main():
         if os.path.isfile(os.path.join(REPO, "figures", f)):
             shutil.copy(os.path.join(REPO, "figures", f), os.path.join(OUT, "assets", "fig", f))
 
-    native, allprep = build_tables(L.load_rows())
+    native, whole, allprep = build_tables(L.load_rows())
     models = load_models()
     for name, e in models.items():
         e["slug"] = e["folders"][native_prep(name, list(e["folders"]))]
@@ -595,7 +603,7 @@ def main():
     write("voxelqc.md", page_voxelqc())
     write("models/index.md", page_models_index(models, native))
     for name, e in models.items():
-        write(f"models/{e['slug']}.md", page_model(name, e, native, allprep))
+        write(f"models/{e['slug']}.md", page_model(name, e, native, whole, allprep))
     write("datasets/index.md", page_datasets_index(infos))
     for ds, info in infos.items():
         age_plot(ds, info["ages"], os.path.join(OUT, "assets", "fig", f"age_{ds}.png"))

@@ -5,6 +5,7 @@
   var sortKey = null;
 
   function pick(name) { return form.elements[name].value; }
+  function view() { return pick('board') === 'whole' ? 'whole' : $('swap').checked ? 'alt' : 'native'; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function color(s) {
     var r = RAMP[root.dataset.theme], k = s < 0.5 ? 0 : 1, f = s < 0.5 ? s * 2 : s * 2 - 1;
@@ -13,8 +14,8 @@
   function plain(metric) { return metric.replace('bal acc', 'balanced accuracy').replace(' ↑', ', higher is better').replace(' ↓', ', lower is better'); }
 
   function drawTable() {
-    var view = $('swap').checked ? 'alt' : 'native', by = pick('group'), all = $('all').checked;
-    var d = BFB[pick('probe') + '|' + view + '|' + pick('metric')];
+    var by = pick('group'), all = $('all').checked, d = BFB[pick('probe') + '|' + view() + '|' + pick('metric')];
+    $('swap').disabled = view() === 'whole';
     var cols = d.cols.filter(function (c) { return all || c.sig; }), groups = [], hidden = d.cols.length - cols.length;
     cols.forEach(function (c) {
       var g = groups.find(function (x) { return x.id === c[by]; });
@@ -47,22 +48,22 @@
             (c.s[i] === null ? '' : ' style="background:' + color(c.s[i]) + '"') + '>' + (c.txt[i] || '') + '</span></td>';
         }).join('') + '</tr>';
     }).join('') + '</tbody>';
-    $('state').textContent = (hidden ? hidden + ' of ' + d.cols.length + ' columns are hidden because no model is clearly above chance on them. ' : '') +
+    $('state').textContent = (view() === 'whole' ? 'These entries also see tissue outside the brain, so their scores are not comparable with the skull stripped leaderboard. ' : '') + (hidden ? hidden + ' of ' + d.cols.length + ' columns are hidden because no model is clearly above chance on them. ' : '') +
       (by_ ? 'Sorted by ' + by_.ds + ' ' + by_.task + '. Select the column again to go back to the average order.' : 'Models are listed by their average over the tasks above chance.');
   }
 
   function drawRest() {
-    var probe = pick('probe'), view = $('swap').checked ? 'alt' : 'native';
+    var probe = pick('probe'), v = view();
     document.querySelectorAll('#lb tbody').forEach(function (tb) {
       var any = false;
       Array.from(tb.rows).forEach(function (r) {
         if (r.classList.contains('grp')) return;
-        var on = tb.dataset.probe === probe && r.dataset.modes.split(' ').indexOf(view) >= 0;
+        var on = tb.dataset.probe === probe && r.dataset.modes.split(' ').indexOf(v) >= 0;
         r.style.display = on ? '' : 'none'; any = any || on;
       });
       tb.style.display = any ? '' : 'none';
     });
-    if (fig) drawPlot(probe, view);
+    if (fig) drawPlot(probe, v);
   }
 
   function drawPlot(probe, view) {
@@ -126,7 +127,7 @@
   heat.addEventListener('mouseleave', function () { tip.hidden = true; });
   form.addEventListener('change', function (e) {
     drawTable();
-    if (e.target.name === 'probe' || e.target.id === 'swap') drawRest();
+    if (e.target.name === 'probe' || e.target.name === 'board' || e.target.id === 'swap') drawRest();
   });
   $('theme').addEventListener('click', function () {
     var dark = root.dataset.theme !== 'dark';
@@ -137,6 +138,7 @@
     } catch (e) {}
     drawTable();
   });
+  if (location.hash === '#whole-head') form.elements.board.value = 'whole';
   drawTable();
   document.addEventListener('DOMContentLoaded', function () {
     gd = $('lbplot'); fig = JSON.parse($('plotdata').textContent);

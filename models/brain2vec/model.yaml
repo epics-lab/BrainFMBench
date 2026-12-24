@@ -10,6 +10,7 @@ authors:
 submitted_by: Spiros Maggioros
 description: A Self-Supervised 3D Foundation Model for Structural Brain MRI
 preprocessing: raw
+skull_stripped: true
 embedding_dim: 768
 cluster_only: true
 weights_prestaged: true
