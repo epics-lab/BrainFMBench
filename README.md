@@ -155,8 +155,8 @@ For each model / dataset / task, at the full training size:
   by inner 5 fold CV on the training data)
 - Classification reports balanced accuracy and AUC; regression reports MAE and R²
 
-Dependencies are pinned (scikit-learn 1.7.1, numpy 2.4.2, pandas 2.2.3) so the
-leaderboard is reproducible run to run.
+Dependencies are pinned (scikit-learn 1.7.1, numpy 2.4.2, pandas 2.2.3), so a rerun gives
+the same scores. A few linear probe scores on classification can move by a few thousandths.
 
 ## Citation
 

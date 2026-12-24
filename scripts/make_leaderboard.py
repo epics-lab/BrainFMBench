@@ -1145,7 +1145,7 @@ def main():
 
     lines = [
         "# BrainFMBench Leaderboard", "",
-        "Downstream probing of frozen features with a linear and a RandomForest probe, held out test. The static figure shows the linear probe on rigid turboprep; the interactive site switches probe and preprocessing.",
+        "Downstream probing of frozen features with a linear and a RandomForest probe, held out test. The static figure shows the linear probe on each model's own preprocessing; the interactive site switches probe and preprocessing.",
         "Classification reports balanced accuracy and AUC; regression reports MAE and R². Arrows mark the better direction.", "",
     ]
     if os.path.isfile(os.path.join(REPO, "figures", "leaderboard_overview.png")):

@@ -34,7 +34,7 @@ DATASETS = {
     "NKI": dict(full="Rockland Sample", rbc="NKI",
                 cite="Nooner, K. B. et al. The NKI-Rockland Sample: a model for accelerating the pace of discovery science in psychiatry. *Front. Neurosci.* 6, 152 (2012).",
                 doi="https://doi.org/10.3389/fnins.2012.00152",
-                note="The only cohort here with adults. Mental health scores exist for 139 children only."),
+                note="The only cohort here with people over 25. Mental health scores exist for 139 children only."),
     "HBN": dict(full="Healthy Brain Network", rbc="HBN",
                 cite="Alexander, L. M. et al. An open resource for transdiagnostic research in pediatric mental health and learning disorders. *Sci. Data* 4, 170181 (2017).",
                 doi="https://doi.org/10.1038/sdata.2017.181", note=""),
