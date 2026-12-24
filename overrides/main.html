@@ -16,9 +16,9 @@
   <meta property="og:title" content="{{ title }}">
   <meta property="og:description" content="{{ page.meta.description or config.site_description }}">
   <meta property="og:url" content="{{ page.canonical_url }}">
-  <meta property="og:image" content="{{ config.site_url }}assets/social.png">
+  <meta property="og:image" content="{{ config.site_url }}assets/social.png?v=2">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="{{ config.site_url }}assets/social.png">
+  <meta name="twitter:image" content="{{ config.site_url }}assets/social.png?v=2">
   {% if page.is_homepage and config.extra.jsonld %}
   <script type="application/ld+json">{{ config.extra.jsonld }}</script>
   {% endif %}

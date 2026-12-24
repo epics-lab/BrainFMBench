@@ -169,29 +169,6 @@ def age_plot(ds, ages, path):
     plt.close(fig)
 
 
-def social_card(src, out, line):
-    """1200x630 link preview: title band over the top of the overview heatmap"""
-    from PIL import Image, ImageDraw, ImageFont
-    import matplotlib.font_manager as fm
-    if not os.path.isfile(src):
-        return
-    im = Image.open(src).convert("RGB")
-    W, H = im.size
-    heat = im.crop((0, int(H * 0.038), W, int(H * 0.25)))
-    card = Image.new("RGB", (1200, 630), "#1f4e3d")
-    d = ImageDraw.Draw(card)
-    bold = fm.findfont(fm.FontProperties(family="DejaVu Sans", weight="bold"))
-    reg = fm.findfont(fm.FontProperties(family="DejaVu Sans"))
-    d.text((56, 44), "BrainFMBench", font=ImageFont.truetype(bold, 64), fill="white")
-    d.text((58, 124), "Living benchmark of brain MRI foundation models", font=ImageFont.truetype(reg, 30), fill="#bfd9cf")
-    d.text((58, 170), line, font=ImageFont.truetype(reg, 24), fill="#f2c14e")
-    panel = Image.new("RGB", (1200, 400), "white")
-    h = min(400, int(heat.height * 1160 / heat.width))
-    panel.paste(heat.resize((1160, h), Image.LANCZOS), (20, (400 - h) // 2))
-    card.paste(panel, (0, 230))
-    card.save(out, optimize=True)
-
-
 # ---------------------------------------------------------------- paper tables
 TABLE_TASKS = [("sex", "Sex"), ("age", "Age"), ("bmi", "BMI")]
 
@@ -632,10 +609,6 @@ def main():
     cl = open(os.path.join(REPO, "CHANGELOG.md")).read().replace("# Changelog", "# Releases", 1)
     cl = cl.replace("(.github/CONTRIBUTING.md#versioning)", "(protocol.md#versioning)")
     write("releases.md", cl)
-
-    n_fm = sum(1 for m in models if not m.startswith("FS "))
-    social_card(os.path.join(REPO, "figures", "leaderboard_overview.png"), os.path.join(OUT, "assets", "social.png"),
-                f"{n_fm} foundation models · {len(infos)} open cohorts · {sum(i['n'] for i in infos.values()):,} subjects · {len(L.OV_TASKS)} tasks")
 
     cfg = open(os.path.join(REPO, "mkdocs.yml")).read()
     cfg = cfg.replace("\nextra:\n", "\nextra:\n  jsonld: " + json.dumps(L.jsonld(datetime.date.today().isoformat())) + "\n", 1)

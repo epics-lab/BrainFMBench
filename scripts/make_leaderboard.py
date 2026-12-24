@@ -499,7 +499,7 @@ def _map_block():
                       f"**[Interactive map]({DOCS_URL})** with links to every model page.", "",
                       "<!-- MAP:END -->"])
 
-SOCIAL_IMAGE = "https://www.epics-lab.ca/BrainFMBench/docs/assets/social.png"
+SOCIAL_IMAGE = "https://www.epics-lab.ca/BrainFMBench/docs/assets/social.png?v=2"
 
 
 def jsonld(date_modified):
