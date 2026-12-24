@@ -2,12 +2,14 @@
 
 BrainDINO is a ViT-B/16 in the DINOv3 format, continued-pretrained from DINOv3 on
 2D axial brain MRI slices (https://github.com/mclwu22/BrainDINO). Loading and the
-subject embedding follow the README the authors shared with the weights
-(braindino_vitb16.pth, MD5 9bcc5332eb9357ec9ef5181f2f21f7a7):
+subject embedding follow the authors' README, and the authors reviewed this script
+(https://github.com/epics-lab/BrainFMBench/pull/125). Weights: braindino_vitb16.pth,
+MD5 9bcc5332eb9357ec9ef5181f2f21f7a7.
 
   1. skull-stripped volume, no registration or bias correction needed
-  2. clip to the 1st and 99th percentiles of the nonzero voxels, then z-score
-     with the mean and SD of the nonzero voxels
+  2. clip the volume to the 1st and 99th percentiles of the nonzero voxels, then
+     z-score it; after clipping the background sits at the 1st percentile and counts
+     in the mean and SD, as in every result of the BrainDINO paper
   3. third voxel axis as the axial axis, resample to 128 slices (trilinear),
      resize each slice to 224 x 224 (bilinear)
   4. repeat to 3 channels, take x_norm_clstoken per slice (bfloat16 autocast on GPU)

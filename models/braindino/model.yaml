@@ -7,18 +7,21 @@ preprocessing: turboprep-affine
 preprocessing_label: "turboprep with affine registration to MNI 1 mm"
 embedding_dim: 768
 architecture: ViT-B/16 in the DINOv3 format, 4 storage tokens; each volume resampled to 128 axial slices of 224x224, CLS token per slice averaged over slices
+citation: >-
+  Wu, Y., et al. BrainDINO: A Brain MRI Foundation Model for Generalizable Clinical
+  Representation Learning. arXiv:2604.27277 (2026).
+paper: https://arxiv.org/abs/2604.27277
+model_card: https://huggingface.co/mcl0222/BrainDINO
 code: https://github.com/mclwu22/BrainDINO
-weights: provided by the authors in https://github.com/mclwu22/BrainDINO/issues/2
+weights: https://huggingface.co/mcl0222/BrainDINO
 cluster_only: true
-weights_prestaged: true
 gpus: 1
 cpus: 4
 walltime: "12:00:00"
 note: >-
-  Feature extraction follows the authors' README: skull-stripped input, 1st to 99th percentile
-  clipping and z-scoring on brain voxels, mean CLS token over 128 axial slices. The authors
-  recommend no registration; turboprep-affine is used because it is the skull-stripped input
-  available for every dataset.
+  Extraction script reviewed by the BrainDINO authors. The paper used the skull-stripped images
+  released by each dataset; the authors consider turboprep-affine acceptable. The weights are
+  derived from DINOv3 and released under the DINOv3 License.
 datasets:
   - NKI
   - HBN

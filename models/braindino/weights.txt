@@ -1,2 +1,2 @@
-# braindino_vitb16.pth (MD5 9bcc5332eb9357ec9ef5181f2f21f7a7), shared by the authors in https://github.com/mclwu22/BrainDINO/issues/2
-# Google Drive link, not a direct download, so it is staged on the cluster by the maintainers.
+# MD5 9bcc5332eb9357ec9ef5181f2f21f7a7, DINOv3 License
+https://huggingface.co/mcl0222/BrainDINO/resolve/main/braindino_vitb16.pth

@@ -93,3 +93,11 @@
   institutions:
     - {name: University of Michigan, city: "Ann Arbor, USA", lat: 42.2837, lon: -83.7290}
     - {name: University of Cologne, city: "Cologne, Germany", lat: 50.9252, lon: 6.9193}
+
+- models: [BrainDINO]
+  source: https://arxiv.org/abs/2604.27277
+  institutions:
+    - {name: Emory University, city: "Atlanta, USA", lat: 33.7925, lon: -84.3240}
+    - {name: University of Chicago, city: "Chicago, USA", lat: 41.7886, lon: -87.5987}
+    - {name: Georgia Institute of Technology, city: "Atlanta, USA", lat: 33.7756, lon: -84.3963}
+    - {name: Memorial Sloan Kettering Cancer Center, city: "New York, USA", lat: 40.7642, lon: -73.9566}
