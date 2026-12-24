@@ -4,6 +4,7 @@ BrainFMBench follows the release policy in [CONTRIBUTING.md](.github/CONTRIBUTIN
 
 ## Unreleased
 
+- Docs: every model page has an "Evaluated on BrainFMBench" badge that model authors can add to their README. It shows no score or rank
 - AnatCL (Global) and AnatCL (Local): the five fold checkpoints are scored as five separate encoders, one probe each, and the reported metrics are the mean over folds, as specified by the AnatCL authors (EIDOSLAB/AnatCL#1). Previously the fold embeddings were averaged, so both models' numbers change. Models can declare `folds` in model.yaml for this
 - CCNP labels rebuilt from the corrected Reproducible Brain Charts participants table (ReproBrainChart/CCNP_BIDS#3); sex, age and BMI change for most subjects, so every model's CCNP numbers for those tasks change (#88, #123)
 - Scoring: a label file change rescores only the datasets whose labels changed

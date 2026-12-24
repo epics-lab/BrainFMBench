@@ -167,7 +167,8 @@ datasets, and rebuilt only when `requirements.txt` changes.
    inside an environment built from it.
 2. A maintainer reviews and merges.
 3. On merge, extraction runs on the cluster; the resulting features are scored
-   and the leaderboard updates automatically.
+   and the leaderboard updates automatically. Your model page has an optional
+   "Evaluated on BrainFMBench" badge for your README.
 4. Join our [Discord](https://discord.gg/zgMEYc7bKa): your model gets its own channel and an
    author role, so the community can discuss your results with you.
 

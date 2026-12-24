@@ -297,6 +297,14 @@ def paper_section(name, slug, native):
     return lines
 
 
+def badge_section(slug):
+    """README badge linking to the model's page; carries no score or rank"""
+    md = (f"[![Evaluated on BrainFMBench](https://img.shields.io/badge/evaluated_on-BrainFMBench-2e8b57)]"
+          f"({SITE}docs/models/{slug}/)")
+    return ["## Badge", "", "For the model's README or model card. It links to this page.", "", md, "",
+            "```markdown", md, "```", ""]
+
+
 # ---------------------------------------------------------------- pages
 def page_model(name, e, native, allprep):
     preps = list(e["folders"])
@@ -350,6 +358,8 @@ def page_model(name, e, native, allprep):
                 if a and b:
                     lines.append(f"| {ds} | {tname} | {fmt(t, a)} | {fmt(t, b)} |")
         lines.append("")
+    if not name.startswith("FS "):
+        lines += badge_section(folder)
     lines += paper_section(name, folder, native)
     return "\n".join(lines)
 

@@ -49,7 +49,7 @@ Your model runs as a frozen encoder on our cluster, on every subject, and shows 
 
 5.  **Open the pull request**
 
-    Validation runs `extract.py` on a synthetic volume. A maintainer reviews, merges, and extraction starts on the cluster. Results usually appear within a day.
+    Validation runs `extract.py` on a synthetic volume. A maintainer reviews, merges, and extraction starts on the cluster. Results usually appear within a day, and your model page has a badge you can add to your README.
 
 ## A real example
 
