@@ -61,8 +61,7 @@ class ClusterSSH:
             raise RuntimeError(f"scp down failed: {remote_path} -> {local_path}\n{p.stderr}")
 
     def squeue_job_names(self, user="arelbaha"):
-        """Return the set of job NAMES currently queued/running for the user."""
-        rc, out, _ = self.run(f"squeue -u {user} -h -o %j", check=False)
-        if rc != 0:
-            return set()
+        """Return the set of job NAMES currently queued/running for the user. Raises when the cluster
+        does not answer, so an unreachable cluster is never read as an empty queue."""
+        _, out, _ = self.run(f"squeue -u {user} -h -o %j")
         return {line.strip() for line in out.splitlines() if line.strip()}

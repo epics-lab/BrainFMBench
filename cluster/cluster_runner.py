@@ -198,8 +198,7 @@ def main():
     if dry:
         print('*** DRY RUN: no sbatch / scp will happen ***')
     ssh = ClusterSSH()
-    queued = ssh.squeue_job_names(CLUSTER_USER)
-    print(f"jobs in queue: {sorted(queued) or 'none'}")
+    queued = None  # asked only when features are missing, so a closed cluster matters only then
 
     model_dirs = sorted(d for d in
                         (os.path.join(REPO, "models", x) for x in os.listdir(os.path.join(REPO, "models")))
@@ -217,6 +216,9 @@ def main():
             if features_present_in_repo(md, dataset):
                 print(f"  {dataset}: features already in repo -> nothing to do")
                 continue
+            if queued is None:
+                queued = ssh.squeue_job_names(CLUSTER_USER)
+                print(f"jobs in queue: {sorted(queued) or 'none'}")
             jn = job_name(sub["slug"], dataset)
             done_flag = f"{CLUSTER_STAGING}/{sub['slug']}/{dataset}/{dataset}.done"
             if ssh.exists(done_flag):
