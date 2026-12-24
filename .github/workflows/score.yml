@@ -180,7 +180,7 @@ jobs:
       - if: needs.score.result != 'skipped'
         run: python scripts/merge_results.py parts
 
-      - run: python scripts/make_leaderboard.py
+      - run: python scripts/make_leaderboard.py && test -s site/index.html
 
       - name: Build archived versions from release tags
         run: |

@@ -31,7 +31,9 @@ def main():
     for p in glob.glob(os.path.join(sys.argv[1], "part__*", "*", "results.*.json")):
         model = os.path.basename(os.path.dirname(p))
         _, ds, task, probe, _ = os.path.basename(p).split(".")
-        parts[(model, ds, task, probe)] = json.load(open(p))
+        rows = json.load(open(p))
+        if rows:  # an empty part means scoring crashed, so the previous rows stay
+            parts[(model, ds, task, probe)] = rows
 
     for model in sorted({m for m, _, _, _ in parts}):
         meta = yaml.safe_load(open(os.path.join(REPO, "models", model, "model.yaml")))
