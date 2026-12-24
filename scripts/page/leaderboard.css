@@ -80,6 +80,7 @@ details p { margin:8px 0; }
 h2 { margin:56px 0 6px; font-size:26px; letter-spacing:-.01em; }
 .sub { color:var(--soft); font-size:15px; max-width:52rem; margin:0 0 14px; }
 .plot { padding:8px; background:#fff; color:#1d2a24; }   /* stays light: some model colors are too dark for a dark panel */
+#plotwait { margin:24px; color:#55635b; }
 [data-theme="dark"] .plot { background:#f3f7f5; }
 .plot > div { min-width:1120px; }
 #lb, .plain { border-collapse:separate; border-spacing:0; font-size:13px; font-variant-numeric:tabular-nums; }

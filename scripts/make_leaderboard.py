@@ -875,8 +875,8 @@ def make_interactive(itable, out_html, extra_html=""):
         shutil.copyfile(os.path.join(REPO, "docs", "assets", f_), os.path.join(os.path.dirname(out_html), f_))
     import datetime
     import html as _h
-    plot = fig.to_html(full_html=False, include_plotlyjs="cdn", div_id="lbplot",
-                       config={"responsive": True, "displaylogo": False})
+    # the page loads plotly.js itself, after the table; take the matching version from plotly's own script tag
+    tag = re.search(r'src="(https://cdn[^"]+)"(?: integrity="([^"]+)")?', go.Figure().to_html(full_html=False, include_plotlyjs="cdn"))
     n_fs = sum(1 for m in order if m.startswith("FS "))
     here = os.path.join(REPO, "scripts", "page")
     read = lambda f_: open(os.path.join(here, f_)).read()
@@ -888,7 +888,8 @@ def make_interactive(itable, out_html, extra_html=""):
         "N_SUBJECTS": f"{sum(_n_subjects(ds) for ds in DATASETS):,}",
         "SWAP": ", ".join(_h.escape(m) for m in swap_models), "SWAP_HIDDEN": "" if "alt" in views else " hidden",
         "DATE": datetime.date.today().strftime("%B %-d, %Y"),
-        "PLOT": plot, "TABLES": extra_html, "DATA": _json.dumps(ov, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+        "PLOT": fig.to_json().replace("</", "<\\/"), "PLOTLY": tag.group(1), "PLOTLY_SRI": tag.group(2) or "",
+        "TABLES": extra_html, "DATA": _json.dumps(ov, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
     }
     page = read("leaderboard.html")
     page = re.sub(r"\{\{(\w+)\}\}", lambda m_: fill[m_.group(1)], page)

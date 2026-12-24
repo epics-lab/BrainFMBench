@@ -85,9 +85,15 @@
     <p>Each model runs on its own preprocessing, shown under its name. The registration switch changes the models we also ran on the other turboprep registration to MNI 1 mm: {{SWAP}}. It also applies to the plots and the full table below.</p>
   </details>
 
+  <div id="tip" role="tooltip" hidden></div>
+  <script>var BFB = {{DATA}}, BFB_DOCS = '{{DOCS}}';</script>
+  <script>
+{{JS}}
+  </script>
+
   <h2 id="spread">Score distributions</h2>
   <p class="sub">Boxes are 5 fold cross validation over 5 seeds, points are the held out test result of each seed. The dotted line is chance, or a baseline that predicts the mean. Select a name in the legend to hide or show a model.</p>
-  <div class="scroll plot">{{PLOT}}</div>
+  <div class="scroll plot"><p id="plotwait">Loading the plots…</p><div id="lbplot" data-src="{{PLOTLY}}" data-integrity="{{PLOTLY_SRI}}"></div></div>
 
 {{TABLES}}
 </main>
@@ -96,10 +102,6 @@
   <!-- version picker -->
   <p>Updated {{DATE}} from the results in the <a href="https://github.com/epics-lab/BrainFMBench">repository</a>. Code is MIT, labels are CC BY-NC-SA 4.0. EPICS Lab, Krembil Centre for Neuroinformatics, CAMH.</p>
 </footer>
-<div id="tip" role="tooltip" hidden></div>
-<script>var BFB = {{DATA}}, BFB_DOCS = '{{DOCS}}';</script>
-<script>
-{{JS}}
-</script>
+<script type="application/json" id="plotdata">{{PLOT}}</script>
 </body>
 </html>

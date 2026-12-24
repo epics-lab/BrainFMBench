@@ -1,8 +1,8 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var root = document.documentElement, form = $('tools'), heat = $('heat'), tip = $('tip'), gd = $('lbplot');
+  var root = document.documentElement, form = $('tools'), heat = $('heat'), tip = $('tip'), gd, fig;
   var RAMP = { light: [[241, 243, 239], [191, 217, 207], [95, 165, 140]], dark: [[26, 40, 33], [42, 87, 70], [74, 149, 123]] };
-  var sortKey = null, rowOf = null;
+  var sortKey = null;
 
   function pick(name) { return form.elements[name].value; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -62,37 +62,48 @@
       });
       tb.style.display = any ? '' : 'none';
     });
-    if (!window.Plotly || !gd || !gd.data) return;
-    var vis = [], legend = [], cats = {}, seen = {};
-    gd.data.forEach(function (t) {
-      var on = t.meta && t.meta.probe === probe && t.meta.modes.indexOf(view) >= 0, ax = (t.xaxis || 'x').replace('x', 'xaxis');
+    if (fig) drawPlot(probe, view);
+  }
+
+  function drawPlot(probe, view) {
+    var traces = [], cats = {}, seen = {}, lay = JSON.parse(JSON.stringify(fig.layout));
+    fig.data.forEach(function (t) {
+      if (!t.meta || t.meta.probe !== probe || t.meta.modes.indexOf(view) < 0) return;
+      var ax = (t.xaxis || 'x').replace('x', 'xaxis'), show = !!t.q1 && !seen[t.name], mk = t.marker || {};
       cats[ax] = cats[ax] || [];
-      if (on && t.q1 && cats[ax].indexOf(t.x[0]) < 0) cats[ax].push(t.x[0]);
-      var show = on && !!t.q1 && !seen[t.name];
+      if (t.q1 && cats[ax].indexOf(t.x[0]) < 0) cats[ax].push(t.x[0]);
       if (show) seen[t.name] = true;
-      vis.push(on); legend.push(show);
+      traces.push(Object.assign({}, t, { visible: true, showlegend: show, marker: Object.assign({}, mk, { size: 4, line: Object.assign({}, mk.line, { width: 0.5 }) }) }));
     });
-    var lay = { 'title.text': '', 'margin.t': 50, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', 'font.color': '#1d2a24', 'font.family': 'Inter, system-ui, sans-serif' };
-    Object.keys(gd.layout).forEach(function (k) { if (!/^[xy]axis/.test(k)) return;
-      lay[k + '.gridcolor'] = '#dfe6e1';
-      if (k[0] === 'x') { lay[k + '.dtick'] = 1; lay[k + '.tickangle'] = 90; lay[k + '.tickfont.size'] = 9; }
+    // taller plots with only the space the model names need between rows
+    var axes = Object.keys(lay).filter(function (k) { return /^[xy]axis/.test(k); }), PLOT = 190, GAP = 150;
+    var top = function (k) { return lay[k].domain[1].toFixed(4); }, ys = axes.filter(function (k) { return k[0] === 'y'; });
+    var tops = ys.map(top).filter(function (v, i, all) { return all.indexOf(v) === i; }).sort(function (x, y) { return y - x; });
+    var H = tops.length * PLOT + (tops.length - 1) * GAP;
+    ys.forEach(function (k) {
+      var y = 1 - tops.indexOf(top(k)) * (PLOT + GAP) / H;
+      lay[k].domain = [Math.max(0, y - PLOT / H), y];
     });
-    Object.keys(cats).forEach(function (ax) { lay[ax + '.categoryarray'] = cats[ax]; });
-    if (!rowOf) {
-      // taller plots with only the space the model names need between rows
-      var tops = {};
-      Object.keys(gd.layout).forEach(function (k) { if (/^yaxis/.test(k)) tops[gd.layout[k].domain[1].toFixed(4)] = 1; });
-      tops = Object.keys(tops).sort(function (a, b) { return b - a; });
-      rowOf = function (k) { return tops.indexOf(gd.layout[k].domain[1].toFixed(4)); };
-      var PLOT = 190, GAP = 150, H = tops.length * PLOT + (tops.length - 1) * GAP, dom = {};
-      Object.keys(gd.layout).forEach(function (k) {
-        if (!/^yaxis/.test(k)) return;
-        var top = 1 - rowOf(k) * (PLOT + GAP) / H;
-        dom[k + '.domain'] = [Math.max(0, top - PLOT / H), top];
-      });
-      Object.assign(lay, dom, { height: H + 300, 'margin.b': 250, 'legend.y': -160 / H });
-    }
-    Plotly.update(gd, { visible: vis, showlegend: legend, 'marker.size': 4, 'marker.line.width': 0.5 }, lay);
+    axes.forEach(function (k) {
+      lay[k].gridcolor = '#dfe6e1';
+      if (k[0] === 'x') Object.assign(lay[k], { dtick: 1, tickangle: 90, tickfont: Object.assign({}, lay[k].tickfont, { size: 9 }) });
+      if (cats[k]) lay[k].categoryarray = cats[k];
+    });
+    Object.assign(lay, { height: H + 300, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', title: { text: '' },
+      font: Object.assign({}, lay.font, { color: '#1d2a24', family: 'Inter, system-ui, sans-serif' }),
+      margin: Object.assign({}, lay.margin, { t: 50, b: 250 }), legend: Object.assign({}, lay.legend, { y: -160 / H }) });
+    gd.style.minHeight = lay.height + 'px';
+    if (window.Plotly) Plotly.react(gd, traces, lay, { responsive: true, displaylogo: false });
+  }
+
+  // the plots need a large library, so it loads only when the reader gets near them and never holds up the table
+  function loadPlot() {
+    var s = document.createElement('script');
+    s.src = gd.dataset.src; s.crossOrigin = 'anonymous';
+    if (gd.dataset.integrity) s.integrity = gd.dataset.integrity;
+    s.onload = function () { $('plotwait').remove(); drawRest(); };
+    s.onerror = function () { $('plotwait').textContent = 'The plots did not load. Reload the page to try again. Every score is also in the table below.'; gd.style.minHeight = ''; };
+    document.head.appendChild(s);
   }
 
   heat.addEventListener('click', function (e) {
@@ -127,5 +138,11 @@
     drawTable();
   });
   drawTable();
-  if (window.Plotly && gd && gd.data) drawRest(); else window.addEventListener('load', drawRest);
+  document.addEventListener('DOMContentLoaded', function () {
+    gd = $('lbplot'); fig = JSON.parse($('plotdata').textContent);
+    drawRest();
+    if (!window.IntersectionObserver) return loadPlot();
+    var near = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { near.disconnect(); loadPlot(); } }, { rootMargin: '400px' });
+    near.observe(gd);
+  });
 })();
