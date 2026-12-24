@@ -17,7 +17,7 @@ citation: >-
 code: https://github.com/epics-lab/untrained-cnn
 paper: https://www.biorxiv.org/content/10.64898/2026.06.07.730652v1
 model_card: https://huggingface.co/epics-lab/untrained-cnn
-note: Maintainers' own model.
+note: Maintainers' own model. Its architecture was optimized on NKI only, the other datasets were held out.
 datasets:
   - NKI
   - HBN
