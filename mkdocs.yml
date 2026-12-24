@@ -90,6 +90,7 @@ nav:
       - datasets/index.md
       - Tasks: tasks.md
       - Preprocessing: preprocessing.md
+      - "Quality control: VoxelQC": voxelqc.md
   - Submit a model:
       - submit/index.md
       - Reference: submit/reference.md

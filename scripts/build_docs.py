@@ -510,8 +510,21 @@ def page_datasets_index(infos):
         i = infos[ds]
         lines += [f"-   **[{ds}]({ds.lower()}.md)** · {m['full']}", "", "    ---", "",
                   f"    {i['n']:,} subjects · ages {i['ages'].min():.0f}–{i['ages'].max():.0f} · [RBC page]({RBC}{m['rbc']})", ""]
-    lines += ["</div>", "", "See also [Tasks](../tasks.md) and [Preprocessing](../preprocessing.md).", ""]
+    lines += ["</div>", "", "See also [Tasks](../tasks.md), [Preprocessing](../preprocessing.md) and [VoxelQC](../voxelqc.md), a browser tool for inspecting the scans.", ""]
     return "\n".join(lines)
+
+
+def page_voxelqc():
+    """tools/voxelqc/README.md with its screenshots first"""
+    src = os.path.join(REPO, "tools", "voxelqc")
+    shutil.copytree(os.path.join(src, "screenshots"), os.path.join(OUT, "assets", "voxelqc"))
+    intro, *sections = re.split(r"(?m)^(?=## )", open(os.path.join(src, "README.md")).read())
+    sections.sort(key=lambda s: not s.startswith("## Example review"))
+    credit = f"Contributed by [Samson Ajadalu](https://github.com/SamsonAjadalu). The files are in [`tools/voxelqc`]({GH}/tree/main/tools/voxelqc).\n\n"
+    txt = intro + credit + "".join(s.rstrip() + "\n\n" for s in sections)
+    txt = re.sub(r"\]\(screenshots/([^)]+)\)", r"](assets/voxelqc/\1){ .bfb-fig }", txt)
+    txt = re.sub(r"\]\((workspace[^)/]*)\)", rf"]({GH}/blob/main/tools/voxelqc/\1)", txt)
+    return txt.replace("](../../docs/", "](")
 
 
 def page_results(native):
@@ -602,6 +615,7 @@ def main():
 
     write("index.md", page_index(models, infos, native))
     write("results.md", page_results(native))
+    write("voxelqc.md", page_voxelqc())
     write("models/index.md", page_models_index(models, native))
     for name, e in models.items():
         write(f"models/{e['slug']}.md", page_model(name, e, native, allprep))

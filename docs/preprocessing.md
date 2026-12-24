@@ -38,8 +38,12 @@ Models choose their input with `preprocessing:` in `model.yaml`. Every option co
 
 </div>
 
+## Inspect the scans
+
+[VoxelQC](voxelqc.md) shows the raw T1w next to a preprocessed version of the same subject in your browser, so you can rate scans and flag problems before extracting features.
+
 ## Registration sensitivity
 
-Several models were also run on the other turboprep registration. The leaderboard shows every model on its own preprocessing by default; the **Registration sensitivity** checkbox on the [interactive site](https://www.epics-lab.ca/BrainFMBench/) switches those models from rigid to affine, which shows how much a result depends on registration.
+Several models were also run on the other turboprep registration. The leaderboard shows every model on its own preprocessing by default; the **Swap rigid and affine registration** checkbox on the [leaderboard](https://www.epics-lab.ca/BrainFMBench/) switches those models to the other one, which shows how much a result depends on registration.
 
 FreeSurfer baselines use the Reproducible Brain Charts FreeSurfer outputs, with Desikan Killiany and Schaefer 400 regional features.
