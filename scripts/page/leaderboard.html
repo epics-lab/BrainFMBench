@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrainFMBench: brain MRI foundation model benchmark and leaderboard</title>
+{{SEO}}
+<link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+{{CSS}}
+</style>
+<script>
+// light or dark, shared with the docs through the setting their theme toggle saves
+(function () {
+  var dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  try {
+    var p = JSON.parse(localStorage.getItem(new URL('{{DOCS}}').pathname + '.__palette'));
+    if (p && p.color && p.color.scheme) dark = p.color.scheme === 'slate';
+  } catch (e) {}
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+})();
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="{{DOCS}}">BrainFMBench</a>
+    <nav aria-label="Site">
+      <a href="{{DOCS}}">Home</a>
+      <a href="{{HOME}}" aria-current="page">Leaderboard</a>
+      <a href="{{DOCS}}models/">Models</a>
+      <a href="{{DOCS}}datasets/">Datasets</a>
+      <a href="{{DOCS}}submit/">Submit a model</a>
+      <a href="{{DOCS}}protocol/">Protocol</a>
+      <a href="{{DOCS}}releases/">About</a>
+    </nav>
+    <button type="button" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.4A5.4 5.4 0 0 1 12 3Z"/></svg></button>
+    <a class="gh" href="https://github.com/epics-lab/BrainFMBench">GitHub</a>
+  </div>
+  <div class="wrap hero">
+    <div class="logo">{{MARK}}</div>
+    <div>
+      <h1>BrainFMBench leaderboard</h1>
+      <p>{{N_MODELS}} brain MRI foundation models and {{N_FS}} FreeSurfer baselines, run frozen on the same {{N_SUBJECTS}} subjects from {{N_DATASETS}} open datasets and scored with the same simple probes.</p>
+      <p class="acts"><a class="go" href="{{DOCS}}submit/">Submit a model</a><a href="{{DOCS}}results/#use-in-your-paper">Get the LaTeX table</a><a href="https://discord.gg/zgMEYc7bKa">Join the Discord</a></p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <form class="tools" id="tools" onsubmit="return false">
+    <fieldset><legend>Probe</legend>
+      <label><input type="radio" name="probe" value="linear" checked><span>Linear</span></label>
+      <label><input type="radio" name="probe" value="rf"><span>Random forest</span></label>
+    </fieldset>
+    <fieldset><legend>Metric</legend>
+      <label><input type="radio" name="metric" value="main" checked><span>Balanced accuracy, MAE</span></label>
+      <label><input type="radio" name="metric" value="alt"><span>AUC, R²</span></label>
+    </fieldset>
+    <fieldset><legend>Group by</legend>
+      <label><input type="radio" name="group" value="task" checked><span>Task</span></label>
+      <label><input type="radio" name="group" value="ds"><span>Dataset</span></label>
+    </fieldset>
+    <label class="check"><input type="checkbox" id="all"> Show every task</label>
+    <label class="check"{{SWAP_HIDDEN}}><input type="checkbox" id="swap"> Swap rigid and affine registration</label>
+  </form>
+  <p class="state" id="state" aria-live="polite"></p>
+
+  <div class="scroll" tabindex="0" role="region" aria-label="Scores of every model"><table class="heat" id="heat"></table></div>
+  <noscript><img src="overview.png" alt="BrainFMBench scores of every model on every task" style="width:100%"></noscript>
+
+  <div class="key">
+    <span class="ramp"><i></i> near chance to best in the column</span>
+    <span class="ramp"><b></b> best model in the column</span>
+    <span>Select a column to sort by it. Hover a score for its spread over 5 seeds.</span>
+  </div>
+  <details>
+    <summary>How to read this table</summary>
+    <p>Scores are on the held out test set. Color is the improvement over chance, relative to the best model in the same column. Chance is 0.5 for balanced accuracy and AUC and 0 for R². For MAE it is the error of always predicting the training mean, so color is the share of that error removed.</p>
+    <p>Models are listed by their average color over the tasks where at least one model is clearly above chance. There is no single overall score. See the <a href="{{DOCS}}protocol/">protocol</a> for splits, seeds and probes.</p>
+    <p>Each model runs on its own preprocessing, shown under its name. The registration switch changes the models we also ran on the other turboprep registration to MNI 1 mm: {{SWAP}}. It also applies to the plots and the full table below.</p>
+  </details>
+
+  <h2 id="spread">Score distributions</h2>
+  <p class="sub">Boxes are 5 fold cross validation over 5 seeds, points are the held out test result of each seed. The dotted line is chance, or a baseline that predicts the mean. Select a name in the legend to hide or show a model.</p>
+  <div class="scroll plot">{{PLOT}}</div>
+
+{{TABLES}}
+</main>
+
+<footer class="wrap">
+  <!-- version picker -->
+  <p>Updated {{DATE}} from the results in the <a href="https://github.com/epics-lab/BrainFMBench">repository</a>. Code is MIT, labels are CC BY-NC-SA 4.0. EPICS Lab, Krembil Centre for Neuroinformatics, CAMH.</p>
+</footer>
+<div id="tip" role="tooltip" hidden></div>
+<script>var BFB = {{DATA}}, BFB_DOCS = '{{DOCS}}';</script>
+<script>
+{{JS}}
+</script>
+</body>
+</html>

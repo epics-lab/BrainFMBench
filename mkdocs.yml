@@ -14,7 +14,7 @@ copyright: Code MIT · labels CC BY-NC-SA 4.0 · EPICS Lab, Krembil Centre for N
 theme:
   name: material
   custom_dir: overrides
-  favicon: assets/favicon.svg
+  favicon: assets/favicon.png
   font:
     text: Inter
     code: JetBrains Mono
@@ -83,8 +83,7 @@ extra:
 
 nav:
   - Home: index.md
-  - Leaderboard:
-      - results/index.md
+  - Leaderboard: https://www.epics-lab.ca/BrainFMBench/
   - Models:
       - models/index.md
   - Datasets:
@@ -101,3 +100,4 @@ nav:
   - About:
       - Releases: releases.md
       - Cite: cite.md
+      - Tables for your paper: results.md

@@ -38,11 +38,15 @@
 /* hero */
 .bfb-hero { margin: 0.4rem 0 1.6rem; padding: 2.2rem 2rem 1.8rem; border-radius: 18px;
   background: radial-gradient(1200px 300px at 0% 0%, #2f6f58 0%, #1f4e3d 55%, #163a2d 100%); color: #f4f4f2; }
+.bfb-hero .bfb-logo { float: left; width: 7rem; height: 7rem; margin: 0.2rem 1.6rem 0.4rem 0; padding: 1.35rem; border-radius: 1.4rem; background: #14352a; }
+.bfb-hero .bfb-logo svg { width: 100%; height: 100%; max-height: none; vertical-align: top; fill: #ffffff; }
 .bfb-hero h1 { color: #ffffff !important; margin: 0 0 0.3rem; font-size: 2.3rem; }
 .bfb-hero p { margin: 0.2rem 0; max-width: 44rem; color: #dbeae3; font-size: 0.86rem; }
 .bfb-hero .bfb-actions { margin-top: 1.1rem; display: flex; gap: 0.6rem; flex-wrap: wrap; }
 .bfb-hero .md-button { color: #ffffff; border-color: rgba(255,255,255,0.55); }
 .bfb-hero .md-button--primary { background: var(--bfb-sun); border-color: var(--bfb-sun); color: #1f2a24; }
+
+@media (max-width: 600px) { .bfb-hero .bfb-logo { float: none; display: block; width: 3.6rem; height: 3.6rem; padding: 0.7rem; border-radius: 0.8rem; margin: 0 0 0.8rem; } }
 
 /* stat tiles */
 .bfb-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0.7rem; margin: 0 0 1.6rem; }

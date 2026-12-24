@@ -30,7 +30,8 @@ def main():
         html = open(path).read()
         if 'class="vnav"' in html:
             continue
-        html = html.replace("<body>\n", "<body>\n" + nav + "\n", 1)
+        slot = "<!-- version picker -->"
+        html = html.replace(slot, nav, 1) if slot in html else html.replace("<body>\n", "<body>\n" + nav + "\n", 1)
         open(path, "w").write(html)
     print(f"version picker: latest + {len(tags)} release(s)")
 

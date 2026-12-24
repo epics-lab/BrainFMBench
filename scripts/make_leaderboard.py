@@ -3,6 +3,7 @@
 import glob
 import json
 import os
+import re
 import shutil
 
 import numpy as np
@@ -623,19 +624,16 @@ def _ov_chance(ds, t, key):
     return 0.0 if key == "test_r2" else 0.5
 
 
-def make_overview(itable, probe, view, metric="main"):
-    """Task by model heatmap for one probe, one turboprep view and one metric set. Color is improvement
-    over chance relative to the best model in the row; boxes mark the best model and any within one
-    seed SD of it."""
-    import plotly.graph_objects as go
+def overview_data(itable, probe, view, metric="main"):
+    """Scores for one probe, one turboprep view and one metric set, in leaderboard order. S is the improvement
+    over chance relative to the best model in the row (0 to 1); sig marks rows where some model is clearly
+    above chance; best lists the best models of the row. Used by the README heatmap and the site table."""
     cls_m, reg_m = OV_METRICS[metric]
     val, sd, cols = {}, {}, []
     for (p, m, pp, ds), tasks in itable.items():
         if p != probe or not _in_view(m, pp, view):
             continue
-        # model names wrap onto two lines, as in the boxplots, so neighbouring columns never overlap
-        name = display_name(m).replace("\n", "<br>")
-        col = f"{name}<br><span style='font-size:10px;color:#777'>{OV_PREP.get(pp, pp)}</span>"
+        col = (m, OV_PREP.get(pp, pp))
         for t, _n, is_cls in OV_TASKS:
             r = tasks.get(t)
             k = (cls_m if is_cls else reg_m)[0]
@@ -647,63 +645,84 @@ def make_overview(itable, probe, view, metric="main"):
             sd[(col, ds, t)] = float(r.get(k + "_std") or 0.0)
     if not cols:
         return None
-    rkey, ypos, ylab, heads, y = [], [], [], [], 0.0
+    rows = []
     for ds in DATASETS:
-        trows = [(t, n, (cls_m if c_ else reg_m)) for t, n, c_ in OV_TASKS if any((c, ds, t) in val for c in cols)]
-        trows = [(t, n, mt) for t, n, mt in trows if _ov_chance(ds, t, mt[0]) is not None]
-        if not trows:
-            continue
-        heads.append((y, ds)); y += 1
-        for t, n, mt in trows:
-            rkey.append((ds, t, mt[0])); ypos.append(y)
-            ylab.append(f"{n}  <span style='color:#999'>{mt[1]} · n={_n_subjects(ds, t)}</span>"); y += 1
-        y += 0.35
+        for t, n, is_cls in OV_TASKS:
+            key, lab = cls_m if is_cls else reg_m
+            if any((c, ds, t) in val for c in cols) and _ov_chance(ds, t, key) is not None:
+                rows.append(dict(ds=ds, task=t, name=n, key=key, metric=lab))
     nan = float("nan")
-    M = np.array([[val.get((c, ds, t), nan) for c in cols] for ds, t, _ in rkey])
-    SD = np.array([[sd.get((c, ds, t), nan) for c in cols] for ds, t, _ in rkey])
+    M = np.array([[val.get((c, r["ds"], r["task"]), nan) for c in cols] for r in rows])
+    SD = np.array([[sd.get((c, r["ds"], r["task"]), nan) for c in cols] for r in rows])
     S = np.zeros_like(M)
     G = np.zeros_like(M)
-    for i, (ds_, t_, mk) in enumerate(rkey):
-        ch = _ov_chance(ds_, t_, mk)
+    for i, r in enumerate(rows):
+        ch = _ov_chance(r["ds"], r["task"], r["key"])
         # MAE: lower is better, gain is the fraction of the mean predictor's error removed
-        g = (ch - M[i]) / ch if mk == "test_mae" else M[i] - ch
+        g = (ch - M[i]) / ch if r["key"] == "test_mae" else M[i] - ch
         G[i] = g
         best = np.nanmax(g)
         S[i] = np.clip(g / best, 0, None) if best > 0 else 0
         if best < 0.1:
             S[i] = S[i] * max(best, 0) / 0.1
         S[i][np.isnan(M[i])] = nan
+        r["sig"] = bool(best >= 0.1)
     # column order: average only over rows where some model is clearly above chance (best gain of
     # at least 0.1); rows where everyone is near chance do not decide the order
-    sig = [i for i in range(len(rkey)) if np.nanmax(G[i]) >= 0.1] or list(range(len(rkey)))
+    sig = [i for i, r in enumerate(rows) if r["sig"]] or list(range(len(rows)))
     order = np.argsort(-np.nanmean(np.where(np.isnan(S[sig]), 0, S[sig]), axis=0), kind="stable")
     M, SD, S = M[:, order], SD[:, order], S[:, order]
     cols = [cols[j] for j in order]
-    fig = go.Figure()
-    for i, yy in enumerate(ypos):
+    for i, r in enumerate(rows):
         # 2 decimals, more (up to 4) when the best and the runner up would otherwise print the same
         vals = np.sort(M[i][~np.isnan(M[i])])
-        if rkey[i][2] != "test_mae":
+        if r["key"] != "test_mae":
             vals = vals[::-1]
         dec = 2
         while dec < 4 and len(vals) > 1 and vals[0] != vals[1] and f"{vals[0]:.{dec}f}" == f"{vals[1]:.{dec}f}":
             dec += 1
-        txt = ["" if np.isnan(v) else f"{v:.{dec}f}" for v in M[i]]
-        hov = ["" if np.isnan(v) else f"{v:.3f} ± {s:.3f}" for v, s in zip(M[i], SD[i])]
-        fig.add_trace(go.Heatmap(
-            z=[S[i]], x=cols, y=[yy], text=[txt], customdata=[hov], texttemplate="%{text}",
-            textfont=dict(size=12, color="#222"), xgap=3, ygap=3, showscale=False, hoverongaps=False,
-            colorscale=[[0, "#f4f4f2"], [0.5, "#bfd9cf"], [1, "#5fa58c"]], zmin=0, zmax=1,
-            hovertemplate="%{x}<br>" + rkey[i][0] + " " + ylab[i] + ": %{customdata} over 5 seeds<extra></extra>"))
+        r["txt"] = ["" if np.isnan(v) else f"{v:.{dec}f}" for v in M[i]]
+        r["hov"] = ["" if np.isnan(v) else f"{v:.3f} ± {s:.3f}" for v, s in zip(M[i], SD[i])]
+        r["val"], r["s"], r["best"] = M[i], S[i], []
         if np.all(np.isnan(M[i])):
             continue
-        # Box: the best model in the row for its metric (lowest MAE, highest otherwise)
-        low = rkey[i][2] == "test_mae"
-        best_v = np.nanmin(M[i]) if low else np.nanmax(M[i])
+        # the best model in the row for its metric (lowest MAE, highest otherwise)
+        best_v = np.nanmin(M[i]) if r["key"] == "test_mae" else np.nanmax(M[i])
         tied = np.where(np.isclose(M[i], best_v, rtol=0, atol=1e-12))[0]
-        if len(tied) == np.sum(~np.isnan(M[i])) or (rkey[i][2] == "test_acc" and np.isclose(best_v, 0.5)):
+        if len(tied) == np.sum(~np.isnan(M[i])) or (r["key"] == "test_acc" and np.isclose(best_v, 0.5)):
             continue  # all tied, or the top balanced accuracy is exactly 0.5 (majority class): no best model
-        for j in tied:
+        r["best"] = [int(j) for j in tied]
+    return cols, rows
+
+
+def make_overview(itable, probe, view, metric="main"):
+    """Task by model heatmap of overview_data(), used for the README figure."""
+    import plotly.graph_objects as go
+    data = overview_data(itable, probe, view, metric)
+    if data is None:
+        return None
+    # model names wrap onto two lines, as in the boxplots, so neighbouring columns never overlap
+    cols = [display_name(m).replace("\n", "<br>") + f"<br><span style='font-size:10px;color:#777'>{pp}</span>" for m, pp in data[0]]
+    rows = data[1]
+    heads, y = [], 0.0
+    for ds in DATASETS:
+        drows = [r for r in rows if r["ds"] == ds]
+        if not drows:
+            continue
+        heads.append((y, ds)); y += 1
+        for r in drows:
+            r["y"] = y
+            r["lab"] = f"{r['name']}  <span style='color:#999'>{r['metric']} · n={_n_subjects(ds, r['task'])}</span>"; y += 1
+        y += 0.35
+    fig = go.Figure()
+    for r in rows:
+        yy = r["y"]
+        fig.add_trace(go.Heatmap(
+            z=[r["s"]], x=cols, y=[yy], text=[r["txt"]], customdata=[r["hov"]], texttemplate="%{text}",
+            textfont=dict(size=12, color="#222"), xgap=3, ygap=3, showscale=False, hoverongaps=False,
+            colorscale=[[0, "#f4f4f2"], [0.5, "#bfd9cf"], [1, "#5fa58c"]], zmin=0, zmax=1,
+            hovertemplate="%{x}<br>" + r["ds"] + " " + r["lab"] + ": %{customdata} over 5 seeds<extra></extra>"))
+        for j in r["best"]:
             fig.add_shape(type="rect", x0=j - 0.47, x1=j + 0.47, y0=yy - 0.45, y1=yy + 0.45,
                           line=dict(color="#1f4e3d", width=2))
     for yy, ds in heads:
@@ -713,7 +732,7 @@ def make_overview(itable, probe, view, metric="main"):
                       line=dict(color="#9aa8b1", width=1))
     fig.update_layout(
         xaxis=dict(side="top", tickangle=0, tickfont=dict(size=11), showgrid=False, zeroline=False),
-        yaxis=dict(autorange="reversed", tickvals=ypos, ticktext=ylab, tickfont=dict(size=12), showgrid=False, zeroline=False),
+        yaxis=dict(autorange="reversed", tickvals=[r["y"] for r in rows], ticktext=[r["lab"] for r in rows], tickfont=dict(size=12), showgrid=False, zeroline=False),
         height=int(36 * (y + 1)) + 90, width=96 * len(cols) + 200, margin=dict(l=10, r=10, t=85, b=10),
         plot_bgcolor="white", paper_bgcolor="white")
     return fig
@@ -825,13 +844,21 @@ def make_interactive(itable, out_html, extra_html=""):
     except Exception as e:
         print(f"plotly png export failed, keeping matplotlib png: {e}")
 
+    pages = {n: f"{DOCS_URL}models/{f}/" for n, f in _model_pages()}
+    notes = load_meta()
     ov = {}
     for p_ in probes:
         for v_ in views:
             for m_, _ in OV_METRIC_NAMES:
-                f_ = make_overview(itable, p_, v_, m_)
-                if f_ is not None:
-                    ov[f"{p_}|{v_}|{m_}"] = _json.loads(f_.to_json())
+                d_ = overview_data(itable, p_, v_, m_)
+                if d_ is None:
+                    continue
+                num = lambda x, k: None if np.isnan(x) else round(float(x), k)
+                ov[f"{p_}|{v_}|{m_}"] = dict(
+                    models=[dict(name=m, prep=pp, url=pages.get(m, ""), note=(notes.get(m, {}).get("note") or "").strip()) for m, pp in d_[0]],
+                    cols=[dict(ds=r["ds"], task=r["name"], metric=r["metric"], n=_n_subjects(r["ds"], r["task"]), sig=r["sig"],
+                               low=r["key"] == "test_mae", txt=r["txt"], hov=r["hov"], best=r["best"],
+                               val=[num(x, 6) for x in r["val"]], s=[num(x, 4) for x in r["s"]]) for r in d_[1]])
     try:
         sf = make_overview(itable, "linear" if "linear" in probes else default_probe, "native")
         if sf is not None:
@@ -840,96 +867,33 @@ def make_interactive(itable, out_html, extra_html=""):
             print("wrote overview png")
     except Exception as e:
         print(f"overview png export failed: {e}")
-    # static overview shown until Plotly has loaded and drawn the interactive heatmap
-    ph = ""
+    os.makedirs(os.path.dirname(out_html), exist_ok=True)
     src_png = os.path.join(REPO, "figures", "leaderboard_overview.png")
     if os.path.isfile(src_png):
-        os.makedirs(os.path.dirname(out_html), exist_ok=True)
         shutil.copyfile(src_png, os.path.join(os.path.dirname(out_html), "overview.png"))
-        ph = (f'<img id="ovph" src="overview.png?v={_file_v("leaderboard_overview.png")}" '
-              'alt="BrainFMBench overview heatmap, loading the interactive version" style="width:100%;height:auto">')
-    ovhtml = ('<h2 style="margin:18px 0 2px">Overview</h2><div class="ctl"><label>Metric <select id="selMetric">'
-              + "".join(f'<option value="{m_}"{" selected" if m_ == "main" else ""}>{t_}</option>' for m_, t_ in OV_METRIC_NAMES)
-              + '</select></label></div><div class="sub">Held out test. Color: improvement over chance, relative to the best '
-              'model in each row; pale rows are near chance. Arrows give the direction: ↑ higher is better, ↓ lower is better. Chance is 0.5 for balanced accuracy and AUC, 0 for R², and for '
-              'MAE the error of predicting the training mean, so MAE color is the fraction of that error removed. Boxed: the best '
-              'model in each row. Columns are ordered by the average over rows where at least one model is clearly above chance; rows near chance for every model do not affect the order. n is the number of subjects with that label. Hover for mean ± SD over 5 seeds.</div><div id="ovplot">' + ph + '</div>')
+    for f_ in ("favicon.png", "favicon.svg", "apple-touch-icon.png"):
+        shutil.copyfile(os.path.join(REPO, "docs", "assets", f_), os.path.join(os.path.dirname(out_html), f_))
+    import datetime
+    import html as _h
     plot = fig.to_html(full_html=False, include_plotlyjs="cdn", div_id="lbplot",
                        config={"responsive": True, "displaylogo": False})
-    import html as _h
-    opt = lambda v, t, sel: f'<option value="{_h.escape(v)}"{" selected" if sel else ""}>{_h.escape(t)}</option>'
-    controls = (
-        '<div class="ctl"><label>Probe <select id="selProbe">'
-        + "".join(opt(p, dict(PROBES)[p], p == default_probe) for p in probes)
-        + "</select></label></div>")
-    names = ", ".join(_h.escape(display_name(m).replace("-\n", "-").replace("\n", " ")) for m in swap_models)
-    prep_ctl = "" if "alt" not in views else (
-        '<div class="prepctl"><label><input type="checkbox" id="chkAlt"'
-        '> <b>Registration sensitivity</b>: swap rigid and affine turboprep</label>'
-        '<div class="sub">Unchecked, every model uses its own preprocessing. Checked, the models we also ran '
-        f"on the other turboprep registration ({names}) switch from rigid to affine registration to MNI 1 mm. "
-        "Models with only one registration or their own pipeline (CAT12, FreeSurfer, raw) do not change. "
-        "The table below follows the same setting.</div></div>")
-    script = """<script>
-(function () {
-  var gd = document.getElementById('lbplot');
-  var VIEWS = """ + _json.dumps([v for v, _ in VIEW_PREPS]) + """;
-  var OV = """ + _json.dumps(ov) + """;
-  function apply() {
-    var probe = document.getElementById('selProbe').value;
-    var chk = document.getElementById('chkAlt');
-    var prep = chk && chk.checked ? 'alt' : 'native';
-    var vis = [], cats = {}, seen = {}, legend = [];
-    gd.data.forEach(function (t) {
-      var on = t.meta && t.meta.probe === probe && t.meta.modes.indexOf(prep) >= 0;
-      vis.push(on);
-      var ax = (t.xaxis || 'x').replace('x', 'xaxis');
-      cats[ax] = cats[ax] || [];
-      if (on && t.q1 && cats[ax].indexOf(t.x[0]) < 0) cats[ax].push(t.x[0]);
-      var show = on && !!t.q1 && !seen[t.name];
-      if (show) seen[t.name] = true;
-      legend.push(show);
-    });
-    var ms = document.getElementById('selMetric');
-    var k = probe + '|' + prep + '|' + (ms ? ms.value : 'main');
-    var ph = document.getElementById('ovph');
-    if (OV[k] && ph) ph.remove();
-    if (OV[k]) Plotly.react('ovplot', OV[k].data, OV[k].layout, {displayModeBar: false, responsive: true});
-    Plotly.restyle(gd, {visible: vis, showlegend: legend});
-    var lay = {};
-    Object.keys(cats).forEach(function (ax) { lay[ax + '.categoryarray'] = cats[ax]; });
-    Plotly.relayout(gd, lay);
-    document.querySelectorAll('#lb tbody').forEach(function (tb) {
-      var pOk = tb.dataset.probe === probe, any = false;
-      Array.from(tb.rows).forEach(function (r) {
-        if (r.classList.contains('grp')) return;
-        var on = pOk && r.dataset.modes.split(' ').indexOf(prep) >= 0;
-        r.style.display = on ? '' : 'none'; any = any || on;
-      });
-      tb.style.display = any ? '' : 'none';
-    });
-  }
-  document.getElementById('selProbe').addEventListener('change', apply);
-  var ms = document.getElementById('selMetric'); if (ms) ms.addEventListener('change', apply);
-  var chk = document.getElementById('chkAlt'); if (chk) chk.addEventListener('change', apply);
-  if (window.Plotly && gd.data) apply(); else window.addEventListener('load', apply);
-})();
-</script>"""
-    os.makedirs(os.path.dirname(out_html), exist_ok=True)
+    n_fs = sum(1 for m in order if m.startswith("FS "))
+    here = os.path.join(REPO, "scripts", "page")
+    read = lambda f_: open(os.path.join(here, f_)).read()
+    fill = {
+        "SEO": seo_head("BrainFMBench Leaderboard: brain MRI foundation models", PAGES_URL),
+        "CSS": read("leaderboard.css"), "JS": read("leaderboard.js"), "DOCS": DOCS_URL, "HOME": PAGES_URL,
+        "MARK": open(os.path.join(REPO, "docs", "assets", "logo.svg")).read().strip(),
+        "N_MODELS": str(len(order) - n_fs), "N_FS": str(n_fs), "N_DATASETS": str(len(DATASETS)),
+        "N_SUBJECTS": f"{sum(_n_subjects(ds) for ds in DATASETS):,}",
+        "SWAP": ", ".join(_h.escape(m) for m in swap_models), "SWAP_HIDDEN": "" if "alt" in views else " hidden",
+        "DATE": datetime.date.today().strftime("%B %-d, %Y"),
+        "PLOT": plot, "TABLES": extra_html, "DATA": _json.dumps(ov, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+    }
+    page = read("leaderboard.html")
+    page = re.sub(r"\{\{(\w+)\}\}", lambda m_: fill[m_.group(1)], page)
     with open(out_html, "w") as f:
-        f.write(
-            "<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
-            "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-            "<title>BrainFMBench: brain MRI foundation model benchmark and leaderboard</title>"
-            + seo_head("BrainFMBench Leaderboard: brain MRI foundation models", PAGES_URL) +
-            "<style>body{font-family:system-ui,sans-serif;max-width:1400px;margin:0 auto;padding:16px;color:#222}table{border-collapse:collapse;margin:8px 0 20px;font-size:14px}th,td{border:1px solid #ddd;padding:6px 10px;text-align:left}th{background:#f4f6f8}tr:nth-child(even) td{background:#fafbfc}.sub{color:#666;font-weight:normal;font-size:0.9em}.note{max-width:900px;color:#444}th.on{background:#e3e9f0}.arr{color:#889;font-size:0.85em;margin-left:4px}th.on .arr{color:#1a5fb4}th[data-col]:hover{background:#eaeef3}tr.grp th{background:#e8edf2;text-align:left;font-size:13px;letter-spacing:.02em}th.ds{text-align:center}td.best{font-weight:600}"
-            ".ctl{position:sticky;top:0;z-index:5;background:#fff;padding:8px 0;border-bottom:1px solid #eee;display:flex;gap:18px;flex-wrap:wrap}.ctl select{font-size:14px;padding:3px 6px;margin-left:6px}"
-            ".prepctl{margin:4px 0 18px;padding:10px 14px;border:1px solid #dde3ea;border-radius:6px;background:#f7f9fb;max-width:900px}.prepctl label{font-size:15px;cursor:pointer}.prepctl .sub{margin-top:4px}</style>"
-            "</head><body>\n"
-            "<p><a href=\"https://github.com/epics-lab/BrainFMBench\">epics-lab/BrainFMBench</a>"
-            " &middot; <a href=\"https://www.epics-lab.ca/BrainFMBench/docs/\">Docs</a>"
-            " &middot; auto generated from <code>models/*/results.json</code></p>\n"
-            + controls + "\n" + ovhtml + "\n" + prep_ctl + "\n<h2 style=\"margin:18px 0 2px\">Detail</h2>\n" + plot + "\n" + extra_html + "\n" + script + "\n</body></html>\n")
+        f.write(page)
     print(f"Wrote {out_html}")
 
 
@@ -1059,11 +1023,11 @@ def tables_html(ent, meta, present):
     span = lambda pred: sum(1 for c in cols if pred(c))
     ds_hdr = [ds for ds in DATASETS if span(lambda c: c[0] == ds)]
     task_hdr = [(ds, t) for ds in ds_hdr for t, *_ in TASK_TABLES if span(lambda c: c[:2] == (ds, t))]
-    out = ["<h2>Leaderboard</h2>",
+    out = ["<h2 id=\"scores\">All scores</h2>",
            "<p class=\"sub\">Held out test, mean ± std over 5 seeds. Rows are grouped by probe; "
            "click a column to sort within each probe, click again to reverse. Bold marks the best "
            "value per column within a probe. There is no single overall score.</p>",
-           "<table id=\"lb\"><thead><tr>"
+           "<div class=\"scroll\"><table id=\"lb\"><thead><tr>"
            "<th rowspan=\"3\" data-col=\"0\" data-dir=\"1\">Model <span class=\"arr\">&#8645;</span></th>"
            "<th rowspan=\"3\" data-col=\"1\" data-dir=\"1\">Preprocessing <span class=\"arr\">&#8645;</span></th>"
            + "".join(f"<th colspan=\"{span(lambda c: c[0] == ds)}\" class=\"ds\">{e(ds)}</th>" for ds in ds_hdr)
@@ -1091,7 +1055,7 @@ def tables_html(ent, meta, present):
             out.append(f"<tr data-prep=\"{e(prep)}\" data-modes=\"{' '.join(_modes(m, prep))}\"><td data-v=\"{e(m.lower())}\">{name}</td>"
                        f"<td data-v=\"{e(prep)}\">{e(prep)}</td>{''.join(tds)}</tr>")
         out.append("</tbody>")
-    out.append("</table>")
+    out.append("</table></div>")
     out.append("""<script>
 document.querySelectorAll('#lb th[data-col]').forEach(function (th) {
   th.style.cursor = 'pointer';
@@ -1116,17 +1080,18 @@ document.querySelectorAll('#lb th[data-col]').forEach(function (th) {
   });
 });
 </script>""")
+    out.append("<div id=\"notes\"></div>")
     for n, y in sorted(meta.items()):
         if y.get("note"):
             out.append(f"<p class=\"note\">&dagger; <b>{e(n)}:</b> {e(y['note'].strip())}</p>")
-    out.append("<h2>Models</h2><table><thead><tr><th>Model</th><th>Preprocessing</th>"
+    out.append("<h2 id=\"models\">Models</h2><div class=\"scroll\"><table class=\"plain\"><thead><tr><th>Model</th><th>Preprocessing</th>"
                "<th>Dim</th><th>Links</th></tr></thead><tbody>")
     for n in sorted(present):
         y = meta.get(n, {})
         links = " &middot; ".join(f"<a href=\"{e(u)}\">{e(l)}</a>" for l, u in _links(y)) or "-"
         out.append(f"<tr><td>{e(n)}</td><td>{e(str((y.get('preprocessing_label') or y.get('preprocessing', '-'))))}</td>"
                    f"<td>{e(str(y.get('embedding_dim', '-')))}</td><td>{links}</td></tr>")
-    out.append("</tbody></table>")
+    out.append("</tbody></table></div>")
     return "\n".join(out)
 
 

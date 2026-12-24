@@ -515,7 +515,7 @@ def page_datasets_index(infos):
 
 
 def page_results(native):
-    lines = ["# Leaderboard", "",
+    lines = ["# Tables and figures for your paper", "",
              f"[Open the interactive leaderboard :material-open-in-new:]({SITE}){{ .md-button .md-button--primary }} "
              "[Full tables :material-table:](https://github.com/epics-lab/BrainFMBench/blob/main/LEADERBOARD.md){ .md-button }", "",
              "## Overview", "",
@@ -533,7 +533,7 @@ def page_results(native):
               "Boxes are 5 fold cross validation over 5 seeds, points are the held out results.", "",
               "![Boxplots](../assets/fig/leaderboard_boxplots.png){ .bfb-fig }", ""]
     lines += paper_section(None, "all", native)
-    return "\n".join(lines)
+    return "\n".join(lines).replace("](../", "](")   # this page sits at the docs root
 
 
 def page_index(models, infos, native):
@@ -544,6 +544,7 @@ def page_index(models, infos, native):
     lines = [
         "---", "hide:", "  - navigation", "  - toc", "---", "",
         '<div class="bfb-hero" markdown>',
+        ":material-brain:{ .bfb-logo }", "",
         "# BrainFMBench",
         "A living benchmark for structural brain MRI foundation models. Every model runs frozen on the same subjects, "
         "and the same simple probes read sex, age, BMI and mental health from its features.",
@@ -563,8 +564,8 @@ def page_index(models, infos, native):
         '<div class="bfb-stat"><b>2</b><span>probes</span></div>',
         "</div>", "",
         '<div class="grid cards" markdown>', "",
-        "-   :material-chart-box-outline:{ .lg } **[Leaderboard](results/index.md)**", "", "    ---", "",
-        "    The overview heatmap, the top three per task and the full distributions.", "",
+        f"-   :material-chart-box-outline:{{ .lg }} **[Leaderboard]({SITE})**", "", "    ---", "",
+        "    Every model on every dataset and task. Sort by any column and switch probe or metric.", "",
         "-   :material-cube-outline:{ .lg } **[Models](models/index.md)**", "", "    ---", "",
         "    One page per model: links, input, embedding size, and every score with its rank.", "",
         "-   :material-account-group-outline:{ .lg } **[Datasets](datasets/index.md)**", "", "    ---", "",
@@ -600,7 +601,7 @@ def main():
     infos = {ds: labels_info(ds) for ds in DATASETS}
 
     write("index.md", page_index(models, infos, native))
-    write("results/index.md", page_results(native))
+    write("results.md", page_results(native))
     write("models/index.md", page_models_index(models, native))
     for name, e in models.items():
         write(f"models/{e['slug']}.md", page_model(name, e, native, allprep))
