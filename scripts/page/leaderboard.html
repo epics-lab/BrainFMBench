@@ -90,8 +90,14 @@
     <p>Each model runs on its own preprocessing, shown under its name. The registration switch changes the models we also ran on the other turboprep registration to MNI 1 mm: {{SWAP}}. It also applies to the plots and the full table below.</p>
   </details>
 
+  <section class="next" id="next"{{NEXT_HIDDEN}}>
+    <h2>Coming next</h2>
+    <p class="sub">New open datasets. The FreeSurfer baselines are scored first, and the foundation models follow after {{NEXT_WHEN}}. These scores do not count for the order above.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="FreeSurfer scores on the datasets that come next"><table class="heat" id="heatnext"></table></div>
+  </section>
+
   <div id="tip" role="tooltip" hidden></div>
-  <script>var BFB = {{DATA}}, BFB_DOCS = '{{DOCS}}';</script>
+  <script>var BFB = {{DATA}}, BFB_NEXT = {{NEXT_DATA}}, BFB_DOCS = '{{DOCS}}';</script>
   <script>
 {{JS}}
   </script>

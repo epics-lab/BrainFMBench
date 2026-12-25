@@ -52,6 +52,29 @@
       (by_ ? 'Sorted by ' + by_.ds + ' ' + by_.task + '. Select the column again to go back to the average order.' : 'Models are listed by their average over the tasks above chance.');
   }
 
+  // the datasets that come next: FreeSurfer scores now, one waiting cell where nothing is scored yet
+  function drawNext() {
+    var d = BFB_NEXT, m = d.metrics[pick('metric')], cells = d.cells[pick('probe') + '|' + pick('metric')], table = $('heatnext');
+    if (!d.sets.length) return;
+    var ready = d.sets.map(function (s, j) { return cells.some(function (r) { return r[j].some(Boolean); }); });
+    var wait = function (s, rows) { return '<td class="wait gap" colspan="' + s.tasks.length + '"' + (rows > 1 ? ' rowspan="' + rows + '"' : '') + '><span>after ' + esc(d.when) + '</span></td>'; };
+    table.innerHTML = '<thead><tr><th class="m" rowspan="2" scope="col">Model</th>' + d.sets.map(function (s) {
+      return '<th class="grp gap" scope="colgroup" colspan="' + s.tasks.length + '"><a href="' + esc(s.url) + '">' + esc(s.ds) + '</a><small>n=' + s.n + '</small></th>';
+    }).join('') + '</tr><tr>' + d.sets.map(function (s) {
+      return s.tasks.map(function (t, k) { return '<th scope="col" class="task' + (k ? '' : ' gap') + '">' + esc(t[0]) + '<small>' + esc(m[t[1] ? 0 : 1]) + '</small></th>'; }).join('');
+    }).join('') + '</tr></thead><tbody>' + d.models.map(function (name, i) {
+      return '<tr class="base"><th class="m" scope="row"><a href="' + esc(BFB[pick('probe') + '|native|main'].models.find(function (x) { return x.name === name; }).url) + '">' +
+        esc(name.replace(/^FS /, 'FreeSurfer ')) + '</a><small>baseline</small></th>' + d.sets.map(function (s, j) {
+          if (!ready[j]) return i ? '' : wait(s, d.models.length + 1);
+          return cells[i][j].map(function (c, k) {
+            return '<td class="' + (k ? '' : 'gap') + '"' + (c ? ' data-tip="' + esc([name, s.ds + ' ' + s.tasks[k][0], c[1], plain(m[s.tasks[k][1] ? 0 : 1]), s.n].join('|')) + '"' : '') + '><span>' + (c ? c[0] : '') + '</span></td>';
+          }).join('');
+        }).join('') + '</tr>';
+    }).join('') + '<tr class="base"><th class="m" scope="row">Foundation models<small>every model above</small></th>' + d.sets.map(function (s, j) {
+      return ready[j] ? wait(s, 1) : '';
+    }).join('') + '</tr></tbody>';
+  }
+
   function drawRest() {
     var probe = pick('probe'), v = view();
     document.querySelectorAll('#lb tbody').forEach(function (tb) {
@@ -115,7 +138,11 @@
     var again = heat.querySelector('button[data-k="' + b.dataset.k + '"]');
     if (again) again.focus({ preventScroll: true });
   });
-  heat.addEventListener('mousemove', function (e) {
+  [heat, $('heatnext')].forEach(function (t) {
+    t.addEventListener('mousemove', showTip);
+    t.addEventListener('mouseleave', function () { tip.hidden = true; });
+  });
+  function showTip(e) {
     var td = e.target.closest('td[data-tip]');
     if (!td) { tip.hidden = true; return; }
     var t = td.dataset.tip.split('|').map(esc);
@@ -123,10 +150,10 @@
     tip.hidden = false;
     tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px';
     tip.style.top = (e.clientY + 18 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 18) + 'px';
-  });
-  heat.addEventListener('mouseleave', function () { tip.hidden = true; });
+  }
   form.addEventListener('change', function (e) {
     drawTable();
+    drawNext();
     if (e.target.name === 'probe' || e.target.name === 'board' || e.target.id === 'swap') drawRest();
   });
   $('theme').addEventListener('click', function () {
@@ -140,6 +167,7 @@
   });
   if (location.hash === '#whole-head') form.elements.board.value = 'whole';
   drawTable();
+  drawNext();
   document.addEventListener('DOMContentLoaded', function () {
     gd = $('lbplot'); fig = JSON.parse($('plotdata').textContent);
     drawRest();

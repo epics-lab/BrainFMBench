@@ -504,7 +504,7 @@ def page_dataset(ds, info, native, img_rel, rows=()):
     lines = ["---", f"description: {json.dumps(desc)}", "---", "", f"# {ds}: {m['full']}", "",
              f"[Dataset page on {m.get('host', 'Reproducible Brain Charts')} :material-open-in-new:]({m['url']}){{ .md-button }}", ""]
     if ds in L.NEXT_DATASETS:
-        lines += ['!!! note "Not on the leaderboard yet"', "    The labels are ready. Models are scored here as soon as the scans are preprocessed.", ""]
+        lines += ['!!! note "Not on the leaderboard yet"', f"    The labels are ready. The foundation models are scored here after {L.NEXT_WHEN}.", ""]
     if m["note"]:
         lines += [m["note"], ""]
     lines += [
@@ -552,7 +552,7 @@ def page_datasets_index(infos):
     for ds in DATASETS:
         if ds not in L.NEXT_DATASETS:
             lines += card(ds)
-    lines += ["</div>", "", "## Next", "", "Open datasets whose labels are ready. Models are scored on them as soon as the scans are preprocessed.", "",
+    lines += ["</div>", "", "## Next", "", f"Open datasets whose labels are ready. The foundation models are scored on them after {L.NEXT_WHEN}.", "",
               '<div class="grid cards" markdown>', ""]
     for ds in L.NEXT_DATASETS:
         lines += card(ds)

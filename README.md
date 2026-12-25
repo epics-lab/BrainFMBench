@@ -64,7 +64,7 @@ on their own ([why](https://www.epics-lab.ca/BrainFMBench/docs/protocol/#two-lea
 Scores come from probes on frozen features. The picture above shows the main leaderboard: the held out test mean over
 5 seeds with the linear probe, one row per model, with the best score of each column boxed. Tasks where no model is clearly
 above chance are hidden there; the site shows them with one click. A † marks a note about the entry, listed in
-[`LEADERBOARD.md`](LEADERBOARD.md). The boxplots on the site show 5 fold CV across 5 seeds as
+[`LEADERBOARD.md`](LEADERBOARD.md). The small table below it holds the datasets that come next. The boxplots on the site show 5 fold CV across 5 seeds as
 the box and the held out test results as points. Earlier versions stay browsable on the site; see [`CHANGELOG.md`](CHANGELOG.md).
 
 **Releases are quarterly.** New datasets, tasks and preprocessing options are batched into one release every three months; the next is planned for **March 2027**. New models do not wait for a release: they appear on the leaderboard as soon as their PR is merged. Suggestions for datasets, tasks or models are welcome as an [issue](https://github.com/epics-lab/BrainFMBench/issues/new?template=suggestion.yml) or a PR.
@@ -81,8 +81,8 @@ initiative:
 - **CCNP** — Chinese Color Nest Project (178 subjects)
 
 Next are four open datasets whose labels are ready: **ADHD200** (918 subjects, with matched pairs for ADHD), **PAN** (1136),
-**UCLA** (217) and **MIND** (209). Models are scored on them as soon as the scans are preprocessed. FreeSurfer scores for
-ADHD200 and UCLA are already on their [dataset pages](https://www.epics-lab.ca/BrainFMBench/docs/datasets/#next).
+**UCLA** (217) and **MIND** (209). The FreeSurfer baselines for ADHD200 and UCLA are already in the
+[Coming next](https://www.epics-lab.ca/BrainFMBench/#next) table under the leaderboard; the foundation models follow after January 5, 2027.
 
 The labels of the five RBC datasets are distributed under CC BY-NC-SA 4.0; sources and terms of every label file are in [labels/README.md](labels/README.md).
 

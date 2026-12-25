@@ -22,9 +22,11 @@ from sklearn.dummy import DummyClassifier, DummyRegressor
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 DATASETS = ["HBN", "NKI", "PNC", "BHRC", "CCNP"]
-# labels are in the repo, model features are not there yet: shown in the docs only. Move a dataset to DATASETS
-# once the models are scored on it; before that it would count as zero for them in the column order
-NEXT_DATASETS = ["ADHD200", "PAN", "UCLA", "MIND"]
+# labels are in the repo, model features are not there yet: shown in the docs and in a table of their own under the
+# leaderboard. Move a dataset to DATASETS once the models are scored on it; before that it would count as zero for
+# them in the column order
+NEXT_DATASETS = ["ADHD200", "UCLA", "PAN", "MIND"]
+NEXT_WHEN = "January 5, 2027"   # the foundation models are scored on them after this day
 SEEDS = [0, 1, 2, 3, 42]
 
 # model display order + exact paper colors
@@ -731,8 +733,8 @@ def leaderboard_screenshot(page, out_png):
     chrome = next(filter(None, map(shutil.which, ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"))), None)
     if chrome is None:
         raise RuntimeError("no Chrome found")
-    # header, switches, table and key; everything below them is left out
-    only_top = "<style>main > :not(.tools, .state, .key, .scroll:has(#heat)), footer { display:none !important }</style>" \
+    # header, switches, table, key and the datasets that come next; everything below them is left out
+    only_top = "<style>main > :not(.tools, .state, .key, .scroll:has(#heat), .next), footer { display:none !important }</style>" \
                "<script>document.documentElement.dataset.theme = 'dark'</script></head>"
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:   # Chrome may still be closing
         html, shot = pathlib.Path(d, "page.html"), pathlib.Path(d, "shot.png")
@@ -746,6 +748,24 @@ def leaderboard_screenshot(page, out_png):
     if bottom < 900:
         raise RuntimeError("the table is missing in the picture")
     img.crop((0, 0, img.width, min(img.height, bottom + 36))).save(out_png)
+
+
+def next_data(itable):
+    """FreeSurfer scores of NEXT_DATASETS for the table under the leaderboard."""
+    sets = [dict(ds=ds, url=f"{DOCS_URL}datasets/{ds.lower()}/", n=_n_subjects(ds),
+                 tasks=[(t, n, is_cls) for t, n, is_cls in OV_TASKS if _n_subjects(ds, t)]) for ds in NEXT_DATASETS]
+    models = [m for m in ("FS aparc", "FS Schaefer") if any(k[1] == m and k[3] in NEXT_DATASETS for k in itable)]
+    rows = {(p, m, ds, t): r for (p, m, _pp, ds), tasks in itable.items() if m in models for t, r in tasks.items()}
+    cells = {}
+    for p, _ in PROBES:
+        for metric, (cls_m, reg_m) in OV_METRICS.items():
+            cells[f"{p}|{metric}"] = [[
+                [(lambda r, key: [f"{r[key + '_mean']:.2f}", f"{r[key + '_mean']:.3f} ± {r[key + '_std']:.3f}"] if r else None)(
+                    rows.get((p, m, s["ds"], t)), (cls_m if is_cls else reg_m)[0]) for t, _n, is_cls in s["tasks"]]
+                for s in sets] for m in models]
+    return dict(models=models, when=NEXT_WHEN.split(",")[0], cells=cells,
+                sets=[dict(ds=s["ds"], url=s["url"], n=s["n"], tasks=[[n, is_cls] for _t, n, is_cls in s["tasks"]]) for s in sets],
+                metrics={k: [cls_m[1], reg_m[1]] for k, (cls_m, reg_m) in OV_METRICS.items()})
 
 
 def make_overview(itable, probe, view, metric="main"):
@@ -944,7 +964,9 @@ def make_interactive(itable, out_html, extra_html=""):
         "BOARDS_HIDDEN": "" if "whole" in views else " hidden",
         **{k: str(len({k_[1] for k_ in itable if not k_[1].startswith("FS ") and (k_[2] == WHOLE) == w}))
            for k, w in (("N_BRAIN", False), ("N_WHOLE", True))},
-        "NEXT": (f' <a href="{DOCS_URL}datasets/#next">{", ".join(NEXT_DATASETS[:-1])} and {NEXT_DATASETS[-1]}</a> come next.'
+        "NEXT_HIDDEN": "" if NEXT_DATASETS else " hidden", "NEXT_WHEN": NEXT_WHEN,
+        "NEXT_DATA": _json.dumps(next_data(itable), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
+        "NEXT": (f' <a href="#next">{", ".join(NEXT_DATASETS[:-1])} and {NEXT_DATASETS[-1]}</a> come next.'
                  if len(NEXT_DATASETS) > 1 else ""),
         "DATE": datetime.date.today().strftime("%B %-d, %Y"),
         "PLOT": fig.to_json().replace("</", "<\\/"), "PLOTLY": tag.group(1), "PLOTLY_SRI": tag.group(2) or "",
@@ -1247,7 +1269,8 @@ def main():
         blk = ["<!-- LEADERBOARD:START -->", ""]
         if fig_ok:
             shot = os.path.isfile(os.path.join(REPO, "figures", "leaderboard.png"))
-            img = (f"[![The BrainFMBench leaderboard: one row per model, one column per task and dataset, the best score of each column boxed]"
+            img = (f"[![The BrainFMBench leaderboard: one row per model, one column per task and dataset, the best score of each column boxed"
+                   f"{'. Below it, the datasets that come next with their FreeSurfer scores' if NEXT_DATASETS else ''}]"
                    f"(figures/leaderboard.png?v={_file_v('leaderboard.png')})]({PAGES_URL})" if shot
                    else f"[![Leaderboard boxplots](figures/leaderboard_boxplots.png?v={_png_v()})]({PAGES_URL})")
             blk += [img, "",

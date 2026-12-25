@@ -14,7 +14,7 @@ Every task is predicted from one frozen feature vector per subject, with the sam
 | **Handedness** | classification, left vs right | balanced accuracy, AUC | PNC, HBN, NKI, PAN |
 | **ADHD** | classification, matched pairs | balanced accuracy, AUC | ADHD200 |
 
-ADHD200, PAN, UCLA and MIND are [next](datasets/index.md#next): their labels are ready, and models are scored on them as soon as the scans are preprocessed.
+ADHD200, PAN, UCLA and MIND are [next](datasets/index.md#next): their labels are ready, and the foundation models are scored on them after January 5, 2027.
 
 ## Label definitions
 

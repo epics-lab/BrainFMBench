@@ -73,6 +73,19 @@ fieldset input:focus-visible + span { outline:3px solid #f2c14e; outline-offset:
 .heat tbody tr:last-child td, .heat tbody tr:last-child .m { padding-bottom:8px; }
 .heat tbody tr:hover .m { background:var(--head); }
 
+.next h2 { margin-top:36px; }
+.next .grp a { color:var(--ink); text-decoration:none; }
+.next .grp a:hover { color:var(--link); text-decoration:underline; }
+.next .task { padding:5px 2px 8px; text-align:center; font-size:13px; line-height:1.25; }
+.next .task small { display:block; color:var(--soft); font-size:11px; }
+.next td span { background:var(--head); }
+.next .wait { text-align:center; color:var(--soft); font-size:13px; }
+.next .wait span { background:none; border:1px dashed var(--line); }
+.next .wait[rowspan] { position:relative; }
+.next .wait[rowspan] span { position:absolute; inset:1.5px 1.5px 8px; display:flex; align-items:center; justify-content:center; }
+.next .heat { padding-right:7px; }
+.next .heat tr > :last-child { padding-right:1.5px; }
+
 .key { display:flex; gap:8px 26px; flex-wrap:wrap; margin:12px 0 6px; font-size:13px; color:var(--soft); align-items:center; }
 .ramp { display:inline-flex; align-items:center; gap:8px; }
 .ramp i { width:84px; height:12px; border-radius:3px; background:linear-gradient(90deg,#f1f3ef,#bfd9cf,#5fa58c); border:1px solid var(--line); }
