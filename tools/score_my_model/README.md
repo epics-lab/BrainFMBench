@@ -16,7 +16,8 @@ python score_my_model.py my_features
 ```
 
 `--demo` scores the FreeSurfer features of CCNP again and compares every number with the published ones. Run it first. It takes
-less than a minute, tells you if your setup reproduces the leaderboard, and shows what the result looks like.
+less than a minute, tells you if your setup reproduces the leaderboard, and shows what the result looks like. On a Mac the random
+forest can come out a little different, because its processor rounds in another way. The demo knows that and tells you how much.
 
 `my_features` is a folder with one table per dataset, for example `NKI.csv`: the column `subject_id`, then one column per number of
 the embedding. This is the format of `models/<name>/features` in this repository.

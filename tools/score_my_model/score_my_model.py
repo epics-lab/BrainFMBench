@@ -36,6 +36,7 @@ INSTALL = f"python -m pip install -r {RAW}/main/eval/requirements-scoring.txt"
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "brainfmbench"
 UNOFFICIAL = "Unofficial result, computed by the user with score_my_model.py. Not an entry of the BrainFMBench leaderboard."
 MIN_PEOPLE, MIN_GROUP = 50, 20   # with fewer, some folds of the protocol have nobody left to test on
+LIMIT = 0.04   # what the demo may be off with the right packages, see check_demo
 TIMES = """time on one core of a 2.1 GHz server, for the 958 people of NKI:
   features   linear sex   linear age   rf sex   rf age
   136        39 s         15 s         27 s     4 min
@@ -378,11 +379,12 @@ def draw_card(summary, name, commit, path):
     plt.close(fig)
 
 
-def check_demo(rows, published):
-    """Compare every stored number with the published results.json. True when the setup gives the official numbers.
-    The linear probe on a classification task may move a little, that happens from one processor to another."""
+def check_demo(rows, published, other=()):
+    """Compare every stored number with the published results.json. True when the setup is fine. other: packages in another version.
+    The right packages alone don't give the same digits everywhere. Two splits of a tree are often equally good, and then the last digit
+    decides, which a Mac rounds in another way. In about 50 tries rounding alone moved a final score of this demo by up to 0.033."""
     flat = lambda v: v if isinstance(v, list) else [v]
-    off, close, compared = set(), True, 0
+    off, shifts, close, compared = set(), [], True, 0
     print("\nCompared with the published results.json:")
     for r in rows:
         where = f"{r['dataset']} {r['task']}, {r['probe']} probe"
@@ -396,16 +398,20 @@ def check_demo(rows, published):
               + (f", the largest difference is {gap:.1g}" if gap else ""))
         if not all(abs(a - b) <= 1e-6 for a, b in pairs):   # less is rounding
             off.add((r["probe"], "test_acc_mean" in r))
-            close &= all(abs(r[k] - old[k]) <= 0.02 for k in r if k.startswith("test_") and k.endswith("_mean"))
+        final = [k for k in r if k.startswith("test_") and k.endswith("_mean")]
+        shifts += [abs(r[k] - old[k]) for k in final]
+        close &= all(abs(r[k] - old[k]) <= LIMIT * max(1, abs(old[k])) for k in final)
     if not compared:
         return False
     if not off:
         print("Your setup gives the official numbers.")
         return True
-    if off == {("linear", True)} and close:
-        print("Your setup is fine. Only the linear probe on a classification task moved a little, which happens from one processor to another.")
+    if close and (not other or off == {("linear", True)}):
+        print(f"Your setup is fine. The final scores differ from the published ones by {max(shifts):.3f} at most. "
+              "Small differences like these come from the processor, for example on a Mac.")
         return True
-    print(f"This setup does not reproduce the leaderboard, so your own scores can be off too. Install its package versions:\n  {INSTALL}")
+    print("This setup does not reproduce the leaderboard, so your own scores can be off too. "
+          + (f"Install its package versions:\n  {INSTALL}" if other else f"The package versions are right, so please open an issue with this output: {GITHUB}/issues"))
     return False
 
 
@@ -493,7 +499,7 @@ def main(argv=None):
     draw_card(summary, name, commit, out / "card.png")
     print(f"\nWritten to {out}: results.json, scores.csv and card.png." + f" Your earlier result is still in {first}." * (number > 1))
     if args.demo:
-        return 0 if check_demo(rows, json.loads((root / "models" / "fs_aparc" / "results.json").read_text(encoding="utf-8"))) else 1
+        return 0 if check_demo(rows, json.loads((root / "models" / "fs_aparc" / "results.json").read_text(encoding="utf-8")), other) else 1
     print("To get on the leaderboard, open a pull request: https://www.epics-lab.ca/BrainFMBench/docs/submit/")
     return 0
 

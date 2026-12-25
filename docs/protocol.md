@@ -28,7 +28,7 @@ Boxplots show the 25 cross validation values as the box and the five held out re
 | **Linear** | L2 logistic regression | ridge |
 | **Random forest** | 200 trees, depth 6 | 200 trees, depth 6 |
 
-The linear probe picks its regularization by an inner 5 fold cross validation on the training data. Dependencies are pinned, scikit-learn 1.7.1, numpy 2.4.2 and pandas 2.2.3, so a rerun gives the same scores. The one exception is the linear probe on classification, where a few scores can move by a few thousandths.
+The linear probe picks its regularization by an inner 5 fold cross validation on the training data. Dependencies are pinned, scikit-learn 1.7.1, numpy 2.4.2 and pandas 2.2.3, so a rerun gives the same scores. There are two exceptions. The linear probe on classification can move by a few thousandths. And on another kind of processor, such as a Mac, the random forest can come out a little different: two splits of a tree are often equally good, and then the rounding decides. In our smallest dataset, CCNP, that can move a score by up to about 0.03.
 
 The classes of handedness and p factor ≠ 0 are unbalanced. The random forest weights them, the logistic regression does not, so on these two tasks the linear probe predicts the larger class for almost every model and its balanced accuracy is 0.5.
 

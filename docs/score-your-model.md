@@ -14,7 +14,7 @@ python score_my_model.py --demo
 python score_my_model.py my_features
 ```
 
-`--demo` scores the FreeSurfer features of CCNP again and compares every number with the published ones. Run it first, it tells you if your setup reproduces the leaderboard. Use Python 3.11, 3.12 or 3.13, so that you get the exact package versions of the leaderboard.
+`--demo` scores the FreeSurfer features of CCNP again and compares every number with the published ones. Run it first, it tells you if your setup reproduces the leaderboard. On a Mac the random forest can come out a little different, because its processor rounds in another way. The demo knows that and tells you how much. Use Python 3.11, 3.12 or 3.13, so that you get the exact package versions of the leaderboard.
 
 There is also a [notebook](https://github.com/epics-lab/BrainFMBench/blob/main/tools/score_my_model/score_my_model.ipynb), on your computer or [on Colab](https://colab.research.google.com/github/epics-lab/BrainFMBench/blob/main/tools/score_my_model/score_my_model.ipynb), and a page with [three project ideas for a hackathon](https://github.com/epics-lab/BrainFMBench/blob/main/tools/score_my_model/BRAINHACK.md).
 

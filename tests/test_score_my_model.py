@@ -3,6 +3,7 @@ import csv
 import importlib.metadata
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -98,6 +99,7 @@ def test_half_of_the_people_get_a_score_and_their_own_chance_but_no_place(tmp_pa
 @pytest.mark.skipif(not (ROOT / "models" / "fs_aparc" / "features" / "CCNP.csv").is_file(), reason="sparse checkout")
 @pytest.mark.skipif(any(importlib.metadata.version(k) != v for k, v in re.findall(
     r"^(scikit-learn|numpy)==(\S+)", (ROOT / "eval" / "requirements-scoring.txt").read_text(), re.M)), reason="other package versions")
+@pytest.mark.skipif(platform.machine().lower() not in ("x86_64", "amd64"), reason="another processor decides between equally good splits in another way")
 def test_scores_are_the_published_ones_to_the_last_digit(monkeypatch):
     """The first of the five seeds, to keep it short. `score_my_model.py --demo` compares all five."""
     monkeypatch.setattr(scorer, "SEEDS", scorer.SEEDS[:1])
@@ -108,13 +110,15 @@ def test_scores_are_the_published_ones_to_the_last_digit(monkeypatch):
     assert (people, missing) == (177, 0)
 
 
-def test_demo_only_passes_with_the_official_numbers(capsys):
+def test_demo_passes_on_another_processor_but_not_with_other_packages(capsys):
     published = [PUBLISHED, LINEAR]
     assert tool.check_demo(published, published)
     assert "64 of 64 numbers are identical" in capsys.readouterr().out
     assert tool.check_demo([dict(PUBLISHED, test_acc_mean=PUBLISHED["test_acc_mean"] + 1e-15)], published)      # rounding
-    assert not tool.check_demo([dict(PUBLISHED, test_acc_mean=0.7)], published)
-    assert not tool.check_demo([dict(PUBLISHED, test_acc_mean=PUBLISHED["test_acc_mean"] + 1e-3)], published)       # the forest has to be exact
+    mac = [dict(PUBLISHED, test_auc_mean=PUBLISHED["test_auc_mean"] + 0.004, cv_acc_values=[PUBLISHED["cv_acc_values"][0] - 0.04, *PUBLISHED["cv_acc_values"][1:]]), LINEAR]
+    assert tool.check_demo(mac, published) and "differ from the published ones by 0.004 at most" in capsys.readouterr().out
+    assert not tool.check_demo(mac, published, ["scikit-learn 1.9.1 instead of 1.7.1"]) and "Install its package versions" in capsys.readouterr().out
+    assert not tool.check_demo([dict(PUBLISHED, test_acc_mean=0.6)], published) and "open an issue" in capsys.readouterr().out
     assert not tool.check_demo([dict(PUBLISHED, dataset="PAN")], published)                                     # nothing to compare
 
 
