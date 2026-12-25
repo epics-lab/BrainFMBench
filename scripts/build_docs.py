@@ -55,7 +55,7 @@ DATASETS = {
                     note="Children, teenagers and young adults with and without ADHD. The ADHD label exists for matched pairs only: a person with ADHD and a control "
                          "from the same site, with the same type of scan, of the same sex and at most two years apart. Site alone would otherwise predict the diagnosis. "
                          "Both people of a pair always stay on the same side of a split, see [Protocol](../protocol.md#splits-and-seeds).",
-                    baseline="From the FreeSurfer 5.3 results that INDI shares, for 910 of the 918 people. "
+                    baseline="From the FreeSurfer 5.3 results that INDI shares, for 885 of the 893 people. "
                              "The sites differ in age and in the share of girls, so part of the sex and age scores is about the site: "
                              "site and age alone reach an AUC of about 0.65 for sex, and site and sex alone an error of about 2 years for age. For ADHD, site, type of scan and sex give 0.5.",
                     terms="Labels are derived from the tables of the ADHD-200 Sample, which INDI shares for non commercial research"),

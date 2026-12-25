@@ -33,7 +33,8 @@ These four have labels only for now. Models are scored on them as soon as the sc
 
 - **ADHD200** comes from the open bucket of the [International Neuroimaging Data-sharing Initiative](https://fcon_1000.projects.nitrc.org/indi/adhd200/)
   (`s3://fcp-indi/data/Projects/ADHD200`), which shares the ADHD-200 Sample for non commercial research. It holds the first session of
-  the 918 people whose T1w was not marked questionable by the site. `adhd` is 1 for any type of ADHD and 0 for typically developing.
+  the 893 people whose T1w was not marked questionable by the site. 25 people from NeuroIMAGE are left out, because the table
+  says their data needs permission to use. `adhd` is 1 for any type of ADHD and 0 for typically developing.
   It is filled for 229 matched pairs only, numbered in `pair`: same site, same type of scan, same sex and at most two years apart.
   The type of scan is read from the file sizes, because some sites used more than one. Scoring keeps a pair on one side of every split.
 - **PAN** comes from [OpenNeuro ds007522](https://doi.org/10.18112/openneuro.ds007522.v3.0.2), version 3.0.2, CC0. First visit only.

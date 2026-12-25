@@ -80,7 +80,7 @@ initiative:
 - **BHRC** — Brazil High Risk Cohort (542 subjects)
 - **CCNP** — Chinese Color Nest Project (178 subjects)
 
-Next are four open datasets whose labels are ready: **ADHD200** (918 subjects, with matched pairs for ADHD), **PAN** (1136),
+Next are four open datasets whose labels are ready: **ADHD200** (893 subjects, with matched pairs for ADHD), **PAN** (1136),
 **UCLA** (217) and **MIND** (209). The FreeSurfer baselines for ADHD200 and UCLA are already in the
 [Coming next](https://www.epics-lab.ca/BrainFMBench/#next) table under the leaderboard; the foundation models follow after January 5, 2027.
 
