@@ -69,6 +69,8 @@ DATASETS = {
                  doi="https://doi.org/10.1038/sdata.2016.110",
                  note="Adults with and without a psychiatric diagnosis. The 48 scans with a known ghost artifact are left out. There is no diagnosis task, "
                       "because patients and controls were not spread evenly over the two scanners.",
+                 baseline="From the public FreeSurfer 6.0 results of [Gorgolewski et al. 2017](https://doi.org/10.12688/f1000research.11964.2), for all 217 people. "
+                          "Scanner and age alone reach an AUC of about 0.55 for sex, and scanner and sex alone say nothing about age.",
                  terms="Labels come from the dataset's participants table under CC0"),
     "MIND": dict(full="Michigan Neural Distinctiveness Study", url="https://doi.org/10.18112/openneuro.ds007857.v1.0.4", host="OpenNeuro",
                  cite="Gagnon, H. et al. Michigan Neural Distinctiveness (MiND) study protocol: investigating the scope, causes, and consequences of age-related neural dedifferentiation. *BMC Neurol.* 19, 61 (2019).",

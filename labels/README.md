@@ -39,7 +39,7 @@ These four have labels only for now. Models are scored on them as soon as the sc
 - **PAN** comes from [OpenNeuro ds007522](https://doi.org/10.18112/openneuro.ds007522.v3.0.2), version 3.0.2, CC0. First visit only.
   Six people whose scans appear under two names are left out. Papers have to include the network's writing block, see the dataset's README.
 - **UCLA** comes from [OpenNeuro ds000030](https://doi.org/10.18112/openneuro.ds000030.v1.0.0), version 1.0.0, CC0. The 48 scans with a
-  known ghost artifact are left out.
+  known ghost artifact are left out. The FreeSurfer features are from [Gorgolewski et al. 2017](https://doi.org/10.12688/f1000research.11964.2).
 - **MIND** comes from [OpenNeuro ds007857](https://doi.org/10.18112/openneuro.ds007857.v1.0.4), version 1.0.4, CC0. Only people of 65 and
   older who were scanned after the scanner upgrade.
 
