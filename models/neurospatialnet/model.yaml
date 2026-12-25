@@ -1,0 +1,41 @@
+name: NeuroSpatialNet (tuned)
+authors:
+  - Militello, A.
+  - Schiffer, C.
+submitted_by: Militello, Antonio
+description: SpatialNCE 2D ResNet-18 on 64 px MRI patches, pretrained on OpenMind; per-anchor PCA readout at 208 fixed MNI anchors x 3 planes
+preprocessing: turboprep-affine
+preprocessing_label: "turboprep with affine registration to MNI 1 mm"
+embedding_dim: 6656
+architecture: >-
+  2D ResNet-18 without stem (64-128-256-512, global average pool, 512-d), 64x64 patches; patches cut in
+  3 planes at 208 fixed MNI anchors (128 cortical, 80 deep), planes averaged per anchor, each anchor
+  projected onto its own 32 PCA directions fitted on 300 OpenMind training subjects; 208 x 32 = 6656
+model_card: https://huggingface.co/antomili2002/NeuroSpatialNet
+weights: https://huggingface.co/antomili2002/NeuroSpatialNet
+cluster_only: true
+cpus: 8
+walltime: "6:00:00"
+pretraining_overlap:
+  - HBN
+  - NKI
+note: >-
+  Pretrained on OpenMind, which contains 3 HBN / NKI subjects of the benchmark. Tuned on BrainFMBench: the
+  readout was developed in four steps compared on all five datasets, starting from a mean over patches per
+  subject, then mean and standard deviation, then fixed anchors placed at random, then the whole-brain anchors
+  used here. Weights are released under CC BY-NC 4.0 (non-commercial research use).
+datasets:
+  - NKI
+  - HBN
+  - PNC
+  - BHRC
+  - CCNP
+tasks:
+  - sex
+  - age
+  - bmi
+  - p_factor_nonzero
+  - p_factor
+  - internalizing
+  - externalizing
+  - handedness

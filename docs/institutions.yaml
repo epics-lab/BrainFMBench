@@ -93,3 +93,9 @@
   institutions:
     - {name: University of Michigan, city: "Ann Arbor, USA", lat: 42.2837, lon: -83.7290}
     - {name: University of Cologne, city: "Cologne, Germany", lat: 50.9252, lon: 6.9193}
+
+- models: [NeuroSpatialNet (tuned)]
+  source: https://huggingface.co/antomili2002/NeuroSpatialNet
+  institutions:
+    - {name: Heinrich Heine University Düsseldorf, city: "Düsseldorf, Germany", lat: 51.1908, lon: 6.7935}
+    - {name: "Forschungszentrum Jülich, Institute of Neuroscience and Medicine (INM-1)", city: "Jülich, Germany", lat: 50.9054, lon: 6.4119}
