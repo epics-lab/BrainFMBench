@@ -1,4 +1,4 @@
-name: NeuroSpatialNet
+name: NeuroSpatialNet (tuned)
 authors:
   - Militello, A.
   - Schiffer, C.
@@ -20,9 +20,10 @@ pretraining_overlap:
   - HBN
   - NKI
 note: >-
-  Pretrained on OpenMind, which contains 3 HBN / NKI subjects of the benchmark. The checkpoint and the
-  readout were chosen while comparing against BrainFMBench results. Weights are released under
-  CC BY-NC 4.0 (non-commercial research use).
+  Pretrained on OpenMind, which contains 3 HBN / NKI subjects of the benchmark. Tuned on BrainFMBench: the
+  readout was developed in four steps compared on all five datasets, starting from a mean over patches per
+  subject, then mean and standard deviation, then fixed anchors placed at random, then the whole-brain anchors
+  used here. Weights are released under CC BY-NC 4.0 (non-commercial research use).
 datasets:
   - NKI
   - HBN
