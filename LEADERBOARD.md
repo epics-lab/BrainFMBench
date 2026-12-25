@@ -97,7 +97,7 @@ _Bold: best per column within each probe._
 | BrainIAC | turboprep | 768 | [paper](https://www.nature.com/articles/s41593-026-02202-6) · [code](https://github.com/AIM-KannLab/BrainIAC) |
 | Dinov3D-neuro | turboprep | 792 | [model card](https://huggingface.co/huggingbrain/Dinov3d-Neuro) |
 | FOMO26 AMAES ResEnc-B | Own pipeline: RAS reorientation at native spacing, volume z-score, pad and center crop to 160^3 | 320 | [paper](https://arxiv.org/abs/2506.14432) · [model card](https://huggingface.co/FOMO-MRI/AMAES_resenc_b_fomo300k) · [code](https://github.com/fomo26/fomo-lp) · [project](https://fomo26.github.io) |
-| FS Schaefer | FreeSurfer v6.0.1 (RBC): Schaefer 400 cortical thickness and surface area | 800 | [paper](https://papers.miccai.org/miccai-2026-sat/paper/MedAGI_025.pdf) |
+| FS Schaefer | FreeSurfer v6.0.1 (RBC): Schaefer 400 cortical thickness and surface area. ADHD200 from FreeSurfer 5.3 (INDI), UCLA from FreeSurfer 6.0 (Gorgolewski et al. 2017) | 800 | [paper](https://papers.miccai.org/miccai-2026-sat/paper/MedAGI_025.pdf) |
 | FS aparc | FreeSurfer v6.0.1 (RBC): aparc 68 cortical thickness and surface area. ADHD200 from FreeSurfer 5.3 (INDI), UCLA from FreeSurfer 6.0 (Gorgolewski et al. 2017) | 136 | [paper](https://papers.miccai.org/miccai-2026-sat/paper/MedAGI_025.pdf) |
 | Neuro-JEPA-B | turboprep with affine registration to MNI 1 mm | 768 | [paper](https://arxiv.org/abs/2606.14957) · [model card](https://huggingface.co/NYUMedML/Neuro-JEPA) · [code](https://github.com/NYUMedML/Neuro-JEPA) |
 | Neuro-JEPA-L | turboprep with affine registration to MNI 1 mm | 1024 | [paper](https://arxiv.org/abs/2606.14957) · [model card](https://huggingface.co/NYUMedML/Neuro-JEPA-Large) · [code](https://github.com/NYUMedML/Neuro-JEPA) |
