@@ -3,6 +3,7 @@ __pycache__/
 *.save
 site/
 models/*/results.*.*.json
+brainfmbench_results/
 .docs_build/
 mkdocs.gen.yml
 site/docs/

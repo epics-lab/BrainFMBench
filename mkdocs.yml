@@ -93,6 +93,7 @@ nav:
       - "Quality control: VoxelQC": voxelqc.md
   - Submit a model:
       - submit/index.md
+      - Score it yourself first: score-your-model.md
       - Reference: submit/reference.md
   - Protocol:
       - protocol.md

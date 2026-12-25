@@ -22,6 +22,7 @@
 Every model runs as a frozen encoder on the same subjects from five [Reproducible Brain Charts](https://reprobrainchart.github.io) cohorts,
 and the same linear and random forest probes predict sex, age, BMI and mental health scores from its features.
 To add a model, open a pull request: see [CONTRIBUTING.md](.github/CONTRIBUTING.md). The leaderboard updates automatically.
+To see where your model would stand first, [score its features yourself](tools/score_my_model/) on a laptop.
 Questions and ideas are welcome on our [Discord](https://discord.gg/zgMEYc7bKa).
 
 Paper: [MICCAI 2026 MedAGI workshop](https://papers.miccai.org/miccai-2026-sat/paper/MedAGI_025.pdf) ·
@@ -136,6 +137,7 @@ figures/                the pictures above, rebuilt with every update
 tests/                  tests of the scorer and the submission check
 cluster/                the async cluster runner (reap/sow) + sbatch template
 tools/voxelqc/          interactive QC of raw and preprocessed inputs (VoxelQC)
+tools/score_my_model/   score your own features on a laptop, unofficially
 example-submission/     a minimal, working submission you can copy
 .github/workflows/      validation, scoring, and cluster-extraction workflows
 ```
