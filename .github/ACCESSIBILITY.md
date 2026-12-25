@@ -5,7 +5,7 @@ BrainFMBench is a research benchmark, and its results should be usable by everyo
 ## Priorities
 
 - Every result is available as text, not only as a figure. LEADERBOARD.md lists all scores in tables that screen readers can read.
-- Figures do not rely on colour alone. In the overview heatmap, each cell shows its number, the best model per row is marked with a box, and each row shows whether higher or lower is better.
+- Figures do not rely on colour alone. On the leaderboard, each cell shows its number, the best score per column is marked with a box, and each task shows whether higher or lower is better.
 - Documentation is written in plain language, and submitting a model only needs a text editor, git and a pull request.
 
 We aim to follow WCAG 2.2 AA where it applies, as a goal. The project has not been formally evaluated against it.
@@ -39,12 +39,12 @@ The BrainFMBench maintainers at the EPICS Lab are responsible for accessibility.
 
 ## Supported environments
 
-The repository and LEADERBOARD.md are rendered by GitHub and inherit its accessibility support. The interactive leaderboard at epics-lab.ca and the Hugging Face Space are built with Plotly and have not been tested with assistive technologies.
+The repository and LEADERBOARD.md are rendered by GitHub and inherit its accessibility support. The interactive leaderboard at epics-lab.ca and the Hugging Face Space is an HTML table with box plots built with Plotly below it. It has not been tested with assistive technologies.
 
 ## Known limitations
 
 - The interactive leaderboard has not been tested with screen readers or keyboard only navigation. The same results are available as text in LEADERBOARD.md.
-- The overview and boxplot images have short alt text only. Their full content is in the LEADERBOARD.md tables.
+- The leaderboard, overview and boxplot images have short alt text only. Their full content is in the LEADERBOARD.md tables.
 - Model colours in the boxplots were chosen to match the paper and have not been checked for colour vision differences.
 
 ## Feedback and improvements

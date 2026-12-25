@@ -613,7 +613,7 @@ def page_index(models, infos, native):
         '<div class="bfb-stats">',
         f'<div class="bfb-stat"><b>{n_fm}</b><span>foundation models</span></div>',
         f'<div class="bfb-stat"><b>{n_models - n_fm}</b><span>FreeSurfer baselines</span></div>',
-        f'<div class="bfb-stat"><b>{len(L.DATASETS)}</b><span>datasets</span></div>',
+        f'<div class="bfb-stat"><b>{len(L.DATASETS)}</b><span>datasets, {len(L.NEXT_DATASETS)} more next</span></div>',
         f'<div class="bfb-stat"><b>{n_sub:,}</b><span>subjects</span></div>',
         f'<div class="bfb-stat"><b>{len(L.box_rows())}</b><span>tasks</span></div>',
         '<div class="bfb-stat"><b>2</b><span>probes</span></div>',
@@ -634,7 +634,7 @@ def page_index(models, infos, native):
         "</div>", "",
     ] + map_section(models, root="", models_dir="models/") + [
         "## The leaderboard today", "",
-        f"[![Overview heatmap](assets/fig/leaderboard_overview.png){{ .bfb-fig }}]({SITE})", "",
+        f"[![The leaderboard, one row per model](assets/fig/leaderboard.png){{ .bfb-fig }}]({SITE})", "",
     ]
     lines += [f"<p class='bfb-muted'>Numbers on this site are rebuilt from the repository on every update. Last build {today}.</p>", ""]
     return "\n".join(lines)
@@ -645,7 +645,7 @@ def main():
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(SRC, OUT)
     os.makedirs(os.path.join(OUT, "assets", "fig"), exist_ok=True)
-    for f in ("leaderboard_overview.png", "leaderboard_boxplots.png"):
+    for f in ("leaderboard.png", "leaderboard_overview.png", "leaderboard_boxplots.png"):
         if os.path.isfile(os.path.join(REPO, "figures", f)):
             shutil.copy(os.path.join(REPO, "figures", f), os.path.join(OUT, "assets", "fig", f))
 

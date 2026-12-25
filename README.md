@@ -41,7 +41,7 @@ Paper: [MICCAI 2026 MedAGI workshop](https://papers.miccai.org/miccai-2026-sat/p
 
 <!-- LEADERBOARD:START -->
 
-[![BrainFMBench overview](figures/leaderboard_overview.png?v=8af3a88a)](https://www.epics-lab.ca/BrainFMBench/)
+[![The BrainFMBench leaderboard: one row per model, one column per task and dataset, the best score of each column boxed](figures/leaderboard.png?v=9c0334d4)](https://www.epics-lab.ca/BrainFMBench/)
 
 **[Interactive version](https://www.epics-lab.ca/BrainFMBench/)**
 
@@ -61,9 +61,11 @@ See [`LEADERBOARD.md`](LEADERBOARD.md) for the full table and the [interactive s
 to switch between the linear and random forest probes and to check sensitivity to rigid versus affine registration.
 There are two leaderboards: the main one takes skull stripped input only, and entries that see the whole head are listed
 on their own ([why](https://www.epics-lab.ca/BrainFMBench/docs/protocol/#two-leaderboards)).
-Scores come from probes on frozen features. The overview heatmap shows the held out test mean over
-5 seeds, with the best model in each row boxed; the boxplots show 5 fold CV across 5 seeds as the box and
-the held out test results as points. Earlier versions stay browsable on the site; see [`CHANGELOG.md`](CHANGELOG.md).
+Scores come from probes on frozen features. The picture above shows the main leaderboard: the held out test mean over
+5 seeds with the linear probe, one row per model, with the best score of each column boxed. Tasks where no model is clearly
+above chance are hidden there; the site shows them with one click. A † marks a note about the entry, listed in
+[`LEADERBOARD.md`](LEADERBOARD.md). The boxplots on the site show 5 fold CV across 5 seeds as
+the box and the held out test results as points. Earlier versions stay browsable on the site; see [`CHANGELOG.md`](CHANGELOG.md).
 
 **Releases are quarterly.** New datasets, tasks and preprocessing options are batched into one release every three months; the next is planned for **March 2027**. New models do not wait for a release: they appear on the leaderboard as soon as their PR is merged. Suggestions for datasets, tasks or models are welcome as an [issue](https://github.com/epics-lab/BrainFMBench/issues/new?template=suggestion.yml) or a PR.
 
@@ -79,14 +81,16 @@ initiative:
 - **CCNP** — Chinese Color Nest Project (178 subjects)
 
 Next are four open datasets whose labels are ready: **ADHD200** (918 subjects, with matched pairs for ADHD), **PAN** (1136),
-**UCLA** (217) and **MIND** (209). Models are scored on them as soon as the scans are preprocessed.
+**UCLA** (217) and **MIND** (209). Models are scored on them as soon as the scans are preprocessed. FreeSurfer scores for
+ADHD200 and UCLA are already on their [dataset pages](https://www.epics-lab.ca/BrainFMBench/docs/datasets/#next).
 
 The labels of the five RBC datasets are distributed under CC BY-NC-SA 4.0; sources and terms of every label file are in [labels/README.md](labels/README.md).
 
 Tasks: **sex** classification (balanced accuracy and AUC), **age** / **BMI** regression (mean absolute
 error and R²), the RBC harmonized **p factor**, **internalizing** and **externalizing** scores as regression
 (MAE and R²) on all five datasets, p factor zero vs nonzero classification (balanced accuracy and AUC) on PNC, and
-**handedness**, left vs right, as classification (balanced accuracy and AUC) on PNC, HBN and NKI. Inputs are offered with four preprocessing options:
+**handedness**, left vs right, as classification (balanced accuracy and AUC) on PNC, HBN and NKI. **ADHD** follows with
+ADHD200, as classification of matched pairs. Inputs are offered with four preprocessing options:
 [turboprep](https://github.com/LemuelPuglisi/turboprep) with rigid registration (default), turboprep with
 affine registration to MNI 1 mm, [CAT12](https://neuro-jena.github.io/cat/) gray matter maps, and the raw T1w
 for models with their own pipeline, which has to remove the skull.
@@ -125,7 +129,10 @@ same subject, and lets you rate scans, flag problems and export the decisions.
 models/<name>/          submitted models (model.yaml + features, or + extract.py)
 labels/<DS>.csv         shared task labels per dataset (see labels/README.md)
 eval/scorer.py          the downstream probing protocol
-scripts/                scoring, leaderboard, and submission validation
+scripts/                scoring, leaderboard, docs, and submission validation
+docs/                   the docs site; model and dataset pages are generated
+figures/                the pictures above, rebuilt with every update
+tests/                  tests of the scorer and the submission check
 cluster/                the async cluster runner (reap/sow) + sbatch template
 tools/voxelqc/          interactive QC of raw and preprocessed inputs (VoxelQC)
 example-submission/     a minimal, working submission you can copy

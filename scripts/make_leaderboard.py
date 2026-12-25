@@ -722,6 +722,31 @@ def overview_data(itable, probe, view, metric="main"):
     return cols, rows
 
 
+def leaderboard_screenshot(page, out_png):
+    """A picture of the leaderboard page for the README and the docs, taken with the Chrome that also draws the plotly figures."""
+    import pathlib
+    import subprocess
+    import tempfile
+    from PIL import Image, ImageChops
+    chrome = next(filter(None, map(shutil.which, ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"))), None)
+    if chrome is None:
+        raise RuntimeError("no Chrome found")
+    # header, switches, table and key; everything below them is left out
+    only_top = "<style>main > :not(.tools, .state, .key, .scroll:has(#heat)), footer { display:none !important }</style></head>"
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:   # Chrome may still be closing
+        html, shot = pathlib.Path(d, "page.html"), pathlib.Path(d, "shot.png")
+        html.write_text(open(page).read().replace("</head>", only_top, 1))
+        subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--window-size=1280,3000",
+                        "--force-device-scale-factor=1.5", "--virtual-time-budget=5000", f"--user-data-dir={d}/profile",
+                        f"--screenshot={shot}", html.as_uri()], check=True, capture_output=True, timeout=120)
+        img = Image.open(shot).convert("RGB")
+    empty = Image.new("RGB", img.size, img.getpixel((0, img.height - 1)))
+    bottom = ImageChops.difference(img, empty).getbbox()[3]
+    if bottom < 900:
+        raise RuntimeError("the table is missing in the picture")
+    img.crop((0, 0, img.width, min(img.height, bottom + 36))).save(out_png)
+
+
 def make_overview(itable, probe, view, metric="main"):
     """Task by model heatmap of overview_data(), used for the README figure."""
     import plotly.graph_objects as go
@@ -918,6 +943,8 @@ def make_interactive(itable, out_html, extra_html=""):
         "BOARDS_HIDDEN": "" if "whole" in views else " hidden",
         **{k: str(len({k_[1] for k_ in itable if not k_[1].startswith("FS ") and (k_[2] == WHOLE) == w}))
            for k, w in (("N_BRAIN", False), ("N_WHOLE", True))},
+        "NEXT": (f' <a href="{DOCS_URL}datasets/#next">{", ".join(NEXT_DATASETS[:-1])} and {NEXT_DATASETS[-1]}</a> come next.'
+                 if len(NEXT_DATASETS) > 1 else ""),
         "DATE": datetime.date.today().strftime("%B %-d, %Y"),
         "PLOT": fig.to_json().replace("</", "<\\/"), "PLOTLY": tag.group(1), "PLOTLY_SRI": tag.group(2) or "",
         "TABLES": extra_html, "DATA": _json.dumps(ov, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
@@ -927,6 +954,11 @@ def make_interactive(itable, out_html, extra_html=""):
     with open(out_html, "w") as f:
         f.write(page)
     print(f"Wrote {out_html}")
+    try:
+        leaderboard_screenshot(out_html, os.path.join(REPO, "figures", "leaderboard.png"))
+        print("wrote leaderboard picture")
+    except Exception as e:
+        print(f"leaderboard picture failed, keeping the old one: {e}")
 
 
 # every task reports all of its metrics: (result key, label, decimals, higher is better)
@@ -1213,8 +1245,9 @@ def main():
     if os.path.isfile(readme):
         blk = ["<!-- LEADERBOARD:START -->", ""]
         if fig_ok:
-            ovp = os.path.isfile(os.path.join(REPO, "figures", "leaderboard_overview.png"))
-            img = (f"[![BrainFMBench overview](figures/leaderboard_overview.png?v={_file_v('leaderboard_overview.png')})]({PAGES_URL})" if ovp
+            shot = os.path.isfile(os.path.join(REPO, "figures", "leaderboard.png"))
+            img = (f"[![The BrainFMBench leaderboard: one row per model, one column per task and dataset, the best score of each column boxed]"
+                   f"(figures/leaderboard.png?v={_file_v('leaderboard.png')})]({PAGES_URL})" if shot
                    else f"[![Leaderboard boxplots](figures/leaderboard_boxplots.png?v={_png_v()})]({PAGES_URL})")
             blk += [img, "",
                     f"**[Interactive version]({PAGES_URL})**", ""]
@@ -1241,7 +1274,7 @@ def main():
             n = len({(yaml.safe_load(open(os.path.join(os.path.dirname(r), "model.yaml"))) or {}).get("name", r)
                      for r in glob.glob(os.path.join(root, "models", "*", "results.json"))})
             c2 = re.sub(r"_Models-\d+-", f"_Models-{n}-", c)
-            c2 = re.sub(r"/Datasets-\d+-", f"/Datasets-{len(DATASETS)}-", c2)
+            c2 = re.sub(r"_Datasets-\d+-", f"_Datasets-{len(DATASETS) + len(NEXT_DATASETS)}-", c2)
             preps = {(yaml.safe_load(open(p)) or {}).get("preprocessing")
                      for p in glob.glob(os.path.join(root, "models", "*", "model.yaml"))} - {None, "freesurfer"}
             c2 = re.sub(r"/Preprocessing_options-\d+-", f"/Preprocessing_options-{len(preps)}-", c2)
