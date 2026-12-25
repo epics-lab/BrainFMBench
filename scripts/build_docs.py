@@ -55,7 +55,7 @@ DATASETS = {
                     note="Children, teenagers and young adults with and without ADHD. The ADHD label exists for matched pairs only: a person with ADHD and a control "
                          "from the same site, with the same type of scan, of the same sex and at most two years apart. Site alone would otherwise predict the diagnosis. "
                          "Both people of a pair always stay on the same side of a split, see [Protocol](../protocol.md#splits-and-seeds).",
-                    baseline="From the FreeSurfer 5.3 tables that INDI shares, for 910 of the 918 people. "
+                    baseline="From the FreeSurfer 5.3 results that INDI shares, for 910 of the 918 people. "
                              "The sites differ in age and in the share of girls, so part of the sex and age scores is about the site: "
                              "site and age alone reach an AUC of about 0.65 for sex, and site and sex alone an error of about 2 years for age. For ADHD, site, type of scan and sex give 0.5.",
                     terms="Labels are derived from the tables of the ADHD-200 Sample, which INDI shares for non commercial research"),
@@ -479,17 +479,21 @@ def page_models_index(models, native):
 
 def baseline_table(ds, m, rows):
     """FreeSurfer scores of a dataset that has no model scores yet."""
-    cell = {(r["task"], r["probe"]): r for r in rows if r["dataset"] == ds and r["model"] == "FS aparc"}
-    if not cell:
+    cell = {(r["model"], r["task"], r["probe"]): r for r in rows if r["dataset"] == ds}
+    atlases = [(fs, name) for fs, name in (("FS aparc", "68 regions"), ("FS Schaefer", "400 regions")) if any(k[0] == fs for k in cell)]
+    if not atlases:
         return []
+    heads = [f"{name}, {probe}" for _, name in atlases for probe in ("linear", "random forest")]
     out = ["", "## FreeSurfer baseline", "", m.get("baseline", ""), "",
-           "| Task | Metric | Linear probe | Random forest |", "|---|---|---|---|"]
+           "| Task | Metric | " + " | ".join(heads) + " |", "|---|---|" + "---|" * len(heads)]
     for t, tname, metrics in L.TASK_TABLES:
         for key, *_ in metrics:
-            if (t, "linear") in cell:
-                vals = [L.fmt(cell[t, p][key + "_mean"], cell[t, p][key + "_std"], L.METRIC[t, key]["places"]) for p in ("linear", "rf")]
+            found = [cell.get((fs, t, p)) for fs, _ in atlases for p in ("linear", "rf")]
+            if any(found):
+                vals = [L.fmt(r[key + "_mean"], r[key + "_std"], L.METRIC[t, key]["places"]) if r else "–" for r in found]
                 out.append(f"| {tname} | {L._mlabel(t, key)} | " + " | ".join(vals) + " |")
-    return out + ["", "Held out test, mean ± std over 5 seeds, thickness and surface area of 68 regions (FS aparc)."]
+    return out + ["", "Held out test, mean ± std over 5 seeds. Cortical thickness and surface area of the 68 Desikan Killiany regions (FS aparc)"
+                  + (" or the 400 Schaefer regions (FS Schaefer)." if len(atlases) == 2 else ".")]
 
 
 def page_dataset(ds, info, native, img_rel, rows=()):

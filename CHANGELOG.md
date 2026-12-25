@@ -4,7 +4,7 @@ BrainFMBench follows the release policy in [CONTRIBUTING.md](.github/CONTRIBUTIN
 
 ## Unreleased
 
-- New open datasets, labels first: ADHD200 with a new ADHD task, PAN, UCLA and MIND each have a page in the docs. ADHD200 and UCLA start with a FreeSurfer baseline. They join the leaderboard once the models are scored on them. No scores change
+- New open datasets, labels first: ADHD200 with a new ADHD task, PAN, UCLA and MIND each have a page in the docs. ADHD200 and UCLA start with both FreeSurfer baselines. They join the leaderboard once the models are scored on them. No scores change
 - README and docs home: a picture of the current leaderboard replaces the old heatmap and is retaken with every build. The leaderboard page names the datasets that come next, and the datasets badge counts them
 - Scoring: labels that come in matched pairs keep both people of a pair on the same side of every split
 - Site: a scoring run that had to wait builds the site from the newest results

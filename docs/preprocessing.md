@@ -46,4 +46,4 @@ Models choose their input with `preprocessing:` in `model.yaml`. Every option co
 
 Several models were also run on the other turboprep registration. The leaderboard shows every model on its own preprocessing by default; the **Swap rigid and affine registration** checkbox on the [leaderboard](https://www.epics-lab.ca/BrainFMBench/) switches those models to the other one, which shows how much a result depends on registration.
 
-FreeSurfer baselines use the Reproducible Brain Charts FreeSurfer outputs, with Desikan Killiany and Schaefer 400 regional features. ADHD200 and UCLA use the FreeSurfer results shared with those datasets, Desikan Killiany only.
+FreeSurfer baselines use the Reproducible Brain Charts FreeSurfer outputs, with Desikan Killiany and Schaefer 400 regional features. ADHD200 and UCLA use the FreeSurfer results shared with those datasets; the Schaefer regions were transferred to each person's surface through the registered sphere.
