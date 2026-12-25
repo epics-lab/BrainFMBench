@@ -61,13 +61,13 @@
     table.innerHTML = '<thead><tr><th class="m" rowspan="2" scope="col">Model</th>' + d.sets.map(function (s) {
       return '<th class="grp gap" scope="colgroup" colspan="' + s.tasks.length + '"><a href="' + esc(s.url) + '">' + esc(s.ds) + '</a><small>n=' + s.n + '</small></th>';
     }).join('') + '</tr><tr>' + d.sets.map(function (s) {
-      return s.tasks.map(function (t, k) { return '<th scope="col" class="task' + (k ? '' : ' gap') + '">' + esc(t[0]) + '<small>' + esc(m[t[1] ? 0 : 1]) + '</small></th>'; }).join('');
+      return s.tasks.map(function (t, k) { return '<th scope="col" class="task' + (k ? '' : ' gap') + '">' + esc(t[0]) + '<small>' + esc(m[t[1] ? 0 : 1]) + (t[2] < s.n ? '<br>n=' + t[2] : '') + '</small></th>'; }).join('');
     }).join('') + '</tr></thead><tbody>' + d.models.map(function (name, i) {
       return '<tr class="base"><th class="m" scope="row"><a href="' + esc(BFB[pick('probe') + '|native|main'].models.find(function (x) { return x.name === name; }).url) + '">' +
         esc(name.replace(/^FS /, 'FreeSurfer ')) + '</a><small>baseline</small></th>' + d.sets.map(function (s, j) {
           if (!ready[j]) return i ? '' : wait(s, d.models.length + 1);
           return cells[i][j].map(function (c, k) {
-            return '<td class="' + (k ? '' : 'gap') + '"' + (c ? ' data-tip="' + esc([name, s.ds + ' ' + s.tasks[k][0], c[1], plain(m[s.tasks[k][1] ? 0 : 1]), s.n].join('|')) + '"' : '') + '><span>' + (c ? c[0] : '') + '</span></td>';
+            return '<td class="' + (k ? '' : 'gap') + '"' + (c ? ' data-tip="' + esc([name, s.ds + ' ' + s.tasks[k][0], c[1], plain(m[s.tasks[k][1] ? 0 : 1]), s.tasks[k][2]].join('|')) + '"' : '') + '><span>' + (c ? c[0] : '') + '</span></td>';
           }).join('');
         }).join('') + '</tr>';
     }).join('') + '<tr class="base"><th class="m" scope="row">Foundation models<small>every model above</small></th>' + d.sets.map(function (s, j) {

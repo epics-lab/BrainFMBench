@@ -764,7 +764,7 @@ def next_data(itable):
                     rows.get((p, m, s["ds"], t)), (cls_m if is_cls else reg_m)[0]) for t, _n, is_cls in s["tasks"]]
                 for s in sets] for m in models]
     return dict(models=models, when=NEXT_WHEN.split(",")[0], cells=cells,
-                sets=[dict(ds=s["ds"], url=s["url"], n=s["n"], tasks=[[n, is_cls] for _t, n, is_cls in s["tasks"]]) for s in sets],
+                sets=[dict(ds=s["ds"], url=s["url"], n=s["n"], tasks=[[n, is_cls, _n_subjects(s["ds"], t)] for t, n, is_cls in s["tasks"]]) for s in sets],
                 metrics={k: [cls_m[1], reg_m[1]] for k, (cls_m, reg_m) in OV_METRICS.items()})
 
 

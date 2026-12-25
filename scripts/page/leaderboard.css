@@ -76,7 +76,7 @@ fieldset input:focus-visible + span { outline:3px solid #f2c14e; outline-offset:
 .next h2 { margin-top:36px; }
 .next .grp a { color:var(--ink); text-decoration:none; }
 .next .grp a:hover { color:var(--link); text-decoration:underline; }
-.next .task { padding:5px 2px 8px; text-align:center; font-size:13px; line-height:1.25; }
+.next .task { vertical-align:top; padding:5px 2px 8px; text-align:center; font-size:13px; line-height:1.25; }
 .next .task small { display:block; color:var(--soft); font-size:11px; }
 .next td span { background:var(--head); }
 .next .wait { text-align:center; color:var(--soft); font-size:13px; }
