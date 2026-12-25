@@ -763,13 +763,18 @@ def leaderboard_screenshot(page, out_png):
         raise RuntimeError("no Chrome found")
     # header, switches, table, key and the datasets that come next; everything below them is left out
     only_top = "<style>main > :not(.tools, .state, .key, .scroll:has(#heat), .next), footer { display:none !important }</style>" \
-               "<script>document.documentElement.dataset.theme = 'dark'</script></head>"
+               "<script>document.documentElement.dataset.theme = 'dark'; addEventListener('load', function () {" \
+               " document.documentElement.dataset.table = document.getElementById('heat').offsetWidth; });</script></head>"
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:   # Chrome may still be closing
         html, shot = pathlib.Path(d, "page.html"), pathlib.Path(d, "shot.png")
         html.write_text(open(page).read().replace("</head>", only_top, 1))
-        subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--window-size=1280,3000",
-                        "--force-device-scale-factor=1.5", "--virtual-time-budget=5000", f"--user-data-dir={d}/profile",
-                        f"--screenshot={shot}", html.as_uri()], check=True, capture_output=True, timeout=120)
+        run = lambda width, job: subprocess.run(
+            [chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", f"--window-size={width},3000",
+             "--force-device-scale-factor=1.5", "--virtual-time-budget=5000", f"--user-data-dir={d}/profile", job, html.as_uri()],
+            check=True, capture_output=True, timeout=120).stdout.decode()
+        # with many datasets the table is wider than the page, so the window grows until every column is in the picture
+        table = int(re.search(r'data-table="(\d+)"', run(1280, "--dump-dom")).group(1))
+        run(max(1280, table + 50), f"--screenshot={shot}")
         img = Image.open(shot).convert("RGB")
     empty = Image.new("RGB", img.size, img.getpixel((0, img.height - 1)))
     bottom = ImageChops.difference(img, empty).getbbox()[3]
@@ -863,7 +868,7 @@ def make_interactive(itable, out_html, extra_html=""):
     plot_rows = box_rows()
     fig = make_subplots(rows=len(plot_rows), cols=ncol,
                         subplot_titles=DATASETS + [""] * ncol * (len(plot_rows) - 1),
-                        horizontal_spacing=0.05, vertical_spacing=0.09)
+                        horizontal_spacing=min(0.05, 0.25 / ncol), vertical_spacing=min(0.09, 0.9 / len(plot_rows)))
     in_legend = set()
     default_cats = {}
     for r, (row_label, task, is_cls, metric_ylabel, box_key, dot_key) in enumerate(plot_rows, 1):
@@ -942,7 +947,7 @@ def make_interactive(itable, out_html, extra_html=""):
             if on and t.q1 is not None and t.x[0] not in cats[ax]:
                 cats[ax].append(t.x[0])
         static.update_layout({f"{ax}.categoryarray": v for ax, v in cats.items()})
-        static.update_layout(title_text=f"BrainFMBench leaderboard ({dict(PROBES)[s_probe]}, skull stripped input, each model on its own preprocessing)", width=1300)
+        static.update_layout(title_text=f"BrainFMBench leaderboard ({dict(PROBES)[s_probe]}, skull stripped input, each model on its own preprocessing)", width=260 * ncol)
         static.write_image(os.path.join(REPO, "figures", "leaderboard_boxplots.png"), scale=2)
         print("wrote plotly png")
     except Exception as e:

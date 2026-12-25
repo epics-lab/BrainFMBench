@@ -29,6 +29,8 @@
       g.cols.push(c);
     });
     cols = [].concat.apply([], groups.map(function (g) { return g.cols; }));
+    var many = cols.length > 15;
+    heat.classList.toggle('many', many); heat.parentNode.classList.toggle('wide', many);
     var rows = d.models.map(function (m, i) { return i; });
     var by_ = cols.find(function (c) { return c.ds + c.task === sortKey; });
     if (by_) rows.sort(function (a, b) {
@@ -127,6 +129,8 @@
     Object.assign(lay, { height: H + 300, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', title: { text: '' },
       font: Object.assign({}, lay.font, { color: '#1d2a24', family: 'Inter, system-ui, sans-serif' }),
       margin: Object.assign({}, lay.margin, { t: 50, b: 250 }), legend: Object.assign({}, lay.legend, { y: -160 / H }) });
+    var starts = axes.filter(function (k) { return k[0] === 'x'; }).map(function (k) { return lay[k].domain[0].toFixed(4); });
+    gd.style.minWidth = 224 * starts.filter(function (v, i) { return starts.indexOf(v) === i; }).length + 'px';
     gd.style.minHeight = lay.height + 'px';
     if (window.Plotly) Plotly.react(gd, traces, lay, { responsive: true, displaylogo: false });
   }

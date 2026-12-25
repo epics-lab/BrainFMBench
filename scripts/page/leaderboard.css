@@ -74,6 +74,13 @@ fieldset input:focus-visible + span { outline:3px solid #f2c14e; outline-offset:
 .heat td.gap { min-width:66px; }
 .heat tbody tr:last-child td, .heat tbody tr:last-child .m { padding-bottom:8px; }
 .heat tbody tr:hover .m { background:var(--head); }
+/* many columns: narrower cells, and a box that may grow past the text to the edges of the window */
+.heat.many { font-size:13px; }
+.heat.many thead button { font-size:12px; padding-left:0; padding-right:0; }
+.heat.many thead button small { font-size:10px; }
+.heat.many td { min-width:49px; }
+.heat.many td.gap { min-width:59px; }
+.scroll.wide { box-sizing:border-box; width:max-content; min-width:100%; max-width:calc(100vw - 48px); position:relative; left:50%; transform:translateX(-50%); }
 
 .next h2 { margin-top:36px; }
 .next .grp a { color:var(--ink); text-decoration:none; }
