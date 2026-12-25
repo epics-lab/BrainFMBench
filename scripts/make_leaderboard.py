@@ -723,7 +723,7 @@ def overview_data(itable, probe, view, metric="main"):
 
 
 def leaderboard_screenshot(page, out_png):
-    """A picture of the leaderboard page for the README and the docs, taken with the Chrome that also draws the plotly figures."""
+    """A picture of the leaderboard page in its dark theme for the README and the docs, taken with the Chrome that also draws the plotly figures."""
     import pathlib
     import subprocess
     import tempfile
@@ -732,7 +732,8 @@ def leaderboard_screenshot(page, out_png):
     if chrome is None:
         raise RuntimeError("no Chrome found")
     # header, switches, table and key; everything below them is left out
-    only_top = "<style>main > :not(.tools, .state, .key, .scroll:has(#heat)), footer { display:none !important }</style></head>"
+    only_top = "<style>main > :not(.tools, .state, .key, .scroll:has(#heat)), footer { display:none !important }</style>" \
+               "<script>document.documentElement.dataset.theme = 'dark'</script></head>"
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:   # Chrome may still be closing
         html, shot = pathlib.Path(d, "page.html"), pathlib.Path(d, "shot.png")
         html.write_text(open(page).read().replace("</head>", only_top, 1))

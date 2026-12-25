@@ -41,7 +41,7 @@ Paper: [MICCAI 2026 MedAGI workshop](https://papers.miccai.org/miccai-2026-sat/p
 
 <!-- LEADERBOARD:START -->
 
-[![The BrainFMBench leaderboard: one row per model, one column per task and dataset, the best score of each column boxed](figures/leaderboard.png?v=64166b7f)](https://www.epics-lab.ca/BrainFMBench/)
+[![The BrainFMBench leaderboard: one row per model, one column per task and dataset, the best score of each column boxed](figures/leaderboard.png?v=a9fddc8d)](https://www.epics-lab.ca/BrainFMBench/)
 
 **[Interactive version](https://www.epics-lab.ca/BrainFMBench/)**
 
