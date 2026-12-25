@@ -93,3 +93,8 @@
   institutions:
     - {name: University of Michigan, city: "Ann Arbor, USA", lat: 42.2837, lon: -83.7290}
     - {name: University of Cologne, city: "Cologne, Germany", lat: 50.9252, lon: 6.9193}
+
+- models: [ANCHOR]
+  source: https://openreview.net/forum?id=hojjVAbXjq
+  institutions:
+    - {name: Kyung Hee University, city: "Yongin, South Korea", lat: 37.2408, lon: 127.0821}
