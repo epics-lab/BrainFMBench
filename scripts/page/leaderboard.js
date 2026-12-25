@@ -13,6 +13,12 @@
   }
   function plain(metric) { return metric.replace('bal acc', 'balanced accuracy').replace(' ↑', ', higher is better').replace(' ↓', ', lower is better'); }
 
+  // the last row of both tables: the score without a brain scan
+  var CHANCE = '<tr class="base chance"><th class="m" scope="row">Chance<small>predicts the mean</small></th>';
+  function chanceCell(value, name, metric, n, gap) {
+    return '<td class="' + gap + '" data-tip="' + esc(['Chance', name, value, plain(metric), n].join('|')) + '"><span>' + value + '</span></td>';
+  }
+
   function drawTable() {
     var by = pick('group'), all = $('all').checked, d = BFB[pick('probe') + '|' + view() + '|' + pick('metric')];
     $('swap').disabled = view() === 'whole';
@@ -47,7 +53,7 @@
           return '<td class="' + (best ? 'best' : '') + gap(c) + '"' + (c.txt[i] ? ' data-tip="' + esc([m.name, c.ds + ' ' + c.task, c.hov[i], plain(c.metric), c.n].join('|')) + '"' : '') + '><span' +
             (c.s[i] === null ? '' : ' style="background:' + color(c.s[i]) + '"') + '>' + (c.txt[i] || '') + '</span></td>';
         }).join('') + '</tr>';
-    }).join('') + '</tbody>';
+    }).join('') + CHANCE + cols.map(function (c) { return chanceCell(c.chance, c.ds + ' ' + c.task, c.metric, c.n, gap(c).trim()); }).join('') + '</tr></tbody>';
     $('state').textContent = (view() === 'whole' ? 'These entries also see tissue outside the brain, so their scores are not comparable with the skull stripped leaderboard. ' : '') + (hidden ? hidden + ' of ' + d.cols.length + ' columns are hidden because no model is clearly above chance on them. ' : '') +
       (by_ ? 'Sorted by ' + by_.ds + ' ' + by_.task + '. Select the column again to go back to the average order.' : 'Models are listed by their average over the tasks above chance.');
   }
@@ -68,13 +74,15 @@
     }).join('') + '</tr></thead><tbody>' + d.models.map(function (name, i) {
       return '<tr class="base"><th class="m" scope="row"><a href="' + esc(BFB[pick('probe') + '|native|main'].models.find(function (x) { return x.name === name; }).url) + '">' +
         esc(name.replace(/^FS /, 'FreeSurfer ')) + '</a><small>baseline</small></th>' + d.sets.map(function (s, j) {
-          if (!ready[j]) return i ? '' : wait(s, j, d.models.length + 1);
+          if (!ready[j]) return i ? '' : wait(s, j, d.models.length + 2);
           return cells[i][j].map(function (c, k) {
             return '<td class="' + (k ? '' : 'gap') + '"' + (c ? ' data-tip="' + esc([name, s.ds + ' ' + s.tasks[k][0], c[1], plain(m[s.tasks[k][1] ? 0 : 1]), s.tasks[k][2]].join('|')) + '"' : '') + '><span>' + (c ? c[0] : '') + '</span></td>';
           }).join('');
         }).join('') + '</tr>';
     }).join('') + '<tr class="base"><th class="m" scope="row">Foundation models<small>every model above</small></th>' + d.sets.map(function (s, j) {
       return ready[j] ? wait(s, j, 1) : '';
+    }).join('') + '</tr>' + CHANCE + d.sets.map(function (s, j) {
+      return ready[j] ? s.tasks.map(function (t, k) { return chanceCell(d.chance[pick('metric')][j][k], s.ds + ' ' + t[0], m[t[1] ? 0 : 1], t[2], k ? '' : 'gap'); }).join('') : '';
     }).join('') + '</tr></tbody>';
   }
 

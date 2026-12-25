@@ -490,14 +490,15 @@ def baseline_table(ds, m, rows):
         return []
     heads = [f"{name}, {probe}" for _, name in atlases for probe in ("linear", "random forest")]
     out = ["", "## FreeSurfer baseline", "", m.get("baseline", ""), "",
-           "| Task | Metric | " + " | ".join(heads) + " |", "|---|---|" + "---|" * len(heads)]
+           "| Task | Metric | Chance | " + " | ".join(heads) + " |", "|---|---|---|" + "---|" * len(heads)]
     for t, tname, metrics in L.TASK_TABLES:
         for key, *_ in metrics:
             found = [cell.get((fs, t, p)) for fs, _ in atlases for p in ("linear", "rf")]
             if any(found):
                 vals = [L.fmt(r[key + "_mean"], r[key + "_std"], L.METRIC[t, key]["places"]) if r else "–" for r in found]
-                out.append(f"| {tname} | {L._mlabel(t, key)} | " + " | ".join(vals) + " |")
-    return out + ["", "Held out test, mean ± std over 5 seeds. Cortical thickness and surface area of the 68 Desikan Killiany regions (FS aparc)"
+                chance = f"{L._ov_chance(ds, t, key):.{L.METRIC[t, key]['places']}f}"
+                out.append(f"| {tname} | {L._mlabel(t, key)} | {chance} | " + " | ".join(vals) + " |")
+    return out + ["", "Held out test, mean ± std over 5 seeds. Chance is 0.5 for balanced accuracy and AUC, 0 for R², and for MAE the error of always predicting the mean. Cortical thickness and surface area of the 68 Desikan Killiany regions (FS aparc)"
                   + (" or the 400 Schaefer regions (FS Schaefer)." if len(atlases) == 2 else ".")]
 
 

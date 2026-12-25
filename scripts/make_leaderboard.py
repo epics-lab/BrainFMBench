@@ -136,12 +136,19 @@ def load_rows():
 
 
 def dummy_baseline(dataset, task, is_cls):
+    """Score of always predicting the training mean or the larger group, on the same test people as the models: ordered by
+    subject_id as in eval/scorer.py, and only those with FreeSurfer features, which 8 people in ADHD200 lack."""
     lab_path = os.path.join(REPO, "labels", dataset + ".csv")
     if not os.path.isfile(lab_path):
         return None
-    lab = pd.read_csv(lab_path)
+    lab = pd.read_csv(lab_path).sort_values("subject_id")
     if task not in lab.columns:
         return None
+    for ext, read in ((".csv", pd.read_csv), (".parquet", pd.read_parquet)):
+        feats = os.path.join(REPO, "models", "fs_aparc", "features", dataset + ext)
+        if os.path.isfile(feats):
+            lab = lab[lab["subject_id"].isin(read(feats)["subject_id"])]
+            break
     y = lab[task].to_numpy()
     y = y[~pd.isna(y)]
     if len(y) == 0:
@@ -783,7 +790,9 @@ def next_data(itable):
                 [(lambda r, key: [f"{r[key + '_mean']:.2f}", f"{r[key + '_mean']:.3f} ± {r[key + '_std']:.3f}"] if r else None)(
                     rows.get((p, m, s["ds"], t)), (cls_m if is_cls else reg_m)[0]) for t, _n, is_cls in s["tasks"]]
                 for s in sets] for m in models]
-    return dict(models=models, when=NEXT_WHEN.split(",")[0], cells=cells,
+    chance = {metric: [[f"{_ov_chance(s['ds'], t, (cls_m if is_cls else reg_m)[0]):.2f}" for t, _n, is_cls in s["tasks"]] for s in sets]
+              for metric, (cls_m, reg_m) in OV_METRICS.items()}
+    return dict(models=models, when=NEXT_WHEN.split(",")[0], cells=cells, chance=chance,
                 sets=[dict(ds=s["ds"], url=s["url"], n=s["n"], tasks=[[n, is_cls, _n_subjects(s["ds"], t)] for t, n, is_cls in s["tasks"]]) for s in sets],
                 metrics={k: [cls_m[1], reg_m[1]] for k, (cls_m, reg_m) in OV_METRICS.items()})
 
@@ -951,6 +960,7 @@ def make_interactive(itable, out_html, extra_html=""):
                 ov[f"{p_}|{v_}|{m_}"] = dict(
                     models=[dict(name=m, prep=pp, url=pages.get(m, ""), note=(notes.get(m, {}).get("note") or "").strip()) for m, pp in d_[0]],
                     cols=[dict(ds=r["ds"], task=r["name"], metric=r["metric"], n=_n_subjects(r["ds"], r["task"]), sig=r["sig"],
+                               chance=f"{_ov_chance(r['ds'], r['task'], r['key']):.2f}",
                                low=r["key"] == "test_mae", txt=r["txt"], hov=r["hov"], best=r["best"],
                                val=[num(x, 6) for x in r["val"]], s=[num(x, 4) for x in r["s"]]) for r in d_[1]])
     try:

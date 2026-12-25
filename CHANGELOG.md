@@ -6,6 +6,8 @@ BrainFMBench follows the release policy in [CONTRIBUTING.md](.github/CONTRIBUTIN
 
 - New open datasets, labels first: ADHD200 with a new ADHD task, PAN, UCLA and MIND each have a page in the docs. ADHD200 and UCLA start with both FreeSurfer baselines. They join the leaderboard once the models are scored on them. No scores change
 - New tasks for the next datasets: cognition (ADHD200, UCLA, MIND), symptoms (UCLA, MIND), psychiatric diagnosis in matched pairs (UCLA) and mild cognitive impairment in matched pairs (MIND). BMI is added for UCLA and handedness for ADHD200. No scores change
+- Chance level of MAE: computed on the same test people as the models. It was off for PNC, which changes the color of its age, BMI and mental health scores a little and swaps two neighboring models in one view (random forest, swapped registration). No model score changes
+- Leaderboard page: both tables end with a row for chance, the score of always predicting the mean or the larger group. The FreeSurfer tables in the docs show it too. No scores change
 - Ranking: a classification task with fewer than 80 people in its smaller group is shown but never ranked. This changes nothing on the current leaderboard
 - Scoring: a push that only adds tasks no longer starts a full rescore
 - ADHD200: 25 people from NeuroIMAGE are left out, because the table says their data needs permission to use. The sex and age scores of the two FreeSurfer baselines change, ADHD does not, since none of the 25 is in a matched pair

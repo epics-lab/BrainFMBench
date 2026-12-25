@@ -85,7 +85,7 @@
   <details>
     <summary>How to read this table</summary>
     <p>There are two leaderboards. On the first one every model sees a skull stripped scan. The second one is for entries that also see tissue outside the brain. Compare models within one leaderboard, not across the two. The FreeSurfer baselines are on both.</p>
-    <p>Scores are on the held out test set. Color is the improvement over chance, relative to the best model in the same column. Chance is 0.5 for balanced accuracy and AUC and 0 for R². For MAE it is the error of always predicting the training mean, so color is the share of that error removed.</p>
+    <p>Scores are on the held out test set. Color is the improvement over chance, relative to the best model in the same column. Chance is 0.5 for balanced accuracy and AUC and 0 for R². For MAE it is the error of always predicting the training mean, so color is the share of that error removed. The last row shows chance for every column.</p>
     <p>Models are listed by their average color over the tasks where at least one model is clearly above chance. There is no single overall score. See the <a href="{{DOCS}}protocol/">protocol</a> for splits, seeds and probes.</p>
     <p>Each model runs on its own preprocessing, shown under its name. The registration switch changes the models we also ran on the other turboprep registration to MNI 1 mm: {{SWAP}}. It also applies to the plots and the full table below.</p>
   </details>
