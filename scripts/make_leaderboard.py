@@ -137,7 +137,7 @@ def load_rows():
 
 def dummy_baseline(dataset, task, is_cls):
     """Score of always predicting the training mean or the larger group, on the same test people as the models: ordered by
-    subject_id as in eval/scorer.py, and only those with FreeSurfer features, which 8 people in ADHD200 lack."""
+    subject_id as in eval/scorer.py, and only those with FreeSurfer features."""
     lab_path = os.path.join(REPO, "labels", dataset + ".csv")
     if not os.path.isfile(lab_path):
         return None

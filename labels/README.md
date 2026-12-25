@@ -33,9 +33,9 @@ These four have labels only for now. Models are scored on them as soon as the sc
 
 - **ADHD200** comes from the open bucket of the [International Neuroimaging Data-sharing Initiative](https://fcon_1000.projects.nitrc.org/indi/adhd200/)
   (`s3://fcp-indi/data/Projects/ADHD200`), which shares the ADHD-200 Sample for non commercial research. It holds the first session of
-  the 893 people whose T1w was not marked questionable by the site. 25 people from NeuroIMAGE are left out, because the table
+  the 885 people whose T1w was not marked questionable by the site and who have FreeSurfer results. 25 people from NeuroIMAGE are left out, because the table
   says their data needs permission to use. `adhd` is 1 for any type of ADHD and 0 for typically developing.
-  It is filled for 229 matched pairs only, numbered in `pair`: same site, same type of scan, same sex and at most two years apart.
+  It is filled for 223 matched pairs only, numbered in `pair`: same site, same type of scan, same sex and at most two years apart.
   The type of scan is read from the file sizes, because some sites used more than one. Scoring keeps a pair on one side of every split.
   `cognition` is the full scale IQ (`Full4 IQ`), measured with different tests per site. `handedness` is the sign of the
   handedness score at NYU and the word in the table everywhere else.

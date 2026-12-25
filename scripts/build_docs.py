@@ -56,7 +56,7 @@ DATASETS = {
                          "from the same site, with the same type of scan, of the same sex and at most two years apart. Site alone would otherwise predict the diagnosis. "
                          "Both people of a pair always stay on the same side of a split, see [Protocol](../protocol.md#splits-and-seeds). "
                          "Cognition is the full scale IQ, measured with different tests per site.",
-                    baseline="From the FreeSurfer 5.3 results that INDI shares, for 885 of the 893 people. "
+                    baseline="From the FreeSurfer 5.3 results that INDI shares. "
                              "The sites differ in age and in the share of girls, so part of the sex and age scores is about the site: "
                              "site and age alone reach an AUC of about 0.65 for sex, and site and sex alone an error of about 2 years for age. For ADHD, site, type of scan and sex give 0.5. "
                              "For cognition, site alone explains nothing (R² 0.00) and the total cortical area an R² of 0.04. Only 25 people are left handed, so handedness is not ranked.",

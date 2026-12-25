@@ -12,6 +12,7 @@ BrainFMBench follows the release policy in [CONTRIBUTING.md](.github/CONTRIBUTIN
 - Ranking: a classification task with fewer than 80 people in its smaller group is shown but never ranked. This changes nothing on the current leaderboard
 - Scoring: a push that only adds tasks no longer starts a full rescore
 - ADHD200: 25 people from NeuroIMAGE are left out, because the table says their data needs permission to use. The sex and age scores of the two FreeSurfer baselines change, ADHD does not, since none of the 25 is in a matched pair
+- ADHD200: eight people without FreeSurfer results are left out, so the baselines and the models are tested on the same 885 people. The scores of the baselines and the chance level do not change
 - Leaderboard page: a Coming next table under the leaderboard shows the new datasets with their FreeSurfer scores. The foundation models follow after January 5, 2027
 - README and docs home: a picture of the current leaderboard replaces the old heatmap and is retaken with every build. The leaderboard page names the datasets that come next, and the datasets badge counts them
 - Scoring: labels that come in matched pairs keep both people of a pair on the same side of every split
