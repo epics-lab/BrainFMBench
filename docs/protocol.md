@@ -17,6 +17,7 @@ For each model, dataset and task, at the full training size:
 
 - a held out test set of 10 percent, drawn with five seeds: 0, 1, 2, 3 and 42
 - 5 fold cross validation on the remaining data for each seed, 25 values in total
+- where a label comes in matched pairs, as ADHD in ADHD200, both people of a pair stay on the same side of every split. Split up, a pair would teach the probe the opposite answer
 
 Boxplots show the 25 cross validation values as the box and the five held out results as points. Tables and the heatmap report the held out mean and standard deviation over the five seeds.
 

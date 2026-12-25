@@ -4,14 +4,17 @@ Every task is predicted from one frozen feature vector per subject, with the sam
 
 | Task | Type | Reported | Datasets |
 |---|---|---|---|
-| **Sex** | classification | balanced accuracy, AUC | all five |
-| **Age** | regression | MAE in years, R² | all five |
-| **BMI** | regression | MAE, R² | all five |
-| **p factor** | regression | MAE, R² | all five |
+| **Sex** | classification | balanced accuracy, AUC | all |
+| **Age** | regression | MAE in years, R² | all |
+| **BMI** | regression | MAE, R² | HBN, NKI, PNC, BHRC, CCNP |
+| **p factor** | regression | MAE, R² | HBN, NKI, PNC, BHRC, CCNP |
 | **p factor ≠ 0** | classification | balanced accuracy, AUC | PNC |
-| **Internalizing** | regression | MAE, R² | all five |
-| **Externalizing** | regression | MAE, R² | all five |
-| **Handedness** | classification, left vs right | balanced accuracy, AUC | PNC, HBN, NKI |
+| **Internalizing** | regression | MAE, R² | HBN, NKI, PNC, BHRC, CCNP |
+| **Externalizing** | regression | MAE, R² | HBN, NKI, PNC, BHRC, CCNP |
+| **Handedness** | classification, left vs right | balanced accuracy, AUC | PNC, HBN, NKI, PAN |
+| **ADHD** | classification, matched pairs | balanced accuracy, AUC | ADHD200 |
+
+ADHD200, PAN, UCLA and MIND are [next](datasets/index.md#next): their labels are ready, and models are scored on them as soon as the scans are preprocessed.
 
 ## Label definitions
 
@@ -26,6 +29,9 @@ Every task is predicted from one frozen feature vector per subject, with the sam
 
 `handedness`
 :   1 for left, 0 for right. Included only where at least 50 subjects are left handed.
+
+`adhd`
+:   1 for any type of ADHD, 0 for typically developing. Filled for matched pairs only, numbered in the column `pair`.
 
 The full source and license of every label file is in [`labels/README.md`](https://github.com/epics-lab/BrainFMBench/blob/main/labels/README.md).
 

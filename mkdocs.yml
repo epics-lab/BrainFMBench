@@ -9,7 +9,7 @@ repo_name: epics-lab/BrainFMBench
 edit_uri: edit/main/docs/
 docs_dir: .docs_build
 site_dir: site/docs
-copyright: Code MIT · labels CC BY-NC-SA 4.0 · EPICS Lab, Krembil Centre for Neuroinformatics, CAMH
+copyright: Code MIT · labels under the terms of each dataset · EPICS Lab, Krembil Centre for Neuroinformatics, CAMH
 
 theme:
   name: material

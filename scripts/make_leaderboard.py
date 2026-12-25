@@ -22,6 +22,9 @@ from sklearn.dummy import DummyClassifier, DummyRegressor
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 DATASETS = ["HBN", "NKI", "PNC", "BHRC", "CCNP"]
+# labels are in the repo, model features are not there yet: shown in the docs only. Move a dataset to DATASETS
+# once the models are scored on it; before that it would count as zero for them in the column order
+NEXT_DATASETS = ["ADHD200", "PAN", "UCLA", "MIND"]
 SEEDS = [0, 1, 2, 3, 42]
 
 # model display order + exact paper colors
@@ -77,7 +80,15 @@ BOX_ROWS = [
     ("Internalizing",      "internalizing", False, "MAE",            "cv_mae_values", "test_mae_seeds"),
     ("Externalizing",      "externalizing", False, "MAE",            "cv_mae_values", "test_mae_seeds"),
     ("Handedness",         "handedness", True, "Balanced Accuracy",  "cv_acc_values", "test_acc_seeds"),
+    ("ADHD",               "adhd", True, "Balanced Accuracy",        "cv_acc_values", "test_acc_seeds"),
 ]
+
+
+def box_rows():
+    """The box plot rows with a label in at least one dataset of the leaderboard."""
+    cols = {c for ds in DATASETS for c in open(os.path.join(REPO, "labels", ds + ".csv")).readline().strip().split(",")}
+    return [r for r in BOX_ROWS if r[1] in cols]
+
 
 SEP_COLOR = "black"; SEP_LW = 1.5
 XTICK_FS = 16; YTICK_FS = 11; YTITLE_FS = 18; DS_FS = 24; LEGEND_FS = 13
@@ -240,8 +251,9 @@ def _draw_boxes_core(ax, positions, box_data, box_colors, heldout_data, xpos, xl
 
 def make_boxplots(table, out_png):
     order, colors = _order_and_colors(table)
-    fig = plt.figure(figsize=(16, 6.7 * len(BOX_ROWS)))
-    outer = GridSpec(len(BOX_ROWS), 1, figure=fig, hspace=0.55,
+    plot_rows = box_rows()
+    fig = plt.figure(figsize=(16, 6.7 * len(plot_rows)))
+    outer = GridSpec(len(plot_rows), 1, figure=fig, hspace=0.55,
                      left=0.10, right=0.97, top=0.94, bottom=0.12)
 
     # shared sex y-limits
@@ -266,7 +278,7 @@ def make_boxplots(table, out_png):
 
     _row0_seen = set()
     wratios = [1] * len(DATASETS)
-    for row_i, (row_label, task, is_cls, metric_ylabel, box_key, dot_key) in enumerate(BOX_ROWS):
+    for row_i, (row_label, task, is_cls, metric_ylabel, box_key, dot_key) in enumerate(plot_rows):
         inner = GridSpecFromSubplotSpec(1, len(DATASETS), subplot_spec=outer[row_i],
                                         wspace=0.05, width_ratios=wratios)
         shared_sex_ax = None
@@ -605,7 +617,7 @@ def _ilabel(m):
 OV_TASKS = [("sex", "Sex", True), ("age", "Age", False), ("bmi", "BMI", False),
             ("p_factor_nonzero", "p factor ≠ 0", True), ("p_factor", "p factor", False),
             ("internalizing", "Internalizing", False), ("externalizing", "Externalizing", False),
-            ("handedness", "Handedness", True)]
+            ("handedness", "Handedness", True), ("adhd", "ADHD", True)]
 # metric set -> (classification, regression): (result key, label)
 OV_METRICS = {"main": (("test_acc", "bal acc ↑"), ("test_mae", "MAE ↓")),
               "alt": (("test_auc", "AUC ↑"), ("test_r2", "R² ↑"))}
@@ -772,12 +784,13 @@ def make_interactive(itable, out_html, extra_html=""):
     default_probe = "linear" if "linear" in probes else probes[0]
 
     ncol = len(DATASETS)
-    fig = make_subplots(rows=len(BOX_ROWS), cols=ncol,
-                        subplot_titles=DATASETS + [""] * ncol * (len(BOX_ROWS) - 1),
+    plot_rows = box_rows()
+    fig = make_subplots(rows=len(plot_rows), cols=ncol,
+                        subplot_titles=DATASETS + [""] * ncol * (len(plot_rows) - 1),
                         horizontal_spacing=0.05, vertical_spacing=0.09)
     in_legend = set()
     default_cats = {}
-    for r, (row_label, task, is_cls, metric_ylabel, box_key, dot_key) in enumerate(BOX_ROWS, 1):
+    for r, (row_label, task, is_cls, metric_ylabel, box_key, dot_key) in enumerate(plot_rows, 1):
         have = [c for c, ds in enumerate(DATASETS, 1)
                 if any(k[3] == ds and task in v for k, v in itable.items())] or [1]
         for c, ds in enumerate(DATASETS, 1):
@@ -829,7 +842,7 @@ def make_interactive(itable, out_html, extra_html=""):
 
     fig.update_annotations(font_size=20)
     fig.update_layout(
-        template="plotly_white", boxmode="overlay", height=430 * len(BOX_ROWS),
+        template="plotly_white", boxmode="overlay", height=430 * len(plot_rows),
         title=dict(text="BrainFMBench leaderboard<br><sup>Boxes: 5 fold CV over 5 seeds. "
                         "Points: held out test per seed. Dotted line: chance or dummy baseline. "
                         "Click legend entries to hide or show models.</sup>"),
@@ -928,6 +941,7 @@ TASK_TABLES = [
     ("internalizing", "Internalizing", REG_METRICS),
     ("externalizing", "Externalizing", REG_METRICS),
     ("handedness", "Handedness", CLS_METRICS),
+    ("adhd", "ADHD", CLS_METRICS),
 ]
 
 

@@ -6,7 +6,7 @@ description: FreeSurfer aparc (Desikan-Killiany) thickness + surface area (anato
 preprocessing: freesurfer
 embedding_dim: 136
 architecture: FreeSurfer regionsurfacestats, aparc 68-region Thickness+SurfArea (68+68)
-preprocessing_label: "FreeSurfer v6.0.1 (RBC): aparc 68 cortical thickness and surface area"
+preprocessing_label: "FreeSurfer v6.0.1 (RBC): aparc 68 cortical thickness and surface area; ADHD200: FreeSurfer 5.3 (INDI)"
 paper: https://papers.miccai.org/miccai-2026-sat/paper/MedAGI_025.pdf
 datasets:
   - NKI
@@ -14,6 +14,7 @@ datasets:
   - PNC
   - BHRC
   - CCNP
+  - ADHD200
 tasks:
   - sex
   - age
@@ -23,3 +24,4 @@ tasks:
   - internalizing
   - externalizing
   - handedness
+  - adhd

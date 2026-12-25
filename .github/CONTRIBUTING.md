@@ -5,7 +5,8 @@ Reproducible Brain Charts datasets (NKI, HBN, PNC, BHRC, CCNP) across eight task
 sex, age, BMI, handedness, p factor, p factor nonzero, internalizing and
 externalizing. You submit your model; we run feature extraction on our cluster
 against preprocessed data (turboprep, turboprep-affine, CAT12 or raw), then score
-the returned features.
+the returned features. ADHD200, PAN, UCLA and MIND come next. Leave them out of `datasets` for now, we add
+them to every model once the scans are preprocessed.
 
 ## What you submit
 

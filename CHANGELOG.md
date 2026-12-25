@@ -4,6 +4,9 @@ BrainFMBench follows the release policy in [CONTRIBUTING.md](.github/CONTRIBUTIN
 
 ## Unreleased
 
+- New open datasets, labels first: ADHD200 with a new ADHD task, PAN, UCLA and MIND each have a page in the docs. ADHD200 starts with a FreeSurfer baseline. They join the leaderboard once the models are scored on them. No scores change
+- Scoring: labels that come in matched pairs keep both people of a pair on the same side of every split
+- Site: a scoring run that had to wait builds the site from the newest results
 - Two leaderboards: the main one takes skull stripped input only, and entries that see the whole head are compared on their own (discussion #122). NeuroVFM and FOMO26 AMAES move to the whole head leaderboard until they have been run on skull stripped scans. New models need a skull stripped entry, and `preprocessing: raw` has to state `skull_stripped` in model.yaml. No scores change, but ranks and best models do
 - Site: new leaderboard page in the style of the docs, with the same navigation, a light and dark theme and the BrainFMBench logo. Models are rows and can be sorted by any column, scores can be grouped by task or dataset, and columns where no model is clearly above chance are hidden until "Show every task" is on. No scores change
 - Docs: the Leaderboard tab opens the interactive leaderboard; the LaTeX tables moved to About, at the same address

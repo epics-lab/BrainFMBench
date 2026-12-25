@@ -24,7 +24,7 @@ To add a model, open a pull request: see [CONTRIBUTING.md](.github/CONTRIBUTING.
 Questions and ideas are welcome on our [Discord](https://discord.gg/zgMEYc7bKa).
 
 Paper: [MICCAI 2026 MedAGI workshop](https://papers.miccai.org/miccai-2026-sat/paper/MedAGI_025.pdf) ·
-[Papers with Code](https://paperswithcode.co/paper/132944) · Code MIT, labels CC BY-NC-SA 4.0 ([details](labels/README.md))
+[Papers with Code](https://paperswithcode.co/paper/132944) · Code MIT, labels under the terms of each dataset ([details](labels/README.md))
 
 ## Where the models come from
 
@@ -77,7 +77,10 @@ initiative:
 - **BHRC** — Brazil High Risk Cohort (542 subjects)
 - **CCNP** — Chinese Color Nest Project (178 subjects)
 
-Labels are derived from RBC and distributed under CC BY-NC-SA 4.0; see [labels/README.md](labels/README.md).
+Next are four open datasets whose labels are ready: **ADHD200** (918 subjects, with matched pairs for ADHD), **PAN** (1136),
+**UCLA** (217) and **MIND** (209). Models are scored on them as soon as the scans are preprocessed.
+
+The labels of the five RBC datasets are distributed under CC BY-NC-SA 4.0; sources and terms of every label file are in [labels/README.md](labels/README.md).
 
 Tasks: **sex** classification (balanced accuracy and AUC), **age** / **BMI** regression (mean absolute
 error and R²), the RBC harmonized **p factor**, **internalizing** and **externalizing** scores as regression

@@ -31,24 +31,52 @@ SITE = L.PAGES_URL
 RBC = "https://reprobrainchart.github.io/docs/datasets/"
 # names as given on each dataset's Reproducible Brain Charts page; citations match labels/README.md
 DATASETS = {
-    "NKI": dict(full="Rockland Sample", rbc="NKI",
+    "NKI": dict(full="Rockland Sample", url=RBC + "NKI",
                 cite="Nooner, K. B. et al. The NKI-Rockland Sample: a model for accelerating the pace of discovery science in psychiatry. *Front. Neurosci.* 6, 152 (2012).",
                 doi="https://doi.org/10.3389/fnins.2012.00152",
                 note="The only cohort here with people over 25. Mental health scores exist for 139 children only."),
-    "HBN": dict(full="Healthy Brain Network", rbc="HBN",
+    "HBN": dict(full="Healthy Brain Network", url=RBC + "HBN",
                 cite="Alexander, L. M. et al. An open resource for transdiagnostic research in pediatric mental health and learning disorders. *Sci. Data* 4, 170181 (2017).",
                 doi="https://doi.org/10.1038/sdata.2017.181", note=""),
-    "PNC": dict(full="Philadelphia Neurodevelopmental Cohort", rbc="PNC",
+    "PNC": dict(full="Philadelphia Neurodevelopmental Cohort", url=RBC + "PNC",
                 cite="Satterthwaite, T. D. et al. Neuroimaging of the Philadelphia Neurodevelopmental Cohort. *NeuroImage* 86, 544–553 (2014).",
                 doi="https://doi.org/10.1016/j.neuroimage.2013.07.064",
                 note="The largest cohort here, and the only one with the p factor zero vs nonzero task."),
-    "BHRC": dict(full="Brazil High Risk Cohort", rbc="BHRC",
+    "BHRC": dict(full="Brazil High Risk Cohort", url=RBC + "BHRC",
                  cite="Salum, G. A. et al. High risk cohort study for psychiatric disorders in childhood: rationale, design, methods and preliminary results. *Int. J. Methods Psychiatr. Res.* 24, 58–73 (2015).",
                  doi="https://doi.org/10.1002/mpr.1459", note=""),
-    "CCNP": dict(full="Developmental Chinese Color Nest Project", rbc="dCCNP",
+    "CCNP": dict(full="Developmental Chinese Color Nest Project", url=RBC + "dCCNP",
                  cite="Liu, S. et al. Chinese Color Nest Project: an accelerated longitudinal brain-mind cohort. *Dev. Cogn. Neurosci.* 52, 101020 (2021).",
                  doi="https://doi.org/10.1016/j.dcn.2021.101020", note=""),
+    # shared outside Reproducible Brain Charts: these name their host and the terms of the labels
+    "ADHD200": dict(full="ADHD-200 Sample", url="https://fcon_1000.projects.nitrc.org/indi/adhd200/", host="INDI",
+                    cite="ADHD-200 Consortium. The ADHD-200 Consortium: a model to advance the translational potential of neuroimaging in clinical neuroscience. *Front. Syst. Neurosci.* 6, 62 (2012).",
+                    doi="https://doi.org/10.3389/fnsys.2012.00062",
+                    note="Children, teenagers and young adults with and without ADHD. The ADHD label exists for matched pairs only: a person with ADHD and a control "
+                         "from the same site, with the same type of scan, of the same sex and at most two years apart. Site alone would otherwise predict the diagnosis. "
+                         "Both people of a pair always stay on the same side of a split, see [Protocol](../protocol.md#splits-and-seeds).",
+                    baseline="From the FreeSurfer 5.3 tables that INDI shares, for 910 of the 918 people. "
+                             "The sites differ in age and in the share of girls, so part of the sex and age scores is about the site: "
+                             "site and age alone reach an AUC of about 0.65 for sex, and site and sex alone an error of about 2 years for age. For ADHD, site, type of scan and sex give 0.5.",
+                    terms="Labels are derived from the tables of the ADHD-200 Sample, which INDI shares for non commercial research"),
+    "PAN": dict(full="Precision Aging Network", url="https://doi.org/10.18112/openneuro.ds007522.v3.0.2", host="OpenNeuro",
+                cite="Barnes, C. A. et al. Precision Aging Network: Closing the Gap Between Cognitive Healthspan and Human Lifespan. OpenNeuro, ds007522, version 3.0.2.",
+                doi="https://doi.org/10.18112/openneuro.ds007522.v3.0.2",
+                note="Adults from four sites, first visit only. Papers that use this dataset have to include the network's writing block, which is in the README on OpenNeuro.",
+                terms="Labels come from the dataset's participants table under CC0"),
+    "UCLA": dict(full="UCLA Consortium for Neuropsychiatric Phenomics", url="https://doi.org/10.18112/openneuro.ds000030.v1.0.0", host="OpenNeuro",
+                 cite="Poldrack, R. A. et al. A phenome-wide examination of neural and cognitive function. *Sci. Data* 3, 160110 (2016).",
+                 doi="https://doi.org/10.1038/sdata.2016.110",
+                 note="Adults with and without a psychiatric diagnosis. The 48 scans with a known ghost artifact are left out. There is no diagnosis task, "
+                      "because patients and controls were not spread evenly over the two scanners.",
+                 terms="Labels come from the dataset's participants table under CC0"),
+    "MIND": dict(full="Michigan Neural Distinctiveness Study", url="https://doi.org/10.18112/openneuro.ds007857.v1.0.4", host="OpenNeuro",
+                 cite="Gagnon, H. et al. Michigan Neural Distinctiveness (MiND) study protocol: investigating the scope, causes, and consequences of age-related neural dedifferentiation. *BMC Neurol.* 19, 61 (2019).",
+                 doi="https://doi.org/10.1186/s12883-019-1294-6",
+                 note="Adults of 65 and older, all scanned after the scanner upgrade.",
+                 terms="Labels come from the dataset's participants table under CC0"),
 }
+RBC_TERMS = "Labels come from [Reproducible Brain Charts](https://reprobrainchart.github.io/) under CC BY-NC-SA 4.0"
 RBC_CITE = ("Shafiei, G. et al. Reproducible Brain Charts: An open data resource for mapping brain development "
             "and its associations with mental health. *Neuron* 113(22), 3758–3779 (2025). "
             "[doi](https://doi.org/10.1016/j.neuron.2025.08.026)")
@@ -447,12 +475,30 @@ def page_models_index(models, native):
     return "\n".join(lines)
 
 
-def page_dataset(ds, info, native, img_rel):
+def baseline_table(ds, m, rows):
+    """FreeSurfer scores of a dataset that has no model scores yet."""
+    cell = {(r["task"], r["probe"]): r for r in rows if r["dataset"] == ds and r["model"] == "FS aparc"}
+    if not cell:
+        return []
+    out = ["", "## FreeSurfer baseline", "", m.get("baseline", ""), "",
+           "| Task | Metric | Linear probe | Random forest |", "|---|---|---|---|"]
+    for t, tname, metrics in L.TASK_TABLES:
+        for key, *_ in metrics:
+            if (t, "linear") in cell:
+                vals = [L.fmt(cell[t, p][key + "_mean"], cell[t, p][key + "_std"], L.METRIC[t, key]["places"]) for p in ("linear", "rf")]
+                out.append(f"| {tname} | {L._mlabel(t, key)} | " + " | ".join(vals) + " |")
+    return out + ["", "Held out test, mean ± std over 5 seeds, thickness and surface area of 68 regions (FS aparc)."]
+
+
+def page_dataset(ds, info, native, img_rel, rows=()):
     m = DATASETS[ds]
     ages = info["ages"]
-    desc = f"{ds}, the {m['full']}, on BrainFMBench: subjects, ages, labels and the top brain MRI foundation models per task."
+    desc = f"{ds}, the {m['full']}, on BrainFMBench: subjects, ages, labels and " + \
+        ("a FreeSurfer baseline." if ds in L.NEXT_DATASETS else "the top brain MRI foundation models per task.")
     lines = ["---", f"description: {json.dumps(desc)}", "---", "", f"# {ds}: {m['full']}", "",
-             f"[Dataset page on Reproducible Brain Charts :material-open-in-new:]({RBC}{m['rbc']}){{ .md-button }}", ""]
+             f"[Dataset page on {m.get('host', 'Reproducible Brain Charts')} :material-open-in-new:]({m['url']}){{ .md-button }}", ""]
+    if ds in L.NEXT_DATASETS:
+        lines += ['!!! note "Not on the leaderboard yet"', "    The labels are ready. Models are scored here as soon as the scans are preprocessed.", ""]
     if m["note"]:
         lines += [m["note"], ""]
     lines += [
@@ -468,7 +514,12 @@ def page_dataset(ds, info, native, img_rel):
         if t in info["cov"]:
             extra = f", {info['left']} left handed" if t == "handedness" else ""
             lines.append(f"| {tname} | {info['cov'][t]:,}{extra} |")
-    lines += ["", "Inputs: rigid and affine turboprep, CAT12 and raw T1w, plus FreeSurfer features from the Reproducible Brain Charts outputs.", "",
+    cite = ["", "## Cite", "", f"- {m['cite']} [doi]({m['doi']})"] + [f"- {RBC_CITE}"] * ("host" not in m) + ["",
+            f"{m.get('terms', RBC_TERMS)}, see [`labels/README.md`]({GH}/blob/main/labels/README.md).", ""]
+    if ds in L.NEXT_DATASETS:
+        return "\n".join(lines + baseline_table(ds, m, rows) + cite)
+    lines += ["", "Inputs: rigid and affine turboprep, CAT12 and raw T1w, plus FreeSurfer features"
+              + (". " + m.get("baseline", "") if "host" in m else " from the Reproducible Brain Charts outputs."), "",
               "## Top models", "", "Linear probe, held out test, skull stripped input, each model on its own preprocessing. Only tasks where some model is clearly above chance.", "",
               "| Task | 1st | 2nd | 3rd |", "|---|---|---|---|"]
     any_sig = False
@@ -481,9 +532,7 @@ def page_dataset(ds, info, native, img_rel):
         lines.append(f"| {tname} <span class='bfb-muted'>{metric_name(t)}</span> | " + " | ".join(cells) + " |")
     if not any_sig:
         lines = lines[:-2] + ["Every model is near chance on every task here for now."]
-    lines += ["", "## Cite", "", f"- {m['cite']} [doi]({m['doi']})", f"- {RBC_CITE}", "",
-              f"Labels come from [Reproducible Brain Charts](https://reprobrainchart.github.io/) under CC BY-NC-SA 4.0, see [`labels/README.md`]({GH}/blob/main/labels/README.md).", ""]
-    return "\n".join(lines)
+    return "\n".join(lines + cite)
 
 
 def page_datasets_index(infos):
@@ -491,10 +540,16 @@ def page_datasets_index(infos):
              "Five cohorts from [Reproducible Brain Charts](https://reprobrainchart.github.io/), shared openly without a data use agreement. "
              "Every subject passes RBC T1w quality control, and every model sees the same subjects.", "",
              '<div class="grid cards" markdown>', ""]
-    for ds, m in DATASETS.items():
-        i = infos[ds]
-        lines += [f"-   **[{ds}]({ds.lower()}.md)** · {m['full']}", "", "    ---", "",
-                  f"    {i['n']:,} subjects · ages {i['ages'].min():.0f}–{i['ages'].max():.0f} · [RBC page]({RBC}{m['rbc']})", ""]
+    card = lambda ds: [f"-   **[{ds}]({ds.lower()}.md)** · {DATASETS[ds]['full']}", "", "    ---", "",
+                       f"    {infos[ds]['n']:,} subjects · ages {infos[ds]['ages'].min():.0f}–{infos[ds]['ages'].max():.0f} · "
+                       f"[{DATASETS[ds].get('host', 'RBC')} page]({DATASETS[ds]['url']})", ""]
+    for ds in DATASETS:
+        if ds not in L.NEXT_DATASETS:
+            lines += card(ds)
+    lines += ["</div>", "", "## Next", "", "Open datasets whose labels are ready. Models are scored on them as soon as the scans are preprocessed.", "",
+              '<div class="grid cards" markdown>', ""]
+    for ds in L.NEXT_DATASETS:
+        lines += card(ds)
     lines += ["</div>", "", "See also [Tasks](../tasks.md), [Preprocessing](../preprocessing.md) and [VoxelQC](../voxelqc.md), a browser tool for inspecting the scans.", ""]
     return "\n".join(lines)
 
@@ -537,7 +592,7 @@ def page_results(native):
 def page_index(models, infos, native):
     n_models = len(models)
     n_fm = sum(1 for m in models if not m.startswith("FS "))
-    n_sub = sum(i["n"] for i in infos.values())
+    n_sub = sum(infos[ds]["n"] for ds in L.DATASETS)
     today = datetime.date.today().strftime("%B %-d, %Y")
     lines = [
         "---", "hide:", "  - navigation", "  - toc", "---", "",
@@ -556,9 +611,9 @@ def page_index(models, infos, native):
         '<div class="bfb-stats">',
         f'<div class="bfb-stat"><b>{n_fm}</b><span>foundation models</span></div>',
         f'<div class="bfb-stat"><b>{n_models - n_fm}</b><span>FreeSurfer baselines</span></div>',
-        f'<div class="bfb-stat"><b>{len(infos)}</b><span>datasets</span></div>',
+        f'<div class="bfb-stat"><b>{len(L.DATASETS)}</b><span>datasets</span></div>',
         f'<div class="bfb-stat"><b>{n_sub:,}</b><span>subjects</span></div>',
-        f'<div class="bfb-stat"><b>{len(L.OV_TASKS)}</b><span>tasks</span></div>',
+        f'<div class="bfb-stat"><b>{len(L.box_rows())}</b><span>tasks</span></div>',
         '<div class="bfb-stat"><b>2</b><span>probes</span></div>',
         "</div>", "",
         '<div class="grid cards" markdown>', "",
@@ -567,7 +622,7 @@ def page_index(models, infos, native):
         "-   :material-cube-outline:{ .lg } **[Models](models/index.md)**", "", "    ---", "",
         "    One page per model: links, input, embedding size, and every score with its rank.", "",
         "-   :material-account-group-outline:{ .lg } **[Datasets](datasets/index.md)**", "", "    ---", "",
-        "    Five Reproducible Brain Charts cohorts across three countries, with ages, labels and citations.", "",
+        "    Five Reproducible Brain Charts cohorts across three countries, with ages, labels and citations, and the datasets that come next.", "",
         "-   :material-source-pull:{ .lg } **[Submit a model](submit/index.md)**", "", "    ---", "",
         "    Three files and a pull request. Extraction runs on our cluster, scoring runs in public.", "",
         "-   :material-scale-balance:{ .lg } **[Protocol](protocol.md)**", "", "    ---", "",
@@ -592,7 +647,8 @@ def main():
         if os.path.isfile(os.path.join(REPO, "figures", f)):
             shutil.copy(os.path.join(REPO, "figures", f), os.path.join(OUT, "assets", "fig", f))
 
-    native, whole, allprep = build_tables(L.load_rows())
+    rows = L.load_rows()
+    native, whole, allprep = build_tables(rows)
     models = load_models()
     for name, e in models.items():
         e["slug"] = e["folders"][native_prep(name, list(e["folders"]))]
@@ -607,7 +663,7 @@ def main():
     write("datasets/index.md", page_datasets_index(infos))
     for ds, info in infos.items():
         age_plot(ds, info["ages"], os.path.join(OUT, "assets", "fig", f"age_{ds}.png"))
-        write(f"datasets/{ds.lower()}.md", page_dataset(ds, info, native, f"../assets/fig/age_{ds}.png"))
+        write(f"datasets/{ds.lower()}.md", page_dataset(ds, info, native, f"../assets/fig/age_{ds}.png", rows))
 
     ref = open(os.path.join(REPO, ".github", "CONTRIBUTING.md")).read()
     ref = ref.replace("# Contributing a model to BrainFMBench", "# Reference", 1)

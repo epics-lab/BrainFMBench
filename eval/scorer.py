@@ -15,7 +15,8 @@ import numpy as np
 import pandas as pd
 
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
-from sklearn.model_selection import train_test_split, StratifiedKFold, KFold
+from sklearn.model_selection import (train_test_split, StratifiedKFold, KFold,
+                                     GroupKFold, GroupShuffleSplit)
 from sklearn.metrics import (balanced_accuracy_score, roc_auc_score,
                              mean_absolute_error, r2_score)
 from sklearn.preprocessing import StandardScaler
@@ -58,7 +59,18 @@ def make_probe(probe, kind, seed):
     return GridSearchCV(pipe, grid, cv=inner, scoring=scoring, n_jobs=-1)
 
 
-def run_classification(X_dict, y, test_size=0.1, task_name="Classification", probe="rf"):
+def fit_probe(probe, seed, X, y, pairs=None):
+    """Fit the classification probe; with matched pairs the linear probe's inner folds keep them together too."""
+    m = make_probe(probe, "classification", seed)
+    if pairs is None or probe == "rf":
+        return m.fit(X, y)
+    m.cv = GroupKFold(n_splits=5, shuffle=True, random_state=seed)
+    return m.fit(X, y, groups=pairs)
+
+
+def run_classification(X_dict, y, test_size=0.1, task_name="Classification", probe="rf", pairs=None):
+    """pairs: one matched pair number per subject, or None. Both subjects of a pair stay on the same side of
+    every split. Split across training and test, a pair teaches the probe the opposite answer."""
     print(f"\n{task_name}")
     results = {}
     for model, X in X_dict.items():
@@ -66,23 +78,30 @@ def run_classification(X_dict, y, test_size=0.1, task_name="Classification", pro
         test_acc, test_auc = [], []      # 5 values (per seed)
 
         for seed in SEEDS:
-            cv_idx, test_idx = train_test_split(
-                np.arange(len(y)), test_size=int(test_size * len(y)),
-                stratify=y, random_state=seed)
+            if pairs is None:
+                cv_idx, test_idx = train_test_split(
+                    np.arange(len(y)), test_size=int(test_size * len(y)),
+                    stratify=y, random_state=seed)
+                skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
+                splits = skf.split(cv_idx, y[cv_idx])
+            else:
+                gss = GroupShuffleSplit(n_splits=1, test_size=test_size, random_state=seed)
+                cv_idx, test_idx = next(gss.split(y, groups=pairs))
+                gkf = GroupKFold(n_splits=5, shuffle=True, random_state=seed)
+                splits = gkf.split(cv_idx, groups=pairs[cv_idx])
 
             # ---- box: 5-fold CV at full training (alpha = 1.0) ----
-            skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
-            for train_rel, val_rel in skf.split(cv_idx, y[cv_idx]):
+            for train_rel, val_rel in splits:
                 train_idx, val_idx = cv_idx[train_rel], cv_idx[val_rel]
                 if len(np.unique(y[train_idx])) < 2:
                     continue
-                m = make_probe(probe, "classification", seed).fit(X[train_idx], y[train_idx])
+                m = fit_probe(probe, seed, X[train_idx], y[train_idx], None if pairs is None else pairs[train_idx])
                 proba = m.predict_proba(X[val_idx])[:, 1]
                 cv_acc.append(balanced_accuracy_score(y[val_idx], m.predict(X[val_idx])))
                 cv_auc.append(roc_auc_score(y[val_idx], proba))
 
             # ---- dots: held-out test for this seed ----
-            m = make_probe(probe, "classification", seed).fit(X[cv_idx], y[cv_idx])
+            m = fit_probe(probe, seed, X[cv_idx], y[cv_idx], None if pairs is None else pairs[cv_idx])
             proba = m.predict_proba(X[test_idx])[:, 1]
             test_acc.append(balanced_accuracy_score(y[test_idx], m.predict(X[test_idx])))
             test_auc.append(roc_auc_score(y[test_idx], proba))
@@ -147,7 +166,7 @@ TASK_TYPE = {"sex": "classification", "age": "regression", "bmi": "regression",
              "p_factor_nonzero": "classification",
              "p_factor": "regression",
              "internalizing": "regression", "externalizing": "regression",
-             "handedness": "classification"}
+             "handedness": "classification", "adhd": "classification"}
 
 
 def _read_table(path):
@@ -187,20 +206,28 @@ def load_aligned(features_path, labels_path, task, model_name=None, prefix=None)
     if n_kept == 0:
         raise ValueError(f"no subjects have a '{task}' label")
 
+    # tasks whose subjects all belong to a matched pair (ADHD in ADHD200) are scored on complete pairs
+    pairs = labels["pair"].to_numpy()[keep] if "pair" in labels.columns else None
+    if pairs is not None and pd.isna(pairs).any():
+        pairs = None
+    if pairs is not None:
+        both = pd.Series(pairs).duplicated(keep=False).to_numpy()
+        X, y, pairs, n_kept = X[both], y[both], pairs[both].astype(int), int(both.sum())
+
     if model_name is None:
         model_name = feats.attrs.get("model_name", "submission")
-    return model_name, X, y, n_kept
+    return model_name, X, y, n_kept, pairs
 
 
 def score(features_path, labels_path, dataset, task, model_name=None, probe="rf", prefix=None):
-    model_name, X, y, n = load_aligned(features_path, labels_path, task, model_name, prefix)
+    model_name, X, y, n, pairs = load_aligned(features_path, labels_path, task, model_name, prefix)
     print(f"Scoring '{model_name}' on {dataset}/{task}: "
           f"{n} subjects, {X.shape[1]}-d features, {probe} probe")
 
     ttype = TASK_TYPE[task]
     if ttype == "classification":
         y = y.astype(int)
-        r = run_classification({model_name: X}, y, task_name=f"{dataset} {task}", probe=probe)[model_name]
+        r = run_classification({model_name: X}, y, task_name=f"{dataset} {task}", probe=probe, pairs=pairs)[model_name]
         row = {"dataset": dataset, "task": task, "model": model_name, "probe": probe,
                "test_acc_mean": r["test_acc_mean"], "test_acc_std": r["test_acc_std"],
                "test_auc_mean": r["test_auc_mean"], "test_auc_std": r["test_auc_std"],
@@ -244,7 +271,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--features", required=True)
     p.add_argument("--labels", required=True)
-    p.add_argument("--dataset", required=True, choices=["NKI", "HBN", "PNC", "BHRC", "CCNP"])
+    p.add_argument("--dataset", required=True, choices=["NKI", "HBN", "PNC", "BHRC", "CCNP", "ADHD200", "PAN", "UCLA", "MIND"])
     p.add_argument("--task", required=True, choices=list(TASK_TYPE.keys()))
     p.add_argument("--model-name", default=None)
     p.add_argument("--probe", default="rf", choices=list(PROBES))

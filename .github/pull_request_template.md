@@ -12,7 +12,7 @@ See CONTRIBUTING.md for the full guide.
 - **Paper / preprint link:**
 - **Model card (e.g. Hugging Face):**
 - **Code repository:**
-- **Was the model designed or tuned on any benchmark dataset (NKI, HBN, PNC, BHRC, CCNP)?** <!-- yes/no; if yes, explain -->
+- **Was the model designed or tuned on any benchmark dataset (NKI, HBN, PNC, BHRC, CCNP, and soon ADHD200, PAN, UCLA, MIND)?** <!-- yes/no; if yes, explain -->
 
 ## What this PR adds
 

@@ -13,6 +13,10 @@ therefore distributed under CC BY-NC-SA 4.0, not under the repository's MIT lice
 | `PNC.csv` | Philadelphia Neurodevelopmental Cohort | sex, age, bmi, p_factor_nonzero, p_factor, internalizing, externalizing, handedness |
 | `BHRC.csv` | Brazil High Risk Cohort | sex, age, bmi, p_factor, internalizing, externalizing |
 | `CCNP.csv` | Chinese Color Nest Project | sex, age, bmi, p_factor, internalizing, externalizing |
+| `ADHD200.csv` | ADHD-200 Sample | sex, age, adhd, pair |
+| `PAN.csv` | Precision Aging Network | sex, age, handedness |
+| `UCLA.csv` | UCLA Consortium for Neuropsychiatric Phenomics | sex, age |
+| `MIND.csv` | Michigan Neural Distinctiveness Study | sex, age |
 
 `sex` is 1 for female and 0 for male. `p_factor_nonzero` is 1 when RBC's harmonized p factor
 (`p_factor_mcelroy_harmonized_all_samples`) is above its floor value (no endorsed symptoms) and
@@ -22,6 +26,24 @@ are the matching harmonized scores (`internalizing_mcelroy_harmonized_all_sample
 because the CBCL they are derived from covers children only. `handedness` is 1 for left and 0 for
 right; other values are left empty. It is included only where at least 50 subjects are left handed
 (PNC 201, HBN 112, NKI 88; BHRC has 35 and CCNP 7). PNC includes the 1439 subjects whose T1w passes RBC QC, BHRC 542 and CCNP 178. BHRC is longitudinal: the first session that passes QC is used, and its labels come from that same session. For HBN and NKI, the scores and handedness come from the session whose age matches the age label.
+
+## Datasets outside RBC
+
+These four have labels only for now. Models are scored on them as soon as the scans are preprocessed.
+
+- **ADHD200** comes from the open bucket of the [International Neuroimaging Data-sharing Initiative](https://fcon_1000.projects.nitrc.org/indi/adhd200/)
+  (`s3://fcp-indi/data/Projects/ADHD200`), which shares the ADHD-200 Sample for non commercial research. It holds the first session of
+  the 918 people whose T1w was not marked questionable by the site. `adhd` is 1 for any type of ADHD and 0 for typically developing.
+  It is filled for 229 matched pairs only, numbered in `pair`: same site, same type of scan, same sex and at most two years apart.
+  The type of scan is read from the file sizes, because some sites used more than one. Scoring keeps a pair on one side of every split.
+- **PAN** comes from [OpenNeuro ds007522](https://doi.org/10.18112/openneuro.ds007522.v3.0.2), version 3.0.2, CC0. First visit only.
+  Six people whose scans appear under two names are left out. Papers have to include the network's writing block, see the dataset's README.
+- **UCLA** comes from [OpenNeuro ds000030](https://doi.org/10.18112/openneuro.ds000030.v1.0.0), version 1.0.0, CC0. The 48 scans with a
+  known ghost artifact are left out.
+- **MIND** comes from [OpenNeuro ds007857](https://doi.org/10.18112/openneuro.ds007857.v1.0.4), version 1.0.4, CC0. Only people of 65 and
+  older who were scanned after the scanner upgrade.
+
+## References
 
 If you use these labels, please cite RBC and the original studies:
 
@@ -38,3 +60,11 @@ If you use these labels, please cite RBC and the original studies:
   health and learning disorders. *Sci. Data* 4, 170181 (2017). https://doi.org/10.1038/sdata.2017.181
 - Satterthwaite, T. D. et al. Neuroimaging of the Philadelphia Neurodevelopmental Cohort.
   *NeuroImage* 86, 544–553 (2014). https://doi.org/10.1016/j.neuroimage.2013.07.064
+- ADHD-200 Consortium. The ADHD-200 Consortium: a model to advance the translational potential of neuroimaging in clinical
+  neuroscience. *Front. Syst. Neurosci.* 6, 62 (2012). https://doi.org/10.3389/fnsys.2012.00062
+- Barnes, C. A. et al. Precision Aging Network: Closing the Gap Between Cognitive Healthspan and Human Lifespan. OpenNeuro,
+  ds007522, version 3.0.2. https://doi.org/10.18112/openneuro.ds007522.v3.0.2
+- Poldrack, R. A. et al. A phenome-wide examination of neural and cognitive function. *Sci. Data* 3, 160110 (2016).
+  https://doi.org/10.1038/sdata.2016.110
+- Gagnon, H. et al. Michigan Neural Distinctiveness (MiND) study protocol: investigating the scope, causes, and consequences of
+  age-related neural dedifferentiation. *BMC Neurol.* 19, 61 (2019). https://doi.org/10.1186/s12883-019-1294-6
