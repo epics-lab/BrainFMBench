@@ -12,6 +12,7 @@
   <a href="https://www.epics-lab.ca/BrainFMBench/docs/datasets/"><img src="https://img.shields.io/badge/%F0%9F%93%8A_Datasets-9-a0522d" alt="Datasets"></a>
   <a href="#scoring-protocol"><img src="https://img.shields.io/badge/probes-linear_%C2%B7_random_forest-34495e" alt="Probes"></a>
   <a href=".github/CONTRIBUTING.md"><img src="https://img.shields.io/badge/submissions-open-6a5acd?logo=github&logoColor=white" alt="Submissions open"></a>
+  <a href="https://www.epics-lab.ca/BrainFMBench/docs/projects/"><img src="https://img.shields.io/badge/projects-open_to_join-be185d" alt="Projects open to join"></a>
   <a href="tools/voxelqc/"><img src="https://img.shields.io/badge/inspect_inputs-VoxelQC-0e7490" alt="Inspect inputs with VoxelQC"></a>
   <a href="https://discord.gg/zgMEYc7bKa"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2FzgMEYc7bKa%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&label=Discord&suffix=%20members&logo=discord&logoColor=white&color=5865F2" alt="Discord"></a>
   <a href="https://github.com/epics-lab/BrainFMBench/actions/workflows/score.yml"><img src="https://img.shields.io/github/actions/workflow/status/epics-lab/BrainFMBench/score.yml?label=scoring&logo=githubactions&logoColor=white" alt="Scoring"></a>

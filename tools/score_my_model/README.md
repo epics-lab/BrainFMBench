@@ -30,5 +30,5 @@ pyarrow pyyaml` instead. The tool then says that your scores can differ a little
 - [Docs page](https://www.epics-lab.ca/BrainFMBench/docs/score-your-model/): the format, the options, the time it takes, and what the place means
 - [Notebook](score_my_model.ipynb): the same step by step, on your computer or
   [on Colab](https://colab.research.google.com/github/epics-lab/BrainFMBench/blob/main/tools/score_my_model/score_my_model.ipynb)
-- [Three project ideas for a hackathon](BRAINHACK.md)
+- [Projects](https://www.epics-lab.ca/BrainFMBench/docs/projects/): three ideas for what to do with it, and everything else that is open
 - [Submit a model](https://www.epics-lab.ca/BrainFMBench/docs/submit/), for an official entry

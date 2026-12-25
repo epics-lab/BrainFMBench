@@ -101,5 +101,6 @@ nav:
       - "Experimental: attentive probing": experimental.md
   - About:
       - Releases: releases.md
+      - Projects: projects.md
       - Cite: cite.md
       - Tables for your paper: results.md
