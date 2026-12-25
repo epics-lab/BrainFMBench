@@ -464,10 +464,11 @@ def _model_pages():
 
 
 # pin colors per model family, in docs/institutions.yaml order; the docs map uses the same list
-# one clearly different color per model family (Tableau 10 without grey, then charcoal, magenta, navy);
+# one clearly different color per model family (Tableau 10 without grey, then charcoal, magenta, navy, lime, maroon,
+# olive, dark green);
 # add more before the list runs out, or two families will share a color
 MAP_COLORS = ["#4e79a7", "#f28e2b", "#e15759", "#59a14f", "#b07aa1", "#76b7b2", "#ff9da7", "#9c755f", "#edc948",
-              "#3b3b3b", "#d81b60", "#1f3a93"]
+              "#3b3b3b", "#d81b60", "#1f3a93", "#a6c936", "#7f1d1d", "#6b6b00", "#0b5d3b"]
 
 
 def map_families(names):
