@@ -1,11 +1,11 @@
 # BrainFMBench Leaderboard
 
-Downstream probing of frozen features with a linear and a RandomForest probe, held out test. The static figure shows the linear probe on rigid turboprep; the interactive site switches probe and preprocessing.
+Downstream probing of frozen features with a linear and a RandomForest probe, held out test. The static figure shows the linear probe on each model's own preprocessing; the interactive site switches probe and preprocessing.
 Classification reports balanced accuracy and AUC; regression reports MAE and R². Arrows mark the better direction.
 
 [![BrainFMBench overview](figures/leaderboard_overview.png?v=8af3a88a)](https://www.epics-lab.ca/BrainFMBench/)
 
-[![Leaderboard boxplots](figures/leaderboard_boxplots.png?v=5d2f9b35)](https://www.epics-lab.ca/BrainFMBench/)
+[![Leaderboard boxplots](figures/leaderboard_boxplots.png?v=9f10d272)](https://www.epics-lab.ca/BrainFMBench/)
 
 _Boxes show 5-fold cross-validation across 5 seeds (25 values); overlaid points show held-out test results for the same 5 seeds._
 
@@ -71,7 +71,7 @@ _Bold: best per column within each probe._
 † **nnFoundationCNN (tuned):** Submitted by the model authors. Since MAE features are sensitive to where they are taken from, the encoder stages and pooling were chosen after comparing several options on a subset of the BrainFMBench tasks.
 † **nnFoundationViT:** Submitted by the model authors. Since MAE features are sensitive to where they are taken from, and the last layer is usually not the best, the features are taken from three quarters of the depth (block 30 of 40), chosen a priori without tuning on the benchmark.
 † **nnFoundationViT (tuned):** Submitted by the model authors. Since MAE features are sensitive to where they are taken from, the feature positions and pooling were chosen after comparing several options on a subset of the BrainFMBench tasks.
-† **un-CNN:** Maintainers' own model.
+† **un-CNN:** Maintainers' own model. Its architecture was optimized on NKI only, the other datasets were held out.
 
 ### Models
 
