@@ -53,6 +53,12 @@ jobs:
             exit 0
           fi
           CHANGED=$(git diff --name-only "$BEFORE" "${{ github.sha }}" 2>/dev/null || true)
+          # a new task in the scorer's list changes no existing score, so it needs no full rescore
+          if echo "$CHANGED" | grep -qx 'eval/scorer\.py' && git show "$BEFORE:eval/scorer.py" > /tmp/scorer_before.py \
+              && python scripts/same_scoring.py /tmp/scorer_before.py eval/scorer.py; then
+            CHANGED=$(echo "$CHANGED" | grep -vx 'eval/scorer\.py' || true)
+            [ -n "$CHANGED" ] || CHANGED="eval/none"
+          fi
           if [ -z "$CHANGED" ] || echo "$CHANGED" | grep -qE '^(eval/scorer\.py|scripts/score_all\.py)'; then
             echo "all=true" >> "$GITHUB_OUTPUT"
           elif echo "$CHANGED" | grep -qE '^labels/.*\.csv'; then

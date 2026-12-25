@@ -17,7 +17,7 @@ For each model, dataset and task, at the full training size:
 
 - a held out test set of 10 percent, drawn with five seeds: 0, 1, 2, 3 and 42
 - 5 fold cross validation on the remaining data for each seed, 25 values in total
-- where a label comes in matched pairs, as ADHD in ADHD200, both people of a pair stay on the same side of every split. Split up, a pair would teach the probe the opposite answer
+- where a label comes in matched pairs, as ADHD in ADHD200, diagnosis in UCLA and MCI in MIND, both people of a pair stay on the same side of every split. Split up, a pair would teach the probe the opposite answer
 
 Boxplots show the 25 cross validation values as the box and the five held out results as points. Tables and the heatmap report the held out mean and standard deviation over the five seeds.
 
@@ -42,7 +42,8 @@ There is no single overall score, but the overview orders its columns automatica
 
 1. For each row, a model's gain over chance is divided by the best model's gain in that row.
 2. Only rows where the best model clears chance by at least 0.1 count. Rows where every model sits near chance, such as most mental health scores today, stay visible but do not change the order.
-3. Columns are sorted by the average of those values.
+3. A classification task with fewer than 80 people in its smaller group is shown but never ranked. Its test set holds fewer than 8 of them, so one lucky model could look clearly above chance.
+4. Columns are sorted by the average of those values.
 
 The order is recomputed on every rebuild, separately for each probe and registration setting. A box marks the best model in each row; rows where every model ties get no box.
 

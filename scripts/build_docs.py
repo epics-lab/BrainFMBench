@@ -54,29 +54,34 @@ DATASETS = {
                     doi="https://doi.org/10.3389/fnsys.2012.00062",
                     note="Children, teenagers and young adults with and without ADHD. The ADHD label exists for matched pairs only: a person with ADHD and a control "
                          "from the same site, with the same type of scan, of the same sex and at most two years apart. Site alone would otherwise predict the diagnosis. "
-                         "Both people of a pair always stay on the same side of a split, see [Protocol](../protocol.md#splits-and-seeds).",
+                         "Both people of a pair always stay on the same side of a split, see [Protocol](../protocol.md#splits-and-seeds). "
+                         "Cognition is the full scale IQ, measured with different tests per site.",
                     baseline="From the FreeSurfer 5.3 results that INDI shares, for 885 of the 893 people. "
                              "The sites differ in age and in the share of girls, so part of the sex and age scores is about the site: "
-                             "site and age alone reach an AUC of about 0.65 for sex, and site and sex alone an error of about 2 years for age. For ADHD, site, type of scan and sex give 0.5.",
+                             "site and age alone reach an AUC of about 0.65 for sex, and site and sex alone an error of about 2 years for age. For ADHD, site, type of scan and sex give 0.5. "
+                             "For cognition, site alone explains nothing (R² 0.00) and the total cortical area an R² of 0.04. Only 25 people are left handed, so handedness is not ranked.",
                     terms="Labels are derived from the tables of the ADHD-200 Sample, which INDI shares for non commercial research"),
     "PAN": dict(full="Precision Aging Network", url="https://doi.org/10.18112/openneuro.ds007522.v3.0.2", host="OpenNeuro",
                 cite="Barnes, C. A. et al. Precision Aging Network: Closing the Gap Between Cognitive Healthspan and Human Lifespan. OpenNeuro, ds007522, version 3.0.2.",
                 doi="https://doi.org/10.18112/openneuro.ds007522.v3.0.2",
                 note="Adults from four sites, first visit only. Papers that use this dataset have to include the network's writing block, which is in the README on OpenNeuro.",
-                terms="Labels come from the dataset's participants table under CC0"),
+                terms="Labels come from the dataset's own tables under CC0"),
     "UCLA": dict(full="UCLA Consortium for Neuropsychiatric Phenomics", url="https://doi.org/10.18112/openneuro.ds000030.v1.0.0", host="OpenNeuro",
                  cite="Poldrack, R. A. et al. A phenome-wide examination of neural and cognitive function. *Sci. Data* 3, 160110 (2016).",
                  doi="https://doi.org/10.1038/sdata.2016.110",
-                 note="Adults with and without a psychiatric diagnosis. The 48 scans with a known ghost artifact are left out. There is no diagnosis task, "
-                      "because patients and controls were not spread evenly over the two scanners.",
+                 note="Adults with and without a psychiatric diagnosis. The 48 scans with a known ghost artifact are left out. Patients and controls were not "
+                      "spread evenly over the two scanners, so the diagnosis label exists for matched pairs only: a patient with schizophrenia, bipolar disorder or ADHD and a "
+                      "control from the same scanner, of the same sex and at most three years apart. With 63 pairs it is shown but not ranked.",
                  baseline="From the public FreeSurfer 6.0 results of [Gorgolewski et al. 2017](https://doi.org/10.12688/f1000research.11964.2), for all 217 people. "
-                          "Scanner and age alone reach an AUC of about 0.55 for sex, and scanner and sex alone say nothing about age.",
-                 terms="Labels come from the dataset's participants table under CC0"),
+                          "Scanner and age alone reach an AUC of about 0.55 for sex, and scanner and sex alone say nothing about age. "
+                          "Scanner, age and sex say nothing about BMI, cognition or symptoms, and give 0.5 for the diagnosis.",
+                 terms="Labels come from the dataset's own tables under CC0"),
     "MIND": dict(full="Michigan Neural Distinctiveness Study", url="https://doi.org/10.18112/openneuro.ds007857.v1.0.4", host="OpenNeuro",
                  cite="Gagnon, H. et al. Michigan Neural Distinctiveness (MiND) study protocol: investigating the scope, causes, and consequences of age-related neural dedifferentiation. *BMC Neurol.* 19, 61 (2019).",
                  doi="https://doi.org/10.1186/s12883-019-1294-6",
-                 note="Adults of 65 and older, all scanned after the scanner upgrade.",
-                 terms="Labels come from the dataset's participants table under CC0"),
+                 note="Adults of 65 and older, all scanned after the scanner upgrade. The label for mild cognitive impairment (MCI) exists for matched pairs only: a person with MCI "
+                      "and a cognitively normal one of the same sex and at most two years apart. With 50 pairs it is shown but not ranked.",
+                 terms="Labels come from the dataset's own tables under CC0"),
 }
 RBC_TERMS = "Labels come from [Reproducible Brain Charts](https://reprobrainchart.github.io/) under CC BY-NC-SA 4.0"
 RBC_CITE = ("Shafiei, G. et al. Reproducible Brain Charts: An open data resource for mapping brain development "
@@ -162,7 +167,7 @@ def ranked(native, probe, ds, t):
     order = sorted(d, key=lambda m: -d[m][0] if IS_CLS[t] else d[m][0])
     gains = [gain(ds, t, d[m][0]) for m in order]
     best = max([g for g in gains if g is not None], default=0)
-    return order, d, best >= 0.1
+    return order, d, best >= 0.1 and not L.too_small(ds, t, IS_CLS[t])
 
 
 def fmt(t, v):
@@ -209,11 +214,11 @@ def overall_order(native, probe):
     """models in leaderboard order: mean relative gain over rows where some model is clearly above chance"""
     sc = {}
     for ds in L.DATASETS:
-        for t, _, _ in L.OV_TASKS:
+        for t, _, is_cls in L.OV_TASKS:
             d = native.get((probe, ds, t), {})
             g = {m: gain(ds, t, v[0]) for m, v in d.items()}
             g = {m: x for m, x in g.items() if x is not None}
-            if not g or max(g.values()) < 0.1:
+            if not g or max(g.values()) < 0.1 or L.too_small(ds, t, is_cls):
                 continue
             best = max(g.values())
             for m, x in g.items():
@@ -599,6 +604,8 @@ def page_index(models, infos, native):
     n_models = len(models)
     n_fm = sum(1 for m in models if not m.startswith("FS "))
     n_sub = sum(infos[ds]["n"] for ds in L.DATASETS)
+    has = lambda t, sets: any(t in infos[ds]["cov"] for ds in sets)
+    n_next = sum(has(t, L.NEXT_DATASETS) and not has(t, L.DATASETS) for t, _, _ in L.OV_TASKS)
     today = datetime.date.today().strftime("%B %-d, %Y")
     lines = [
         "---", "hide:", "  - navigation", "  - toc", "---", "",
@@ -619,7 +626,7 @@ def page_index(models, infos, native):
         f'<div class="bfb-stat"><b>{n_models - n_fm}</b><span>FreeSurfer baselines</span></div>',
         f'<div class="bfb-stat"><b>{len(L.DATASETS)}</b><span>datasets, {len(L.NEXT_DATASETS)} more next</span></div>',
         f'<div class="bfb-stat"><b>{n_sub:,}</b><span>subjects</span></div>',
-        f'<div class="bfb-stat"><b>{len(L.box_rows())}</b><span>tasks</span></div>',
+        f'<div class="bfb-stat"><b>{len(L.box_rows())}</b><span>tasks{f", {n_next} more next" if n_next else ""}</span></div>',
         '<div class="bfb-stat"><b>2</b><span>probes</span></div>',
         "</div>", "",
         '<div class="grid cards" markdown>', "",

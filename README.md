@@ -80,7 +80,7 @@ initiative:
 - **BHRC** — Brazil High Risk Cohort (542 subjects)
 - **CCNP** — Chinese Color Nest Project (178 subjects)
 
-Next are four open datasets whose labels are ready: **ADHD200** (893 subjects, with matched pairs for ADHD), **PAN** (1136),
+Next are four open datasets whose labels are ready: **ADHD200** (893 subjects), **PAN** (1136),
 **UCLA** (217) and **MIND** (209). The FreeSurfer baselines for ADHD200 and UCLA are already in the
 [Coming next](https://www.epics-lab.ca/BrainFMBench/#next) table under the leaderboard; the foundation models follow after January 5, 2027.
 
@@ -89,8 +89,9 @@ The labels of the five RBC datasets are distributed under CC BY-NC-SA 4.0; sourc
 Tasks: **sex** classification (balanced accuracy and AUC), **age** / **BMI** regression (mean absolute
 error and R²), the RBC harmonized **p factor**, **internalizing** and **externalizing** scores as regression
 (MAE and R²) on all five datasets, p factor zero vs nonzero classification (balanced accuracy and AUC) on PNC, and
-**handedness**, left vs right, as classification (balanced accuracy and AUC) on PNC, HBN and NKI. **ADHD** follows with
-ADHD200, as classification of matched pairs. Inputs are offered with four preprocessing options:
+**handedness**, left vs right, as classification (balanced accuracy and AUC) on PNC, HBN and NKI. The next datasets add
+**cognition** and **symptoms** as regression, and **ADHD**, **psychiatric diagnosis** and **mild cognitive impairment** as
+classification of matched pairs. Tasks near chance are shown but not ranked, see [Tasks](https://www.epics-lab.ca/BrainFMBench/docs/tasks/). Inputs are offered with four preprocessing options:
 [turboprep](https://github.com/LemuelPuglisi/turboprep) with rigid registration (default), turboprep with
 affine registration to MNI 1 mm, [CAT12](https://neuro-jena.github.io/cat/) gray matter maps, and the raw T1w
 for models with their own pipeline, which has to remove the skull.

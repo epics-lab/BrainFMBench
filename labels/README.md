@@ -13,10 +13,10 @@ therefore distributed under CC BY-NC-SA 4.0, not under the repository's MIT lice
 | `PNC.csv` | Philadelphia Neurodevelopmental Cohort | sex, age, bmi, p_factor_nonzero, p_factor, internalizing, externalizing, handedness |
 | `BHRC.csv` | Brazil High Risk Cohort | sex, age, bmi, p_factor, internalizing, externalizing |
 | `CCNP.csv` | Chinese Color Nest Project | sex, age, bmi, p_factor, internalizing, externalizing |
-| `ADHD200.csv` | ADHD-200 Sample | sex, age, adhd, pair |
+| `ADHD200.csv` | ADHD-200 Sample | sex, age, handedness, cognition, adhd, pair |
 | `PAN.csv` | Precision Aging Network | sex, age, handedness |
-| `UCLA.csv` | UCLA Consortium for Neuropsychiatric Phenomics | sex, age |
-| `MIND.csv` | Michigan Neural Distinctiveness Study | sex, age |
+| `UCLA.csv` | UCLA Consortium for Neuropsychiatric Phenomics | sex, age, bmi, cognition, symptoms, diagnosis, pair |
+| `MIND.csv` | Michigan Neural Distinctiveness Study | sex, age, cognition, symptoms, mci, pair |
 
 `sex` is 1 for female and 0 for male. `p_factor_nonzero` is 1 when RBC's harmonized p factor
 (`p_factor_mcelroy_harmonized_all_samples`) is above its floor value (no endorsed symptoms) and
@@ -24,8 +24,8 @@ therefore distributed under CC BY-NC-SA 4.0, not under the repository's MIT lice
 are the matching harmonized scores (`internalizing_mcelroy_harmonized_all_samples`,
 `externalizing_mcelroy_harmonized_all_samples`). In NKI these scores exist for 139 of 958 subjects,
 because the CBCL they are derived from covers children only. `handedness` is 1 for left and 0 for
-right; other values are left empty. It is included only where at least 50 subjects are left handed
-(PNC 201, HBN 112, NKI 88; BHRC has 35 and CCNP 7). PNC includes the 1439 subjects whose T1w passes RBC QC, BHRC 542 and CCNP 178. BHRC is longitudinal: the first session that passes QC is used, and its labels come from that same session. For HBN and NKI, the scores and handedness come from the session whose age matches the age label.
+right; other values are left empty. BHRC and CCNP have no handedness column, because only 35 and 7 of their subjects are left
+handed (PNC 201, HBN 112, NKI 88). PNC includes the 1439 subjects whose T1w passes RBC QC, BHRC 542 and CCNP 178. BHRC is longitudinal: the first session that passes QC is used, and its labels come from that same session. For HBN and NKI, the scores and handedness come from the session whose age matches the age label.
 
 ## Datasets outside RBC
 
@@ -37,12 +37,19 @@ These four have labels only for now. Models are scored on them as soon as the sc
   says their data needs permission to use. `adhd` is 1 for any type of ADHD and 0 for typically developing.
   It is filled for 229 matched pairs only, numbered in `pair`: same site, same type of scan, same sex and at most two years apart.
   The type of scan is read from the file sizes, because some sites used more than one. Scoring keeps a pair on one side of every split.
+  `cognition` is the full scale IQ (`Full4 IQ`), measured with different tests per site. `handedness` is the sign of the
+  handedness score at NYU and the word in the table everywhere else.
 - **PAN** comes from [OpenNeuro ds007522](https://doi.org/10.18112/openneuro.ds007522.v3.0.2), version 3.0.2, CC0. First visit only.
   Six people whose scans appear under two names are left out. Papers have to include the network's writing block, see the dataset's README.
 - **UCLA** comes from [OpenNeuro ds000030](https://doi.org/10.18112/openneuro.ds000030.v1.0.0), version 1.0.0, CC0. The 48 scans with a
-  known ghost artifact are left out. The FreeSurfer features are from [Gorgolewski et al. 2017](https://doi.org/10.12688/f1000research.11964.2).
+  known ghost artifact are left out. `bmi` is from the health questionnaire. `cognition` adds up the raw scores of WAIS Vocabulary
+  and Matrix Reasoning, each standardized, scaled to mean 100 and standard deviation 15. `symptoms` is the mean of the 58 items of
+  the Hopkins Symptom Checklist. `diagnosis` is 1 for schizophrenia, bipolar disorder or ADHD and 0 for a control, for 63 matched
+  pairs numbered in `pair`: same scanner, same sex and at most three years apart. The FreeSurfer features are from [Gorgolewski et al. 2017](https://doi.org/10.12688/f1000research.11964.2).
 - **MIND** comes from [OpenNeuro ds007857](https://doi.org/10.18112/openneuro.ds007857.v1.0.4), version 1.0.4, CC0. Only people of 65 and
-  older who were scanned after the scanner upgrade.
+  older who were scanned after the scanner upgrade. `cognition` is the NIH Toolbox total score corrected for age (`NIH_Cog_CSS`),
+  `symptoms` the PHQ-9 total. `mci` is 1 for mild cognitive impairment and 0 for cognitively normal, for 50 matched pairs
+  numbered in `pair`: same sex and at most two years apart.
 
 ## References
 

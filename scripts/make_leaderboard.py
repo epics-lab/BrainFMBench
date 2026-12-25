@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import functools
 import glob
 import json
 import os
@@ -82,7 +83,11 @@ BOX_ROWS = [
     ("Internalizing",      "internalizing", False, "MAE",            "cv_mae_values", "test_mae_seeds"),
     ("Externalizing",      "externalizing", False, "MAE",            "cv_mae_values", "test_mae_seeds"),
     ("Handedness",         "handedness", True, "Balanced Accuracy",  "cv_acc_values", "test_acc_seeds"),
+    ("Cognition",          "cognition", False, "MAE",                "cv_mae_values", "test_mae_seeds"),
+    ("Symptoms",           "symptoms", False, "MAE",                 "cv_mae_values", "test_mae_seeds"),
     ("ADHD",               "adhd", True, "Balanced Accuracy",        "cv_acc_values", "test_acc_seeds"),
+    ("Diagnosis",          "diagnosis", True, "Balanced Accuracy",   "cv_acc_values", "test_acc_seeds"),
+    ("MCI",                "mci", True, "Balanced Accuracy",         "cv_acc_values", "test_acc_seeds"),
 ]
 
 
@@ -547,7 +552,8 @@ def jsonld(date_modified):
         "isBasedOn": "https://reprobrainchart.github.io/",
         "measurementTechnique": "Structural T1-weighted MRI",
         "variableMeasured": ["sex", "age", "body mass index", "p factor", "internalizing",
-                             "externalizing", "handedness"],
+                             "externalizing", "handedness", "cognition", "psychiatric symptoms",
+                             "ADHD", "psychiatric diagnosis", "mild cognitive impairment"],
         "distribution": [{"@type": "DataDownload", "encodingFormat": "text/markdown",
                           "contentUrl": "https://raw.githubusercontent.com/epics-lab/BrainFMBench/main/LEADERBOARD.md"}],
         "dateModified": date_modified,
@@ -619,7 +625,11 @@ def _ilabel(m):
 OV_TASKS = [("sex", "Sex", True), ("age", "Age", False), ("bmi", "BMI", False),
             ("p_factor_nonzero", "p factor ≠ 0", True), ("p_factor", "p factor", False),
             ("internalizing", "Internalizing", False), ("externalizing", "Externalizing", False),
-            ("handedness", "Handedness", True), ("adhd", "ADHD", True)]
+            ("handedness", "Handedness", True), ("cognition", "Cognition", False), ("symptoms", "Symptoms", False),
+            ("adhd", "ADHD", True), ("diagnosis", "Diagnosis", True), ("mci", "MCI", True)]
+# a classification task with fewer people than this in its smaller group is shown but never ranked: its test
+# set holds only a few of them, so one lucky model could look clearly above chance
+MIN_RANKED = 80
 # metric set -> (classification, regression): (result key, label)
 OV_METRICS = {"main": (("test_acc", "bal acc ↑"), ("test_mae", "MAE ↓")),
               "alt": (("test_auc", "AUC ↑"), ("test_r2", "R² ↑"))}
@@ -642,6 +652,16 @@ def _n_subjects(ds, task=None):
             cnt[c] = sum(1 for r in rows if (r.get(c) or "").strip() != "")
         _NSUB[ds] = cnt
     return _NSUB[ds].get(task or "", 0)
+
+
+@functools.lru_cache(maxsize=None)
+def too_small(ds, t, is_cls):
+    """True for a classification task whose smaller group has fewer than MIN_RANKED people."""
+    if not is_cls:
+        return False
+    import csv
+    v = [r[t] for r in csv.DictReader(open(os.path.join(REPO, "labels", f"{ds}.csv"))) if (r.get(t) or "").strip()]
+    return min(v.count(c) for c in set(v)) < MIN_RANKED if len(set(v)) > 1 else True
 
 
 def _ov_chance(ds, t, key):
@@ -679,7 +699,7 @@ def overview_data(itable, probe, view, metric="main"):
         for t, n, is_cls in OV_TASKS:
             key, lab = cls_m if is_cls else reg_m
             if any((c, ds, t) in val for c in cols) and _ov_chance(ds, t, key) is not None:
-                rows.append(dict(ds=ds, task=t, name=n, key=key, metric=lab))
+                rows.append(dict(ds=ds, task=t, name=n, key=key, metric=lab, small=too_small(ds, t, is_cls)))
     nan = float("nan")
     M = np.array([[val.get((c, r["ds"], r["task"]), nan) for c in cols] for r in rows])
     SD = np.array([[sd.get((c, r["ds"], r["task"]), nan) for c in cols] for r in rows])
@@ -695,7 +715,7 @@ def overview_data(itable, probe, view, metric="main"):
         if best < 0.1:
             S[i] = S[i] * max(best, 0) / 0.1
         S[i][np.isnan(M[i])] = nan
-        r["sig"] = bool(best >= 0.1)
+        r["sig"] = bool(best >= 0.1) and not r["small"]
     # column order: average only over rows where some model is clearly above chance (best gain of
     # at least 0.1); rows where everyone is near chance do not decide the order
     sig = [i for i, r in enumerate(rows) if r["sig"]] or list(range(len(rows)))
@@ -996,7 +1016,11 @@ TASK_TABLES = [
     ("internalizing", "Internalizing", REG_METRICS),
     ("externalizing", "Externalizing", REG_METRICS),
     ("handedness", "Handedness", CLS_METRICS),
+    ("cognition", "Cognition", REG_METRICS),
+    ("symptoms", "Symptoms", REG_METRICS),
     ("adhd", "ADHD", CLS_METRICS),
+    ("diagnosis", "Diagnosis", CLS_METRICS),
+    ("mci", "MCI", CLS_METRICS),
 ]
 
 

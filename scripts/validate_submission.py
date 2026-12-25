@@ -11,7 +11,7 @@ REQUIRED = {"name": str, "authors": list, "preprocessing": str, "embedding_dim":
 ALLOWED_PREPROCESSING = {"turboprep", "turboprep-affine", "cat12", "freesurfer", "raw"}
 ALLOWED_DATASETS = {"NKI", "HBN", "PNC", "BHRC", "CCNP", "ADHD200", "PAN", "UCLA", "MIND"}
 ALLOWED_TASKS = {"sex", "age", "bmi", "handedness", "p_factor", "p_factor_nonzero",
-                 "internalizing", "externalizing", "adhd"}
+                 "internalizing", "externalizing", "adhd", "cognition", "symptoms", "diagnosis", "mci"}
 SLUG = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 
 def validate_one(path):

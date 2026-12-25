@@ -166,7 +166,9 @@ TASK_TYPE = {"sex": "classification", "age": "regression", "bmi": "regression",
              "p_factor_nonzero": "classification",
              "p_factor": "regression",
              "internalizing": "regression", "externalizing": "regression",
-             "handedness": "classification", "adhd": "classification"}
+             "handedness": "classification", "adhd": "classification",
+             "cognition": "regression", "symptoms": "regression",
+             "diagnosis": "classification", "mci": "classification"}
 
 
 def _read_table(path):
@@ -206,7 +208,7 @@ def load_aligned(features_path, labels_path, task, model_name=None, prefix=None)
     if n_kept == 0:
         raise ValueError(f"no subjects have a '{task}' label")
 
-    # tasks whose subjects all belong to a matched pair (ADHD in ADHD200) are scored on complete pairs
+    # tasks whose subjects all belong to a matched pair (ADHD in ADHD200, diagnosis in UCLA) are scored on complete pairs
     pairs = labels["pair"].to_numpy()[keep] if "pair" in labels.columns else None
     if pairs is not None and pd.isna(pairs).any():
         pairs = None
