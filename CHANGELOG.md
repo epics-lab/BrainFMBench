@@ -32,6 +32,7 @@ BrainFMBench follows the release policy in [CONTRIBUTING.md](.github/CONTRIBUTIN
 - Community: Discord invitation for model authors in the PR template, the new issue page and CONTRIBUTING
 - Community: BrainFMBench Discord linked from the README, docs home and CONTRIBUTING
 - Docs: experimental page comparing attentive probing with the linear probe for five models (not part of the leaderboard)
+- Model: BrainDINO, with the extraction script reviewed by its authors (#125)
 - Model: FOMO26 AMAES ResEnc-B, the FOMO26 challenge baseline pretrained on FOMO300K
 - Models can declare `pretraining_overlap`, the benchmark datasets in their pretraining data; it is shown on the model's page and checked by the validator. CONTRIBUTING also lists the optional cluster fields
 - Repository layout: figures in `figures/`, community files in `.github/`, SSH config in `cluster/ssh/` (#105)

@@ -1,0 +1,39 @@
+name: BrainDINO
+authors:
+  - Wu, Y., et al.
+submitted_by: Arel Encin
+description: DINOv3 ViT-B/16 continued-pretrained on 2D axial brain MRI slices; mean CLS token over 128 axial slices
+preprocessing: turboprep-affine
+preprocessing_label: "turboprep with affine registration to MNI 1 mm"
+embedding_dim: 768
+architecture: ViT-B/16 in the DINOv3 format, 4 storage tokens; each volume resampled to 128 axial slices of 224x224, CLS token per slice averaged over slices
+citation: >-
+  Wu, Y., et al. BrainDINO: A Brain MRI Foundation Model for Generalizable Clinical
+  Representation Learning. arXiv:2604.27277 (2026).
+paper: https://arxiv.org/abs/2604.27277
+model_card: https://huggingface.co/mcl0222/BrainDINO
+code: https://github.com/mclwu22/BrainDINO
+weights: https://huggingface.co/mcl0222/BrainDINO
+cluster_only: true
+gpus: 1
+cpus: 4
+walltime: "12:00:00"
+note: >-
+  Extraction script reviewed by the BrainDINO authors. The paper used the skull-stripped images
+  released by each dataset; the authors consider turboprep-affine acceptable. The weights are
+  derived from DINOv3 and released under the DINOv3 License.
+datasets:
+  - NKI
+  - HBN
+  - PNC
+  - BHRC
+  - CCNP
+tasks:
+  - sex
+  - age
+  - bmi
+  - p_factor_nonzero
+  - p_factor
+  - internalizing
+  - externalizing
+  - handedness
