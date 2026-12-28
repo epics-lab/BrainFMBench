@@ -2,8 +2,8 @@
 
 3D-BrainFound (https://github.com/Moona-Mazher/BrainFound) is a 3D ViT pretrained with
 DINOv2. The encoder below is rebuilt from timm's EVA blocks and returns what the authors'
-load_pretrained(...).forward_pooled(x) returns at commit 26f5cf8. The input follows
-preprocess_mri at commit e89bbb1 of the same repository:
+load_pretrained(...).forward_pooled(x) returns at commit 26f5cf8. The input follows their
+preprocess.py (https://huggingface.co/Moonaucl/3D-BrainFound) at its default size:
 
   1. skull-stripped volume at 1 mm, axes in (z, y, x) order
   2. crop to the bounding box of the brain, z-score over the whole box, background included

@@ -18,6 +18,9 @@ cluster_only: true
 gpus: 1
 cpus: 4
 walltime: "12:00:00"
+note: >-
+  Extraction script reviewed by the BrainFound authors. The weights are released under the
+  Apache 2.0 License.
 datasets:
   - NKI
   - HBN
