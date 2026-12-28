@@ -33,6 +33,7 @@ BrainFMBench follows the release policy in [CONTRIBUTING.md](.github/CONTRIBUTIN
 - Community: BrainFMBench Discord linked from the README, docs home and CONTRIBUTING
 - Docs: experimental page comparing attentive probing with the linear probe for five models (not part of the leaderboard)
 - Model: FOMO26 AMAES ResEnc-B, the FOMO26 challenge baseline pretrained on FOMO300K
+- Model: 3D-BrainFound, a 3D ViT pretrained with DINOv2 on brain MRI
 - Models can declare `pretraining_overlap`, the benchmark datasets in their pretraining data; it is shown on the model's page and checked by the validator. CONTRIBUTING also lists the optional cluster fields
 - Repository layout: figures in `figures/`, community files in `.github/`, SSH config in `cluster/ssh/` (#105)
 - Models: nnFoundationViT, nnFoundationViT (tuned) and nnFoundationCNN (tuned), submitted by their authors. "(tuned)" marks readouts chosen after comparing options on BrainFMBench tasks; the plain nnFoundationViT uses a layer fixed in advance (#101)

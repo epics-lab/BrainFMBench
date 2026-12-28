@@ -1,0 +1,38 @@
+name: 3D-BrainFound
+authors:
+  - Mazher, M., et al.
+submitted_by: Arel Encin
+description: 3D ViT pretrained with DINOv2 on brain MRI from FOMO300K and MR-RATE; mean of the final layer tokens
+preprocessing: turboprep-affine
+preprocessing_label: "turboprep with affine registration to MNI 1 mm"
+embedding_dim: 720
+architecture: ViT3D Medium, 16 blocks, 10 heads, 8^3 patches, absolute and rotary position embeddings; 192x192x160 input, mean over the 11,520 final layer tokens
+citation: >-
+  Mazher, M., Parker, G. J. M., and Alexander, D. C. Towards Generalisable Foundation
+  Models for Brain MRI. arXiv:2510.23415 (2025).
+paper: https://arxiv.org/abs/2510.23415
+model_card: https://huggingface.co/Moonaucl/3D-BrainFound
+code: https://github.com/Moona-Mazher/BrainFound
+weights: https://huggingface.co/Moonaucl/3D-BrainFound
+cluster_only: true
+gpus: 1
+cpus: 4
+walltime: "12:00:00"
+datasets:
+  - NKI
+  - HBN
+  - PNC
+  - BHRC
+  - CCNP
+tasks:
+  - sex
+  - age
+  - bmi
+  - p_factor_nonzero
+  - p_factor
+  - internalizing
+  - externalizing
+  - handedness
+pretraining_overlap:
+  - NKI
+  - HBN

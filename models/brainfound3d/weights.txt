@@ -1,0 +1,2 @@
+# SHA-256 5e1edb63b34992987eeae2bf5923a1c19c1c312aae667f7eebbcbd879bbfbbc2, 423,821,593 bytes
+https://huggingface.co/Moonaucl/3D-BrainFound/resolve/main/brainfound_vit3d_medium_best.pth
