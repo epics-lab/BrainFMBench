@@ -15,13 +15,13 @@ MD5 9bcc5332eb9357ec9ef5181f2f21f7a7.
   4. repeat to 3 channels, take x_norm_clstoken per slice (bfloat16 autocast on GPU)
   5. average the 128 CLS tokens
 
-turboprep-affine is the skull-stripped input available for every dataset. Its
+turboprep-affine is skull-stripped and available for every dataset. Its
 normalized.nii.gz is z-scored with background near -60, so the brain is shifted
 to > 0 and everything outside mask.nii.gz is set to 0 before step 2. Clipping and
 z-scoring are invariant to that shift, so the result matches a skull-stripped image.
 
-Model code comes from https://github.com/facebookresearch/dinov3, cloned on the
-cluster at DINOV3_SRC. It needs only torch and numpy.
+Model code comes from https://github.com/facebookresearch/dinov3 at commit 6876159,
+cloned on the cluster at DINOV3_SRC. It needs only torch and numpy.
 """
 import os
 import sys
@@ -46,7 +46,7 @@ def load_model(weights_dir, device):
 
     model = vit_base(layerscale_init=1e-5, n_storage_tokens=4, qkv_bias=False, mask_k_bias=True)
     model.init_weights()
-    sd = torch.load(os.path.join(weights_dir, CKPT), map_location="cpu")
+    sd = torch.load(os.path.join(weights_dir, CKPT), map_location="cpu", weights_only=True)
     sd = sd.get("teacher", sd.get("model", sd))
     sd = {k.replace("backbone.", ""): v for k, v in sd.items()
           if "dino_head" not in k and "ibot" not in k and not k.startswith("head.")}
