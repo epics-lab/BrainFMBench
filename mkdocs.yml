@@ -14,7 +14,7 @@ copyright: Code MIT · labels under the terms of each dataset · EPICS Lab, Krem
 theme:
   name: material
   custom_dir: overrides
-  favicon: assets/favicon.png
+  favicon: assets/favicon.png?v=2
   font:
     text: Inter
     code: JetBrains Mono
