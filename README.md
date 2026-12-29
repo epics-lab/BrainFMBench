@@ -27,7 +27,7 @@ To see where your model would stand first, [score its features yourself](tools/s
 Questions and ideas are welcome on our [Discord](https://discord.gg/zgMEYc7bKa).
 
 Paper: [MICCAI 2026 MedAGI workshop](https://papers.miccai.org/miccai-2026-sat/paper/MedAGI_025.pdf) ·
-[Papers with Code](https://paperswithcode.co/paper/132944) · Code MIT, labels under the terms of each dataset ([details](labels/README.md))
+[Papers with Code](https://paperswithcode.co/paper/132944) · Code MIT, labels and features under the terms of each dataset ([details](labels/README.md))
 
 ## Where the models come from
 
@@ -82,8 +82,8 @@ initiative:
 - **BHRC** — Brazil High Risk Cohort (542 subjects)
 - **CCNP** — Chinese Color Nest Project (178 subjects)
 
-Next are four open datasets whose labels are ready: **ADHD200** (885 subjects), **PAN** (1136),
-**UCLA** (217) and **MIND** (209). The FreeSurfer baselines for ADHD200 and UCLA are already in the
+Next are five open datasets whose labels are ready: **ADHD200** (885 subjects), **PAN** (1136), **ABIDE** (960),
+**UCLA** (217) and **MIND** (209). The FreeSurfer baselines for ADHD200, UCLA and ABIDE are already in the
 [Coming next](https://www.epics-lab.ca/BrainFMBench/#next) table under the leaderboard; the foundation models follow after January 5, 2027.
 
 The labels of the five RBC datasets are distributed under CC BY-NC-SA 4.0; sources and terms of every label file are in [labels/README.md](labels/README.md).
@@ -92,7 +92,7 @@ Tasks: **sex** classification (balanced accuracy and AUC), **age** / **BMI** reg
 error and R²), the RBC harmonized **p factor**, **internalizing** and **externalizing** scores as regression
 (MAE and R²) on all five datasets, p factor zero vs nonzero classification (balanced accuracy and AUC) on PNC, and
 **handedness**, left vs right, as classification (balanced accuracy and AUC) on PNC, HBN and NKI. The next datasets add
-**cognition** and **symptoms** as regression, and **ADHD**, **psychiatric diagnosis** and **mild cognitive impairment** as
+**cognition** and **symptoms** as regression, and **ADHD**, **autism**, **psychiatric diagnosis** and **mild cognitive impairment** as
 classification of matched pairs. Tasks near chance are shown but not ranked, see [Tasks](https://www.epics-lab.ca/BrainFMBench/docs/tasks/). Inputs are offered with four preprocessing options:
 [turboprep](https://github.com/LemuelPuglisi/turboprep) with rigid registration (default), turboprep with
 affine registration to MNI 1 mm, [CAT12](https://neuro-jena.github.io/cat/) gray matter maps, and the raw T1w

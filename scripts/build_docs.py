@@ -61,6 +61,20 @@ DATASETS = {
                              "site and age alone reach an AUC of about 0.65 for sex, and site and sex alone an error of about 2 years for age. For ADHD, site, type of scan and sex give 0.5. "
                              "For cognition, site alone explains nothing (R² 0.00) and the total cortical area an R² of 0.04. Only 25 people are left handed, so handedness is not ranked.",
                     terms="Labels are derived from the tables of the ADHD-200 Sample, which INDI shares for non commercial research"),
+    "ABIDE": dict(full="Autism Brain Imaging Data Exchange I", url="https://fcon_1000.projects.nitrc.org/indi/abide/abide_I.html", host="INDI",
+                  cite="Di Martino, A. et al. The autism brain imaging data exchange: towards a large-scale evaluation of the intrinsic brain architecture in autism. *Mol. Psychiatry* 19, 659–667 (2014).",
+                  doi="https://doi.org/10.1038/mp.2013.78",
+                  note="Children, teenagers and adults with and without autism spectrum disorder, from 17 sites. The autism label exists for matched pairs only: a person with autism and a "
+                       "control from the same site, with the same type of scan, of the same sex and at most two years apart. "
+                       "Both people of a pair always stay on the same side of a split, see [Protocol](../protocol.md#splits-and-seeds). "
+                       "63 controls who also seem to be in [ADHD200](adhd200.md) are left out. Cognition is the full scale IQ, measured with different tests per site. "
+                       "Symptoms is the Social Responsiveness Scale, which five sites used. "
+                       "Papers that use this dataset have to name the samples and acknowledge their funding, both are listed on the ABIDE I page.",
+                  baseline="From the public [FreeSurfer 6 results](https://github.com/dfsp-spirit/abide_preproc_smri_freesurfer6) of Tim Schäfer. "
+                           "The sites differ a lot in age, so most of the age score is about the site: site alone reaches an error of about 3.7 years and an R² of 0.54. "
+                           "For sex, site alone reaches an AUC of about 0.69 and the total cortical area 0.77. For autism, site, age and sex give 0.5. "
+                           "Site, age and sex say nothing about cognition or symptoms.",
+                  terms="Labels are derived from the phenotypic file of ABIDE I, which INDI shares under CC BY-NC-SA 3.0. The label file and every table of features made from the scans stay under that license"),
     "PAN": dict(full="Precision Aging Network", url="https://doi.org/10.18112/openneuro.ds007522.v3.0.2", host="OpenNeuro",
                 cite="Barnes, C. A. et al. Precision Aging Network: Closing the Gap Between Cognitive Healthspan and Human Lifespan. OpenNeuro, ds007522, version 3.0.2.",
                 doi="https://doi.org/10.18112/openneuro.ds007522.v3.0.2",

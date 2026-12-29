@@ -6,7 +6,7 @@ description: FreeSurfer Schaefer-400 surface area + thickness (anatomical baseli
 preprocessing: freesurfer
 embedding_dim: 800
 architecture: FreeSurfer regionsurfacestats, Schaefer2018 400-parcel SurfArea+ThickAvg (400+400)
-preprocessing_label: "FreeSurfer v6.0.1 (RBC): Schaefer 400 cortical thickness and surface area. ADHD200 from FreeSurfer 5.3 (INDI), UCLA from FreeSurfer 6.0 (Gorgolewski et al. 2017)"
+preprocessing_label: "FreeSurfer v6.0.1 (RBC): Schaefer 400 cortical thickness and surface area. ADHD200 from FreeSurfer 5.3 (INDI), UCLA from FreeSurfer 6.0 (Gorgolewski et al. 2017), ABIDE from FreeSurfer 6 (Schäfer)"
 paper: https://papers.miccai.org/miccai-2026-sat/paper/MedAGI_025.pdf
 datasets:
   - NKI
@@ -16,6 +16,7 @@ datasets:
   - CCNP
   - ADHD200
   - UCLA
+  - ABIDE
 tasks:
   - sex
   - age
@@ -26,6 +27,7 @@ tasks:
   - externalizing
   - handedness
   - adhd
+  - autism
   - cognition
   - symptoms
   - diagnosis

@@ -26,7 +26,7 @@ DATASETS = ["HBN", "NKI", "PNC", "BHRC", "CCNP"]
 # labels are in the repo, model features are not there yet: shown in the docs and in a table of their own under the
 # leaderboard. Move a dataset to DATASETS once the models are scored on it; before that it would count as zero for
 # them in the column order
-NEXT_DATASETS = ["ADHD200", "UCLA", "PAN", "MIND"]
+NEXT_DATASETS = ["ADHD200", "UCLA", "ABIDE", "PAN", "MIND"]
 NEXT_WHEN = "January 5, 2027"   # the foundation models are scored on them after this day
 SEEDS = [0, 1, 2, 3, 42]
 
@@ -86,6 +86,7 @@ BOX_ROWS = [
     ("Cognition",          "cognition", False, "MAE",                "cv_mae_values", "test_mae_seeds"),
     ("Symptoms",           "symptoms", False, "MAE",                 "cv_mae_values", "test_mae_seeds"),
     ("ADHD",               "adhd", True, "Balanced Accuracy",        "cv_acc_values", "test_acc_seeds"),
+    ("Autism",             "autism", True, "Balanced Accuracy",      "cv_acc_values", "test_acc_seeds"),
     ("Diagnosis",          "diagnosis", True, "Balanced Accuracy",   "cv_acc_values", "test_acc_seeds"),
     ("MCI",                "mci", True, "Balanced Accuracy",         "cv_acc_values", "test_acc_seeds"),
 ]
@@ -561,7 +562,7 @@ def jsonld(date_modified):
         "measurementTechnique": "Structural T1-weighted MRI",
         "variableMeasured": ["sex", "age", "body mass index", "p factor", "internalizing",
                              "externalizing", "handedness", "cognition", "psychiatric symptoms",
-                             "ADHD", "psychiatric diagnosis", "mild cognitive impairment"],
+                             "ADHD", "autism", "psychiatric diagnosis", "mild cognitive impairment"],
         "distribution": [{"@type": "DataDownload", "encodingFormat": "text/markdown",
                           "contentUrl": "https://raw.githubusercontent.com/epics-lab/BrainFMBench/main/LEADERBOARD.md"}],
         "dateModified": date_modified,
@@ -634,7 +635,7 @@ OV_TASKS = [("sex", "Sex", True), ("age", "Age", False), ("bmi", "BMI", False),
             ("p_factor_nonzero", "p factor ≠ 0", True), ("p_factor", "p factor", False),
             ("internalizing", "Internalizing", False), ("externalizing", "Externalizing", False),
             ("handedness", "Handedness", True), ("cognition", "Cognition", False), ("symptoms", "Symptoms", False),
-            ("adhd", "ADHD", True), ("diagnosis", "Diagnosis", True), ("mci", "MCI", True)]
+            ("adhd", "ADHD", True), ("autism", "Autism", True), ("diagnosis", "Diagnosis", True), ("mci", "MCI", True)]
 # a classification task with fewer people than this in its smaller group is shown but never ranked: its test
 # set holds only a few of them, so one lucky model could look clearly above chance
 MIN_RANKED = 80
@@ -1035,6 +1036,7 @@ TASK_TABLES = [
     ("cognition", "Cognition", REG_METRICS),
     ("symptoms", "Symptoms", REG_METRICS),
     ("adhd", "ADHD", CLS_METRICS),
+    ("autism", "Autism", CLS_METRICS),
     ("diagnosis", "Diagnosis", CLS_METRICS),
     ("mci", "MCI", CLS_METRICS),
 ]

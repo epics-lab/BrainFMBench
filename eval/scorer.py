@@ -166,7 +166,7 @@ TASK_TYPE = {"sex": "classification", "age": "regression", "bmi": "regression",
              "p_factor_nonzero": "classification",
              "p_factor": "regression",
              "internalizing": "regression", "externalizing": "regression",
-             "handedness": "classification", "adhd": "classification",
+             "handedness": "classification", "adhd": "classification", "autism": "classification",
              "cognition": "regression", "symptoms": "regression",
              "diagnosis": "classification", "mci": "classification"}
 
@@ -208,7 +208,7 @@ def load_aligned(features_path, labels_path, task, model_name=None, prefix=None)
     if n_kept == 0:
         raise ValueError(f"no subjects have a '{task}' label")
 
-    # tasks whose subjects all belong to a matched pair (ADHD in ADHD200, diagnosis in UCLA) are scored on complete pairs
+    # tasks whose subjects all belong to a matched pair (ADHD in ADHD200, autism in ABIDE, diagnosis in UCLA) are scored on complete pairs
     pairs = labels["pair"].to_numpy()[keep] if "pair" in labels.columns else None
     if pairs is not None and pd.isna(pairs).any():
         pairs = None
@@ -273,7 +273,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--features", required=True)
     p.add_argument("--labels", required=True)
-    p.add_argument("--dataset", required=True, choices=["NKI", "HBN", "PNC", "BHRC", "CCNP", "ADHD200", "PAN", "UCLA", "MIND"])
+    p.add_argument("--dataset", required=True, choices=["NKI", "HBN", "PNC", "BHRC", "CCNP", "ADHD200", "PAN", "UCLA", "MIND", "ABIDE"])
     p.add_argument("--task", required=True, choices=list(TASK_TYPE.keys()))
     p.add_argument("--model-name", default=None)
     p.add_argument("--probe", default="rf", choices=list(PROBES))

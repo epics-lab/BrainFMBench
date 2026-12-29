@@ -78,7 +78,7 @@
         esc(name.replace(/^FS /, 'FreeSurfer ')) + '</a><small>baseline</small></th>' + d.sets.map(function (s, j) {
           if (!ready[j]) return i ? '' : wait(s, j, d.models.length + 2);
           return cells[i][j].map(function (c, k) {
-            return '<td class="' + (k ? '' : 'gap') + '"' + (c ? ' data-tip="' + esc([name, s.ds + ' ' + s.tasks[k][0], c[1], plain(m[s.tasks[k][1] ? 0 : 1]), s.tasks[k][2]].join('|')) + '"' : '') + '><span>' + (c ? c[0] : '') + '</span></td>';
+            return '<td class="' + (k ? '' : 'gap') + '"' + (c ? ' data-tip="' + esc([name, s.ds + ' ' + s.tasks[k][0], c[1], plain(m[s.tasks[k][1] ? 0 : 1]), s.tasks[k][2]].join('|')) + '"' : '') + '><span>' + (c ? c[0] : '–') + '</span></td>';
           }).join('');
         }).join('') + '</tr>';
     }).join('') + '<tr class="base"><th class="m" scope="row">Foundation models<small>every model above</small></th>' + d.sets.map(function (s, j) {

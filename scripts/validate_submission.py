@@ -9,9 +9,9 @@ import yaml
 
 REQUIRED = {"name": str, "authors": list, "preprocessing": str, "embedding_dim": int}
 ALLOWED_PREPROCESSING = {"turboprep", "turboprep-affine", "cat12", "freesurfer", "raw"}
-ALLOWED_DATASETS = {"NKI", "HBN", "PNC", "BHRC", "CCNP", "ADHD200", "PAN", "UCLA", "MIND"}
+ALLOWED_DATASETS = {"NKI", "HBN", "PNC", "BHRC", "CCNP", "ADHD200", "PAN", "UCLA", "MIND", "ABIDE"}
 ALLOWED_TASKS = {"sex", "age", "bmi", "handedness", "p_factor", "p_factor_nonzero",
-                 "internalizing", "externalizing", "adhd", "cognition", "symptoms", "diagnosis", "mci"}
+                 "internalizing", "externalizing", "adhd", "autism", "cognition", "symptoms", "diagnosis", "mci"}
 SLUG = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 
 def validate_one(path):

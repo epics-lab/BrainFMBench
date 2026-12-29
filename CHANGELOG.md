@@ -6,6 +6,7 @@ BrainFMBench follows the release policy in [CONTRIBUTING.md](.github/CONTRIBUTIN
 
 - Tool: `tools/score_my_model` scores a table of features on a laptop with the benchmark's own code and shows the place a model would have. The result is unofficial. It comes with a notebook and a docs page. No scores change
 - Docs: a [Projects](https://www.epics-lab.ca/BrainFMBench/docs/projects/) page lists the work that anyone can join, with a badge in the README
+- New open dataset, labels first: ABIDE, 960 people of ABIDE I from 17 sites, with a new autism task in 339 matched pairs and both FreeSurfer baselines. It joins the leaderboard once the models are scored on it. No scores change
 - New open datasets, labels first: ADHD200 with a new ADHD task, PAN, UCLA and MIND each have a page in the docs. ADHD200 and UCLA start with both FreeSurfer baselines. They join the leaderboard once the models are scored on them. No scores change
 - New tasks for the next datasets: cognition (ADHD200, UCLA, MIND), symptoms (UCLA, MIND), psychiatric diagnosis in matched pairs (UCLA) and mild cognitive impairment in matched pairs (MIND). BMI is added for UCLA and handedness for ADHD200. No scores change
 - Chance level of MAE: computed on the same test people as the models. It was off for PNC, which changes the color of its age, BMI and mental health scores a little and swaps two neighboring models in one view (random forest, swapped registration). No model score changes
