@@ -9,7 +9,7 @@
   <a href="https://www.epics-lab.ca/BrainFMBench/docs/"><img src="https://img.shields.io/badge/docs-catalog-1f4e3d?logo=materialformkdocs&logoColor=white" alt="Docs"></a>
   <a href="https://huggingface.co/spaces/epics-lab/BrainFMBench"><img src="https://img.shields.io/badge/%F0%9F%A4%97_Hugging_Face-Space-ffcc4d" alt="Hugging Face Space"></a>
   <a href="LEADERBOARD.md#models"><img src="https://img.shields.io/badge/%F0%9F%A7%A0_Models-18-e67e22" alt="Models"></a>
-  <a href="https://www.epics-lab.ca/BrainFMBench/docs/datasets/"><img src="https://img.shields.io/badge/%F0%9F%93%8A_Datasets-9-a0522d" alt="Datasets"></a>
+  <a href="https://www.epics-lab.ca/BrainFMBench/docs/datasets/"><img src="https://img.shields.io/badge/%F0%9F%93%8A_Datasets-10-a0522d" alt="Datasets"></a>
   <a href="#scoring-protocol"><img src="https://img.shields.io/badge/probes-linear_%C2%B7_random_forest-34495e" alt="Probes"></a>
   <a href=".github/CONTRIBUTING.md"><img src="https://img.shields.io/badge/submissions-open-6a5acd?logo=github&logoColor=white" alt="Submissions open"></a>
   <a href="https://www.epics-lab.ca/BrainFMBench/docs/projects/"><img src="https://img.shields.io/badge/projects-open_to_join-be185d" alt="Projects open to join"></a>
@@ -43,7 +43,7 @@ Paper: [MICCAI 2026 MedAGI workshop](https://papers.miccai.org/miccai-2026-sat/p
 
 <!-- LEADERBOARD:START -->
 
-[![The BrainFMBench leaderboard: one row per model, one column per task and dataset, the best score of each column boxed. Below it, the datasets that come next with their FreeSurfer scores](figures/leaderboard.png?v=6301459e)](https://www.epics-lab.ca/BrainFMBench/)
+[![The BrainFMBench leaderboard: one row per model, one column per task and dataset, the best score of each column boxed. Below it, the datasets that come next with their FreeSurfer scores](figures/leaderboard.png?v=f0dea2a3)](https://www.epics-lab.ca/BrainFMBench/)
 
 **[Interactive version](https://www.epics-lab.ca/BrainFMBench/)**
 
