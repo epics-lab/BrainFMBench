@@ -33,9 +33,9 @@ Paper: [MICCAI 2026 MedAGI workshop](https://papers.miccai.org/miccai-2026-sat/p
 
 <!-- MAP:START -->
 
-[![Map of the institutions behind the models](figures/models_map.png?v=220649c4)](https://www.epics-lab.ca/BrainFMBench/docs/)
+[![Map of the institutions behind the models](figures/models_map.png?v=aca5e80f)](https://www.epics-lab.ca/BrainFMBench/docs/)
 
-44 institutions in 12 countries, from each model's paper. **[Interactive map](https://www.epics-lab.ca/BrainFMBench/docs/)** with links to every model page.
+45 institutions in 12 countries, from each model's paper. **[Interactive map](https://www.epics-lab.ca/BrainFMBench/docs/)** with links to every model page.
 
 <!-- MAP:END -->
 
@@ -43,7 +43,7 @@ Paper: [MICCAI 2026 MedAGI workshop](https://papers.miccai.org/miccai-2026-sat/p
 
 <!-- LEADERBOARD:START -->
 
-[![The BrainFMBench leaderboard: one row per model, one column per task and dataset, the best score of each column boxed. Below it, the datasets that come next with their FreeSurfer scores](figures/leaderboard.png?v=f0dea2a3)](https://www.epics-lab.ca/BrainFMBench/)
+[![The BrainFMBench leaderboard: one row per model, one column per task and dataset, the best score of each column boxed. Below it, the datasets that come next with their FreeSurfer scores](figures/leaderboard.png?v=b8b284cc)](https://www.epics-lab.ca/BrainFMBench/)
 
 **[Interactive version](https://www.epics-lab.ca/BrainFMBench/)**
 
