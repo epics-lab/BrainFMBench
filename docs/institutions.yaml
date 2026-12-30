@@ -71,11 +71,14 @@
   institutions:
     - {name: "Center for Biomedical Image Computing and Analytics (CBICA), Perelman School of Medicine, University of Pennsylvania", city: "Philadelphia, USA", lat: 39.9502, lon: -75.1965}
 
+# no paper yet, so these are the affiliations of its authors in the MICCAI 2026 paper of BrainFMBench
 - models: [Dinov3D-neuro]
   source: https://huggingface.co/huggingbrain/Dinov3d-Neuro
   institutions:
     - {name: University of Washington, city: "Seattle, USA", lat: 47.6553, lon: -122.3035}
     - {name: "Krembil Centre for Neuroinformatics, CAMH", city: "Toronto, Canada", lat: 43.6587, lon: -79.3992}
+    - {name: University of Toronto, city: "Toronto, Canada", lat: 43.6629, lon: -79.3957}
+    - {name: Vector Institute for Artificial Intelligence, city: "Toronto, Canada", lat: 43.6602, lon: -79.3890}
 
 - models: [un-CNN]
   source: https://doi.org/10.64898/2026.06.07.730652
