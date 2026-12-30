@@ -75,6 +75,7 @@
   source: https://huggingface.co/huggingbrain/Dinov3d-Neuro
   institutions:
     - {name: University of Washington, city: "Seattle, USA", lat: 47.6553, lon: -122.3035}
+    - {name: "Krembil Centre for Neuroinformatics, CAMH", city: "Toronto, Canada", lat: 43.6587, lon: -79.3992}
 
 - models: [un-CNN]
   source: https://doi.org/10.64898/2026.06.07.730652
