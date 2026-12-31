@@ -533,7 +533,7 @@ def _map_block():
     countries = {p["city"].split(",")[-1].strip() for f in fams for p in f["institutions"]}
     return "\n".join(["<!-- MAP:START -->", "",
                       f"[![Map of the institutions behind the models](figures/models_map.png?v={_file_v('models_map.png')})]({DOCS_URL})", "",
-                      f"{len(names)} institutions in {len(countries)} countries, from each model's paper. "
+                      f"{len(names)} institutions in {len(countries)} countries, from the affiliations of each model's authors. "
                       f"**[Interactive map]({DOCS_URL})** with links to every model page.", "",
                       "<!-- MAP:END -->"])
 

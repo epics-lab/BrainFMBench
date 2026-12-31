@@ -412,7 +412,7 @@ def map_section(models, root="../", models_dir=""):
     n_inst = len({p["name"] for f in fams for p in f["places"]})
     n_country = len({p["city"].split(",")[-1].strip() for f in fams for p in f["places"]})
     return ["## Where the models come from", "",
-            f"{n_inst} institutions in {n_country} countries, taken from each model's paper. "
+            f"{n_inst} institutions in {n_country} countries, taken from the affiliations of each model's authors. "
             "Click a pin to open the paper and the model pages; click a model below to show only its pins.", "",
             f'<link rel="stylesheet" href="{root}assets/map/leaflet.css">',
             '<div id="bfb-map" class="bfb-map"></div>',
