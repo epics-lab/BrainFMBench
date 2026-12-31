@@ -1,0 +1,3 @@
+# Encoder state dict (SpatialNCE ss12 rot8, epoch 24) and the per-anchor PCA basis of the readout.
+https://huggingface.co/antomili2002/NeuroSpatialNet/resolve/main/encoder.pt
+https://huggingface.co/antomili2002/NeuroSpatialNet/resolve/main/pca_concat.npz
