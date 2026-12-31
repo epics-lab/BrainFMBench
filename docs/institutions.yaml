@@ -92,6 +92,11 @@
   institutions:
     - {name: VinUniversity, city: "Hanoi, Vietnam", lat: 20.9893, lon: 105.9436}
 
+- models: [3D-BrainFound]
+  source: https://arxiv.org/abs/2510.23415
+  institutions:
+    - {name: University College London, city: "London, United Kingdom", lat: 51.5246, lon: -0.1340}
+
 - models: [NeuroVFM]
   source: https://doi.org/10.1038/s41591-026-04497-1
   institutions:
