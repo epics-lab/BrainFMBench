@@ -1,0 +1,2 @@
+# Accept the access terms on the Hugging Face model page before staging the weights.
+https://huggingface.co/khu-aims/ANCHOR/resolve/0275bea6cc536582b3048c91920655eb8265ea1b/checkpoint0020.pth

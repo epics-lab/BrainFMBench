@@ -1,0 +1,26 @@
+name: ANCHOR
+authors:
+  - Kim, Y.
+  - Lee, W. H.
+submitted_by: Yeonwoo Kim
+description: A 3D Swin Transformer pretrained on 44,521 T1-weighted MRI volumes from FOMO300K using anatomy-aware multi-task learning and regularized self-distillation.
+architecture: Frozen 3D Swin Transformer student with global average pooling over the final stage
+embedding_dim: 768
+preprocessing: turboprep
+paper: https://openreview.net/forum?id=hojjVAbXjq
+model_card: https://huggingface.co/khu-aims/ANCHOR
+code: https://github.com/khu-aims/ANCHOR
+citation: >-
+  Kim, Y., and Lee, W. H. ANCHOR: Resolving Representation Collapse in Unified
+  Multi-Task Self-Distillation for 3D Brain MRI Foundation Models. AAAI 2027.
+datasets: [NKI, HBN, PNC, BHRC, CCNP]
+tasks: [sex, age, bmi, handedness, p_factor, p_factor_nonzero, internalizing, externalizing]
+pretraining_overlap: [NKI, HBN, CCNP, ADHD200, UCLA]
+note: >-
+  Pretraining included age prediction where ages were available.
+  CCNP overlap is through CoRR (IPCAS 7). Overlap is reported at the cohort level.
+weights_prestaged: true
+cluster_only: true
+gpus: 1
+cpus: 4
+walltime: "12:00:00"
